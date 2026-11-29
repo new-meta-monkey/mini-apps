@@ -78,6 +78,11 @@
       .sheet { border-radius: 24px; padding: 20px 24px 24px; animation: popIn 0.18s ease; }
       .sheet-handle { display: none; }
       .page-pad { padding-bottom: 40px; }
+      /* DESKTOP-WIDE-V2: habits fill the row (3 across on wide screens);
+         a lone card spans its row instead of sitting half-width. */
+      #habitList { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+      #statList { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+      #emptyState { max-width: 640px; margin-left: auto; margin-right: auto; }
     }
     @media (max-width: 1023px) {
       .desktop-nav { display: none; }
@@ -86,7 +91,7 @@
   </style>
 </head>
 <body class="bg-cream text-navy font-nunito min-h-screen">
-  <div class="page-pad w-full max-w-5xl mx-auto px-4 pt-6">
+  <div class="page-pad w-full max-w-5xl lg:max-w-[1200px] mx-auto px-4 lg:px-8 pt-6 lg:pt-8">
 
     <!-- Header -->
     <header class="flex flex-wrap items-start justify-between gap-3">
@@ -136,6 +141,21 @@
 
     <!-- Today view -->
     <main id="viewToday" class="mt-5">
+      <!-- DESKTOP-WIDE-V2: at-a-glance stats strip, desktop only -->
+      <aside id="deskSummary" class="hidden lg:grid grid-cols-3 gap-3 mb-3" aria-label="At a glance">
+        <div class="bg-white rounded-3xl card-shadow border border-[#F0E6D8] p-4 text-center">
+          <div class="text-2xl font-fredoka font-semibold" id="deskStatTotal">0</div>
+          <p class="text-xs text-[#5A6B8A] mt-0.5 font-bold">Total check-ins</p>
+        </div>
+        <div class="bg-white rounded-3xl card-shadow border border-[#F0E6D8] p-4 text-center">
+          <div class="text-2xl font-fredoka font-semibold" id="deskStatBest">0</div>
+          <p class="text-xs text-[#5A6B8A] mt-0.5 font-bold">Best streak</p>
+        </div>
+        <div class="bg-white rounded-3xl card-shadow border border-[#F0E6D8] p-4 text-center">
+          <div class="text-2xl font-fredoka font-semibold" id="deskStatWeek">0%</div>
+          <p class="text-xs text-[#5A6B8A] mt-0.5 font-bold">This week</p>
+        </div>
+      </aside>
       <div id="habitList" class="grid gap-3 md:grid-cols-2"></div>
 
       <!-- Empty state -->
@@ -349,6 +369,10 @@ function renderStats() {
   document.getElementById('statTotal').textContent = total;
   document.getElementById('statBest').textContent = best;
   document.getElementById('statWeek').textContent = (weekSlots ? Math.round(weekHits / weekSlots * 100) : 0) + '%';
+  /* DESKTOP-WIDE-V2: same numbers in the desktop at-a-glance strip. */
+  document.getElementById('deskStatTotal').textContent = total;
+  document.getElementById('deskStatBest').textContent = best;
+  document.getElementById('deskStatWeek').textContent = (weekSlots ? Math.round(weekHits / weekSlots * 100) : 0) + '%';
   var sl = document.getElementById('statList');
   var se = document.getElementById('statEmpty');
   if (!state.habits.length) { sl.innerHTML = ''; se.classList.remove('hidden'); return; }
