@@ -42,6 +42,7 @@
       "itemListElement": [
         { "@type": "MobileApplication", "name": "Wonder Kids GK", "applicationCategory": "EducationalApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/wonder-kids-gk/" },
         { "@type": "MobileApplication", "name": "SleepPulse", "applicationCategory": "HealthApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/sleep-pulse/" },
+        { "@type": "MobileApplication", "name": "HabitLoop", "applicationCategory": "HealthApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/habit-loop/" },
         { "@type": "MobileApplication", "name": "ShopPulse", "applicationCategory": "BusinessApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/shop-pulse/" },
         { "@type": "MobileApplication", "name": "ChitManager", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/chit-manager/" },
         { "@type": "MobileApplication", "name": "Family Doc Vault", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/family-doc-vault/" },
@@ -575,6 +576,18 @@ var APPS = [
     zip: './downloads/sleep-pulse.zip'
   },
   {
+    id: 'habit-loop',
+    name: 'HabitLoop',
+    cat: 'health',
+    accent: '#F97316',
+    icon: './habit-loop/icon.svg',
+    tagline: 'Tiny daily habits with a streak flame. One tap a day, watch the streak grow.',
+    desc: 'HabitLoop keeps tiny daily habits alive. Add a habit, tap once a day when you do it, and watch the streak flame grow, with a 7-day view for every habit. No account, no cloud, everything stays on your phone.',
+    features: ['One-tap daily check-in per habit', 'Streak flame with a 7-day view', 'Today progress and simple stats'],
+    folder: './habit-loop/',
+    zip: './downloads/habit-loop.zip'
+  },
+  {
     id: 'shop-pulse',
     name: 'ShopPulse',
     cat: 'money',
@@ -824,7 +837,7 @@ function renderAppSheet(id) {
     + '<a class="ghost-btn" href="' + a.folder + '?install=1">Install ' + esc(a.name) + '</a>'
     + '<button type="button" class="ghost-btn fav-btn" id="sheetFavBtn" aria-label="' + (fav ? 'Remove from favourites' : 'Add to favourites') + '">' + (fav ? '★' : '☆') + '</button>'
     + '</div>'
-    + '<span class="install-note">Installable app &middot; ' + (a.online ? 'needs internet' : 'works offline') + '. <a href="' + a.zip + '" download>Download source (.zip)</a></span>';
+    + '<span class="install-note">Installable app &middot; ' + (a.online ? 'needs internet' : 'works offline') + '.' + (a.zip ? ' <a href="' + a.zip + '" download>Download source (.zip)</a>' : '') + '</span>';
   document.getElementById('sheetFavBtn').addEventListener('click', function () {
     toggleFav(a.id);
   });

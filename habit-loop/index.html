@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>HabitLoop - Tiny Daily Habits with Streaks</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#5B3EDB" />
+  <meta name="description" content="Tiny daily habits with a streak flame. One tap a day, watch the streak grow. All stored privately on your device." />
+  <meta name="keywords" content="habit tracker, daily habits, streak tracker, habit loop, local first, free open source, lightweight browser app, browser-based PWA, no server" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://myapps.kovai.fyi/habit-loop/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="HabitLoop - Tiny Daily Habits with Streaks" />
+  <meta property="og:description" content="Tiny daily habits with a streak flame. One tap a day, watch the streak grow. All stored privately on your device." />
+  <meta property="og:url" content="https://myapps.kovai.fyi/habit-loop/" />
+  <meta property="og:image" content="https://myapps.kovai.fyi/habit-loop/icon.svg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="HabitLoop - Tiny Daily Habits with Streaks" />
+  <meta name="twitter:description" content="Tiny daily habits with a streak flame. One tap a day, watch the streak grow. All stored privately on your device." />
+  <script type="application/ld+json">
+  { "@context": "https://schema.org", "@type": "MobileApplication", "name": "HabitLoop", "applicationCategory": "HealthApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/habit-loop/", "description": "Tiny daily habits with a streak flame. One tap a day, watch the streak grow. All stored privately on your device." }
+  </script>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HabitLoop" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { cream: '#FFF9F0', navy: '#1B2A4A', grape: '#5B3EDB', flame: '#F97316', sunny: '#FFC93C' }, fontFamily: { fredoka: ['Fredoka', 'sans-serif'], nunito: ['Nunito', 'sans-serif'] } } } };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
+    :root { --target-size: 24px; }
+    @media (pointer: coarse) { :root { --target-size: 44px; } }
+    html { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3 { text-wrap: balance; }
+    p, li { text-wrap: pretty; }
+    button, input, [role="button"] { min-height: var(--target-size); }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #5B3EDB; outline-offset: 2px; }
+    .card-shadow { box-shadow: 0 6px 24px rgba(27, 42, 74, 0.07); }
+    /* Native bottom tab bar: fixed, safe-area aware, large targets. */
+    .tab-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid #EDE4D3;
+      padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+      padding-left: max(8px, env(safe-area-inset-left, 0px));
+      padding-right: max(8px, env(safe-area-inset-right, 0px));
+    }
+    .tab-btn { min-height: 56px; min-width: 56px; }
+    /* Bottom sheet: slides up on mobile, centred dialog on desktop. */
+    .sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(27, 42, 74, 0.45); display: flex; align-items: flex-end; justify-content: center; }
+    .sheet { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; background: #FFF9F0; border-radius: 24px 24px 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px)); animation: sheetUp 0.28s cubic-bezier(0.2, 0.9, 0.25, 1); }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle { width: 40px; height: 5px; border-radius: 999px; background: #E2D9C8; margin: 0 auto 12px; }
+    @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .pop-in { animation: popIn 0.18s ease; }
+    @keyframes toastIn { from { transform: translate(-50%, 16px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    .toast-in { animation: toastIn 0.2s ease; }
+    /* Desktop: proper app layout, no bottom bar, centred sheet. */
+    @media (min-width: 1024px) {
+      .tab-bar { display: none; }
+      .desktop-nav { display: flex; }
+      .sheet-backdrop { align-items: center; padding: 24px; }
+      .sheet { border-radius: 24px; padding: 20px 24px 24px; animation: popIn 0.18s ease; }
+      .sheet-handle { display: none; }
+      .page-pad { padding-bottom: 40px; }
+    }
+    @media (max-width: 1023px) {
+      .desktop-nav { display: none; }
+      .page-pad { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+    }
+  </style>
+</head>
+<body class="bg-cream text-navy font-nunito min-h-screen">
+  <div class="page-pad w-full max-w-5xl mx-auto px-4 pt-6">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-2xl bg-grape inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 512 512" fill="none"><path d="M256 64 C 302 142 352 192 352 274 A 96 96 0 1 1 160 274 C 160 202 220 150 256 64 Z" fill="#FFC93C"/><path d="M256 210 C 280 248 304 268 304 306 A 48 48 0 1 1 208 306 C 208 268 232 248 256 210 Z" fill="#FFF9F0"/></svg>
+          </span>
+          <div>
+            <h1 class="text-2xl font-fredoka font-semibold tracking-tight leading-none">HabitLoop</h1>
+            <p class="text-xs text-[#5A6B8A] mt-1" id="todayLine"></p>
+          </div>
+          <span id="pwaBadge" class="hidden text-[10px] font-bold px-2 py-1 rounded-full bg-[#E4DEF9] text-[#3D2A9E]">Installed App</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="../" class="min-h-[44px] inline-flex items-center px-3 rounded-xl border border-[#EDE4D3] bg-white text-[#5A6B8A] text-xs font-bold">All apps</a>
+        <button id="installBtn" class="hidden min-h-[44px] px-3 rounded-xl bg-grape text-white text-xs font-bold" type="button">Install App</button>
+      </div>
+    </header>
+
+    <!-- Desktop nav: segmented tabs + add button -->
+    <nav class="desktop-nav items-center gap-2 mt-5" aria-label="Sections">
+      <div class="inline-flex rounded-2xl bg-white border border-[#EDE4D3] p-1" role="tablist" aria-label="Views">
+        <button type="button" role="tab" data-tab="today" class="desk-tab min-h-[44px] px-5 rounded-xl text-sm font-bold" aria-selected="true">Today</button>
+        <button type="button" role="tab" data-tab="stats" class="desk-tab min-h-[44px] px-5 rounded-xl text-sm font-bold" aria-selected="false">Stats</button>
+      </div>
+      <button type="button" onclick="openSheet()" class="min-h-[44px] px-4 rounded-xl bg-grape text-white text-sm font-bold">+ Add habit</button>
+    </nav>
+
+    <!-- Today progress hero -->
+    <section class="mt-5 bg-white rounded-3xl card-shadow border border-[#F0E6D8] p-5" aria-label="Today progress">
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-fredoka font-semibold" id="heroTitle">Today</h2>
+          <p class="text-sm text-[#5A6B8A] mt-0.5" id="heroSub">No habits yet. Add your first one below.</p>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-2xl font-fredoka font-semibold leading-none"><span id="heroDone">0</span><span class="text-[#5A6B8A] text-base"> / </span><span id="heroTotal" class="text-[#5A6B8A] text-base">0</span></div>
+          <p class="text-xs text-[#5A6B8A] mt-1">done today</p>
+        </div>
+      </div>
+      <div class="mt-4 h-3 rounded-full bg-[#F0E6D8] overflow-hidden" role="progressbar" aria-label="Today progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="heroBarWrap">
+        <div id="heroBar" class="h-full rounded-full bg-grape transition-all" style="width:0%"></div>
+      </div>
+    </section>
+
+    <!-- Today view -->
+    <main id="viewToday" class="mt-5">
+      <div id="habitList" class="grid gap-3 md:grid-cols-2"></div>
+
+      <!-- Empty state -->
+      <div id="emptyState" class="hidden bg-white rounded-3xl card-shadow border border-[#F0E6D8] px-5 py-10 text-center">
+        <div class="w-16 h-16 mx-auto rounded-full bg-[#FFF1E0] flex items-center justify-center" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 512 512" fill="none"><path d="M256 64 C 302 142 352 192 352 274 A 96 96 0 1 1 160 274 C 160 202 220 150 256 64 Z" fill="#F97316"/><path d="M256 210 C 280 248 304 268 304 306 A 48 48 0 1 1 208 306 C 208 268 232 248 256 210 Z" fill="#FFF9F0"/></svg>
+        </div>
+        <h2 class="text-xl font-fredoka font-semibold mt-4">Add your first habit</h2>
+        <p class="text-sm text-[#5A6B8A] mt-1 max-w-xs mx-auto">Pick something small you can do every day. One tap a day keeps the flame alive.</p>
+        <button type="button" onclick="openSheet()" class="min-h-[48px] mt-5 px-6 rounded-2xl bg-grape text-white font-bold">+ Add your first habit</button>
+        <p class="text-xs text-[#5A6B8A] mt-5 mb-2 font-bold">Or start with one of these:</p>
+        <div class="flex flex-wrap justify-center gap-2" id="quickAdd"></div>
+      </div>
+    </main>
+
+    <!-- Stats view -->
+    <main id="viewStats" class="mt-5 hidden">
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-3xl card-shadow border border-[#F0E6D8] p-4 text-center">
+          <div class="text-2xl font-fredoka font-semibold" id="statTotal">0</div>
+          <p class="text-xs text-[#5A6B8A] mt-0.5 font-bold">Total check-ins</p>
+        </div>
+        <div class="bg-white rounded-3xl card-shadow border border-[#F0E6D8] p-4 text-center">
+          <div class="text-2xl font-fredoka font-semibold" id="statBest">0</div>
+          <p class="text-xs text-[#5A6B8A] mt-0.5 font-bold">Best streak</p>
+        </div>
+        <div class="bg-white rounded-3xl card-shadow border border-[#F0E6D8] p-4 text-center">
+          <div class="text-2xl font-fredoka font-semibold" id="statWeek">0%</div>
+          <p class="text-xs text-[#5A6B8A] mt-0.5 font-bold">This week</p>
+        </div>
+      </div>
+      <div id="statList" class="mt-3 grid gap-3 md:grid-cols-2"></div>
+      <p id="statEmpty" class="hidden text-center text-sm text-[#5A6B8A] mt-6">No habits yet. Add one to see your stats here.</p>
+    </main>
+
+    <footer class="text-center text-xs text-[#5A6B8A] mt-8 pb-2">
+      Your habits stay on this device. No account, no cloud.
+    </footer>
+  </div>
+
+  <!-- Mobile bottom tab bar -->
+  <nav class="tab-bar" aria-label="Main">
+    <div class="max-w-5xl mx-auto flex items-center justify-around">
+      <button type="button" class="tab-btn flex-1 flex flex-col items-center justify-center gap-0.5 text-grape font-bold" data-tab="today" aria-label="Today">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="text-[11px]">Today</span>
+      </button>
+      <button type="button" onclick="openSheet()" class="flex-1 flex flex-col items-center justify-center gap-0.5" aria-label="Add habit">
+        <span class="w-14 h-14 -mt-6 rounded-full bg-grape text-white flex items-center justify-center shadow-lg border-4 border-cream" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </span>
+        <span class="text-[11px] font-bold text-navy">Add</span>
+      </button>
+      <button type="button" class="tab-btn flex-1 flex flex-col items-center justify-center gap-0.5 text-[#5A6B8A] font-bold" data-tab="stats" aria-label="Stats">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span class="text-[11px]">Stats</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Add / edit habit bottom sheet -->
+  <div id="sheetBackdrop" class="sheet-backdrop hidden" onclick="if(event.target===this) closeSheet()">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="flex items-center justify-between">
+        <h2 id="sheetTitle" class="text-xl font-fredoka font-semibold">Add habit</h2>
+        <button type="button" onclick="closeSheet()" class="w-11 h-11 rounded-full bg-white border border-[#EDE4D3] text-xl leading-none" aria-label="Close">×</button>
+      </div>
+      <label class="block mt-4 text-sm font-bold" for="habitName">Habit name</label>
+      <input id="habitName" type="text" maxlength="40" placeholder="e.g. Read 10 pages" class="mt-1.5 w-full min-h-[48px] px-4 rounded-2xl border border-[#EDE4D3] bg-white text-base outline-none" />
+      <p class="block mt-5 text-sm font-bold">Icon</p>
+      <div id="iconPicker" class="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Habit icon"></div>
+      <p class="block mt-5 text-sm font-bold">Colour</p>
+      <div id="colorPicker" class="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Habit colour"></div>
+      <button type="button" onclick="saveHabit()" class="w-full min-h-[52px] mt-6 rounded-2xl bg-grape text-white font-bold text-base">Save habit</button>
+      <button type="button" id="deleteBtn" onclick="deleteHabit()" class="hidden w-full min-h-[48px] mt-2 rounded-2xl bg-white border border-[#F5D5D0] text-[#C0392B] font-bold">Delete habit</button>
+      <p class="text-xs text-[#5A6B8A] text-center mt-3">One tap a day. Miss a day and the streak restarts.</p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed left-1/2 bottom-24 z-[60] -translate-x-1/2 max-w-[90vw] px-4 py-3 rounded-2xl bg-navy text-white text-sm font-bold shadow-xl toast-in" role="status"></div>
+
+<script>
+var KEY = 'kovai_habit_loop_v1';
+var ICONS = ['💧', '📖', '🏃', '🧘', '💪', '🥗', '😴', '✍️', '🎯', '🌱'];
+var COLORS = ['#5B3EDB', '#F97316', '#2EC4B6', '#EC4899', '#F59E0B', '#22C55E'];
+var QUICK = [
+  { name: 'Drink water', icon: '💧', color: '#2EC4B6' },
+  { name: 'Read 10 pages', icon: '📖', color: '#5B3EDB' },
+  { name: 'Walk 20 minutes', icon: '🏃', color: '#F97316' }
+];
+var state = { habits: [] };
+var tab = 'today';
+var editingId = null;
+var pickIcon = ICONS[0];
+var pickColor = COLORS[0];
+var deleteArmed = false;
+
+function load() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var v = JSON.parse(raw);
+      if (v && Array.isArray(v.habits)) state = v;
+    }
+  } catch (e) { state = { habits: [] }; }
+  state.habits.forEach(function (h) { if (!h.days) h.days = {}; });
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function dateKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function todayKey() { return dateKey(new Date()); }
+function dayName(d) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]; }
+
+function streakOf(h) {
+  var count = 0;
+  var d = new Date();
+  if (!h.days[dateKey(d)]) d.setDate(d.getDate() - 1);
+  while (h.days[dateKey(d)]) { count++; d.setDate(d.getDate() - 1); }
+  return count;
+}
+function last7(d) {
+  var out = [];
+  for (var i = 6; i >= 0; i--) { var x = new Date(); x.setDate(x.getDate() - i); out.push(x); }
+  return out;
+}
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function render() {
+  var tk = todayKey();
+  var done = state.habits.filter(function (h) { return h.days[tk]; }).length;
+  var total = state.habits.length;
+  document.getElementById('heroDone').textContent = done;
+  document.getElementById('heroTotal').textContent = total;
+  var pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('heroBar').style.width = pct + '%';
+  document.getElementById('heroBarWrap').setAttribute('aria-valuenow', String(pct));
+  var now = new Date();
+  document.getElementById('todayLine').textContent = dayName(now) + ', ' + now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  var sub = document.getElementById('heroSub');
+  if (!total) sub.textContent = 'No habits yet. Add your first one below.';
+  else if (done === total) sub.textContent = 'All done for today. Great work, the flame is alive.';
+  else if (done === 0) sub.textContent = 'Nothing checked in yet. Tap a habit to start the day.';
+  else sub.textContent = (total - done) + ' more to go. Small steps, every day.';
+
+  var list = document.getElementById('habitList');
+  var empty = document.getElementById('emptyState');
+  if (!total) {
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    renderQuick();
+  } else {
+    empty.classList.add('hidden');
+    list.innerHTML = state.habits.map(function (h) {
+      var doneToday = !!h.days[tk];
+      var st = streakOf(h);
+      var week = last7().map(function (d) {
+        var k = dateKey(d);
+        var isToday = k === tk;
+        var hit = !!h.days[k];
+        var cls = hit ? 'bg-grape border-grape' : 'bg-white border-[#E2D9C8]';
+        var ring = isToday ? ' ring-2 ring-offset-1 ring-[#FFC93C]' : '';
+        return '<span class="flex flex-col items-center gap-1" title="' + dayName(d) + ' ' + (hit ? 'done' : 'not done') + '"><span class="w-3.5 h-3.5 rounded-full border-2 ' + cls + ring + ' inline-block"></span><span class="text-[10px] text-[#5A6B8A] font-bold leading-none">' + dayName(d)[0] + '</span></span>';
+      }).join('');
+      return '' +
+      '<article class="bg-white rounded-3xl card-shadow border border-[#F0E6D8] p-4">' +
+        '<div class="flex items-start gap-3">' +
+          '<span class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0" style="background:' + h.color + '1A" aria-hidden="true">' + esc(h.icon) + '</span>' +
+          '<div class="flex-1 min-w-0">' +
+            '<h3 class="font-fredoka font-semibold text-base leading-snug">' + esc(h.name) + '</h3>' +
+            '<p class="text-sm mt-0.5 ' + (st > 0 ? 'text-[#B45309] font-bold' : 'text-[#5A6B8A]') + '">' + (st > 0 ? '🔥 ' + st + ' day streak' : 'No streak yet. Start today.') + '</p>' +
+          '</div>' +
+          '<button type="button" onclick="toggleDay(\'' + h.id + '\')" aria-pressed="' + doneToday + '" aria-label="' + (doneToday ? 'Undo check-in for ' : 'Check in ') + esc(h.name) + '" class="pop-in w-14 h-14 rounded-full shrink-0 flex items-center justify-center text-white font-bold transition ' + (doneToday ? 'bg-[#22C55E]' : 'bg-grape') + '">' +
+            (doneToday
+              ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+              : '<span class="text-2xl leading-none" aria-hidden="true">✓</span>') +
+          '</button>' +
+        '</div>' +
+        '<div class="mt-4 flex items-center justify-between gap-2">' +
+          '<div class="flex gap-2 items-start">' + week + '<span class="text-[10px] text-[#5A6B8A] self-center ml-1">last 7 days</span></div>' +
+          '<button type="button" onclick="openSheet(\'' + h.id + '\')" class="min-h-[44px] min-w-[44px] px-2 rounded-xl text-xs font-bold text-[#5A6B8A]" aria-label="Edit ' + esc(h.name) + '">Edit</button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+  renderStats();
+  syncTabs();
+}
+
+function renderQuick() {
+  document.getElementById('quickAdd').innerHTML = QUICK.map(function (q, i) {
+    return '<button type="button" onclick="quickAdd(' + i + ')" class="min-h-[44px] px-4 rounded-full bg-white border border-[#EDE4D3] text-sm font-bold">' + q.icon + ' ' + esc(q.name) + '</button>';
+  }).join('');
+}
+
+function renderStats() {
+  var total = 0, best = 0, weekHits = 0, weekSlots = 0;
+  state.habits.forEach(function (h) {
+    Object.keys(h.days).forEach(function () { total++; });
+    best = Math.max(best, streakOf(h));
+    last7().forEach(function (d) {
+      weekSlots++;
+      if (h.days[dateKey(d)]) weekHits++;
+    });
+  });
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statBest').textContent = best;
+  document.getElementById('statWeek').textContent = (weekSlots ? Math.round(weekHits / weekSlots * 100) : 0) + '%';
+  var sl = document.getElementById('statList');
+  var se = document.getElementById('statEmpty');
+  if (!state.habits.length) { sl.innerHTML = ''; se.classList.remove('hidden'); return; }
+  se.classList.add('hidden');
+  sl.innerHTML = state.habits.map(function (h) {
+    var weekCount = last7().filter(function (d) { return h.days[dateKey(d)]; }).length;
+    return '<div class="bg-white rounded-3xl card-shadow border border-[#F0E6D8] p-4 flex items-center gap-3">' +
+      '<span class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0" style="background:' + h.color + '1A" aria-hidden="true">' + esc(h.icon) + '</span>' +
+      '<div class="flex-1 min-w-0"><h3 class="font-fredoka font-semibold truncate">' + esc(h.name) + '</h3>' +
+      '<p class="text-xs text-[#5A6B8A] mt-0.5">' + weekCount + ' of 7 days this week</p></div>' +
+      '<div class="text-right shrink-0"><div class="font-fredoka font-semibold">' + (streakOf(h) > 0 ? '🔥 ' + streakOf(h) : '0') + '</div><p class="text-[11px] text-[#5A6B8A] font-bold">streak</p></div>' +
+    '</div>';
+  }).join('');
+}
+
+function syncTabs() {
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    var active = b.getAttribute('data-tab') === tab;
+    b.setAttribute('aria-selected', String(active));
+    if (b.classList.contains('desk-tab')) {
+      b.classList.toggle('bg-grape', active);
+      b.classList.toggle('text-white', active);
+      b.classList.toggle('text-navy', !active);
+    } else {
+      b.classList.toggle('text-grape', active);
+      b.classList.toggle('text-[#5A6B8A]', !active);
+    }
+  });
+  document.getElementById('viewToday').classList.toggle('hidden', tab !== 'today');
+  document.getElementById('viewStats').classList.toggle('hidden', tab !== 'stats');
+}
+function setTab(t) { tab = t; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); }); });
+
+function toggleDay(id) {
+  var h = state.habits.find(function (x) { return x.id === id; });
+  if (!h) return;
+  var k = todayKey();
+  if (h.days[k]) { delete h.days[k]; toast('Check-in removed.'); }
+  else {
+    h.days[k] = true;
+    var st = streakOf(h);
+    toast(st > 1 ? 'Done! ' + st + ' day streak. Keep it burning.' : 'Done! Day 1. Come back tomorrow.');
+  }
+  save(); render();
+}
+
+function quickAdd(i) {
+  var q = QUICK[i];
+  addHabit(q.name, q.icon, q.color);
+  toast(q.name + ' added. Tap it when you do it today.');
+}
+function addHabit(name, icon, color) {
+  state.habits.push({ id: 'h' + Date.now().toString(36) + Math.floor(Math.random() * 999), name: name, icon: icon, color: color, createdAt: Date.now(), days: {} });
+  save(); render();
+}
+
+function renderPickers() {
+  document.getElementById('iconPicker').innerHTML = ICONS.map(function (ic) {
+    var sel = ic === pickIcon;
+    return '<button type="button" role="radio" aria-checked="' + sel + '" aria-label="Icon ' + ic + '" onclick="pickIcon=\'' + ic + '\';renderPickers()" class="w-12 h-12 rounded-2xl text-2xl flex items-center justify-center border-2 ' + (sel ? 'border-grape bg-[#EFEAFD]' : 'border-[#EDE4D3] bg-white') + '">' + ic + '</button>';
+  }).join('');
+  document.getElementById('colorPicker').innerHTML = COLORS.map(function (c) {
+    var sel = c === pickColor;
+    return '<button type="button" role="radio" aria-checked="' + sel + '" aria-label="Colour ' + c + '" onclick="pickColor=\'' + c + '\';renderPickers()" class="w-11 h-11 rounded-full border-4 flex items-center justify-center ' + (sel ? 'border-navy' : 'border-transparent') + '" style="background:' + c + '">' + (sel ? '<span class="text-white text-lg leading-none">✓</span>' : '') + '</button>';
+  }).join('');
+}
+
+function openSheet(id) {
+  editingId = id || null;
+  deleteArmed = false;
+  var del = document.getElementById('deleteBtn');
+  if (editingId) {
+    var h = state.habits.find(function (x) { return x.id === editingId; });
+    if (!h) return;
+    document.getElementById('sheetTitle').textContent = 'Edit habit';
+    document.getElementById('habitName').value = h.name;
+    pickIcon = h.icon; pickColor = h.color;
+    del.classList.remove('hidden');
+    del.textContent = 'Delete habit';
+  } else {
+    document.getElementById('sheetTitle').textContent = 'Add habit';
+    document.getElementById('habitName').value = '';
+    pickIcon = ICONS[0]; pickColor = COLORS[0];
+    del.classList.add('hidden');
+  }
+  renderPickers();
+  document.getElementById('sheetBackdrop').classList.remove('hidden');
+  setTimeout(function () { document.getElementById('habitName').focus(); }, 80);
+}
+function closeSheet() { document.getElementById('sheetBackdrop').classList.add('hidden'); }
+
+function saveHabit() {
+  var name = document.getElementById('habitName').value.trim();
+  if (!name) { toast('Give your habit a name first.'); document.getElementById('habitName').focus(); return; }
+  if (editingId) {
+    var h = state.habits.find(function (x) { return x.id === editingId; });
+    if (h) { h.name = name; h.icon = pickIcon; h.color = pickColor; }
+    toast('Habit updated.');
+  } else {
+    addHabit(name, pickIcon, pickColor);
+    toast('Habit added. Good luck with day 1.');
+  }
+  save(); render(); closeSheet();
+}
+function deleteHabit() {
+  if (!editingId) return;
+  var btn = document.getElementById('deleteBtn');
+  if (!deleteArmed) {
+    deleteArmed = true;
+    btn.textContent = 'Tap again to delete';
+    setTimeout(function () { deleteArmed = false; btn.textContent = 'Delete habit'; }, 3000);
+    return;
+  }
+  state.habits = state.habits.filter(function (x) { return x.id !== editingId; });
+  save(); render(); closeSheet();
+  toast('Habit deleted.');
+}
+
+var toastTimer = null;
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2600);
+}
+
+/* PWA: worker + install prompt */
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').classList.remove('hidden');
+});
+document.getElementById('installBtn').addEventListener('click', async function () {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBtn').classList.add('hidden');
+});
+function isStandalone() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+if (isStandalone()) document.getElementById('pwaBadge').classList.remove('hidden');
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+
+load();
+render();
+</script>
+</body>
+</html>
