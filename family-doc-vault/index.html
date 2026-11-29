@@ -1353,7 +1353,7 @@
           <h2>Danger Zone</h2>
         </div>
         <div class="settings-group">
-          <div class="settings-row" style="cursor:pointer;" onclick="resetEntireVault()">
+          <div class="settings-row" style="cursor:pointer;" onclick="openWipeSheet()">
             <div>
               <div class="sr-title" style="color:var(--danger);">Wipe Local Vault</div>
               <div class="sr-desc">Permanently delete all documents &amp; keys on this device</div>
@@ -1548,6 +1548,29 @@
       </div>
       <div class="sheet-footer">
         <button class="btn btn-primary btn-block" onclick="changeMasterPassword()">Update &amp; Re-encrypt Vault</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       BOTTOM SHEET: WIPE LOCAL VAULT CONFIRM
+       In-app confirm (no native confirm()): the native dialog cannot
+       be answered by automated browsers and is not native-feeling.
+       ================================================================ -->
+  <div id="wipeSheetBackdrop" class="sheet-backdrop hidden" onclick="closeWipeSheet()">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2>Wipe Local Vault?</h2>
+        <button class="btn btn-muted btn-sm" onclick="closeWipeSheet()">Cancel</button>
+      </div>
+      <div class="sheet-body">
+        <p style="font-size:0.92rem; line-height:1.55; color:var(--text); margin:0 0 8px;">This permanently deletes <strong>all documents and keys</strong> from this device.</p>
+        <p style="font-size:0.86rem; line-height:1.55; color:var(--text-secondary); margin:0;">There is no undo. Export a backup first if you need your documents.</p>
+      </div>
+      <div class="sheet-footer">
+        <button class="btn btn-muted" style="flex:1;" onclick="closeWipeSheet()">Cancel</button>
+        <button class="btn btn-danger" style="flex:1;" onclick="resetEntireVault()">Wipe Vault</button>
       </div>
     </div>
   </div>
@@ -1929,7 +1952,10 @@
           isFirstSetup = false;
           documents = [];
           enterVault();
-          if (await checkBiometricAvailability()) {
+          // Biometric UI only exists on mobile width (the biometric rows
+          // are hidden on desktop), so the hint must not fire there even
+          // though desktop Chrome reports a platform authenticator.
+          if (window.matchMedia("(max-width: 1023px)").matches && await checkBiometricAvailability()) {
             showToast("Vault created! Enable Biometrics in Settings.");
           } else {
             showToast("Vault created!");
@@ -2532,6 +2558,8 @@
        ========================================================================= */
     function openPasswordSheet() { document.getElementById("passSheetBackdrop").classList.remove("hidden"); }
     function closePasswordSheet() { document.getElementById("passSheetBackdrop").classList.add("hidden"); }
+    function openWipeSheet() { document.getElementById("wipeSheetBackdrop").classList.remove("hidden"); }
+    function closeWipeSheet() { document.getElementById("wipeSheetBackdrop").classList.add("hidden"); }
 
     async function changeMasterPassword() {
       const p1 = document.getElementById("newMasterPass").value;
@@ -2598,7 +2626,6 @@
     });
 
     async function resetEntireVault() {
-      if (!confirm("WARNING: Permanently delete all documents & keys from this device?")) return;
       await idbClear("docs");
       await idbClear("meta");
       location.reload();
