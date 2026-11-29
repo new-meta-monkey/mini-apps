@@ -79,9 +79,9 @@
       .sheet-handle { display: none; }
       .page-pad { padding-bottom: 40px; }
       /* DESKTOP-WIDE-V2: habits fill the row (3 across on wide screens);
-         a lone card spans its row instead of sitting half-width. */
-      #habitList { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-      #statList { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+         a lone card stretches to fill its row instead of sitting half-width (auto-fit collapses empty tracks). */
+      #habitList { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+      #statList { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
       #emptyState { max-width: 640px; margin-left: auto; margin-right: auto; }
     }
     @media (max-width: 1023px) {
@@ -91,7 +91,7 @@
   </style>
 </head>
 <body class="bg-cream text-navy font-nunito min-h-screen">
-  <div class="page-pad w-full max-w-5xl lg:max-w-[1200px] mx-auto px-4 lg:px-8 pt-6 lg:pt-8">
+  <div class="page-pad w-full max-w-5xl lg:max-w-[1360px] mx-auto px-4 lg:px-8 pt-6 lg:pt-8">
 
     <!-- Header -->
     <header class="flex flex-wrap items-start justify-between gap-3">
