@@ -156,6 +156,17 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
           </button>
+          <button
+            id="newConnectionBtn"
+            type="button"
+            class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+            title="New connection"
+            aria-label="New connection"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+          </button>
         </div>
       </div>
       <!-- Chats List -->
@@ -537,6 +548,124 @@
   </main>
 
   <!-- ==================== CONNECTION DRAWER / MODAL ==================== -->
+
+  <!-- ==================== INVITE LINK WELCOME (CREATE / JOIN) ==================== -->
+  <!-- PEERLINK-INVITE-V1 -->
+  <div id="inviteWelcomeOverlay" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl p-6 my-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-lg font-bold text-white leading-tight">PeerLink</h2>
+            <p class="text-xs text-slate-400 leading-snug">Private video, chat and files, straight between browsers.</p>
+          </div>
+        </div>
+        <button id="inviteWelcomeCloseBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- ============ VIEW: CHOICE ============ -->
+      <div id="inviteViewChoice" class="space-y-3 mt-5">
+        <button id="inviteCreateBtn" type="button" class="w-full flex items-center gap-3 px-4 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white transition cursor-pointer text-left">
+          <span class="w-10 h-10 shrink-0 rounded-xl bg-white/15 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+          </span>
+          <span class="min-w-0">
+            <span class="block text-base font-semibold">Create a link</span>
+            <span class="block text-xs text-indigo-100/80 mt-0.5">Share a link so someone can join you</span>
+          </span>
+        </button>
+        <button id="inviteJoinBtn" type="button" class="w-full flex items-center gap-3 px-4 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 border border-slate-700 text-white transition cursor-pointer text-left">
+          <span class="w-10 h-10 shrink-0 rounded-xl bg-indigo-500/15 flex items-center justify-center">
+            <svg class="w-5 h-5 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+          </span>
+          <span class="min-w-0">
+            <span class="block text-base font-semibold">Join</span>
+            <span class="block text-xs text-slate-400 mt-0.5">Paste an invite link or a code</span>
+          </span>
+        </button>
+        <button id="inviteMoreWaysBtn" type="button" class="w-full py-2 text-xs font-medium text-indigo-300 hover:text-indigo-200 transition cursor-pointer">More ways to connect</button>
+      </div>
+
+      <!-- ============ VIEW: CREATE ============ -->
+      <div id="inviteViewCreate" class="hidden space-y-4 mt-5">
+        <div class="flex items-center gap-2">
+          <button id="inviteCreateBackBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer" aria-label="Back">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <h3 class="text-base font-semibold text-white">Share your invite link</h3>
+        </div>
+        <div>
+          <label for="inviteLinkInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Your invite link</label>
+          <input id="inviteLinkInput" type="text" readonly class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-indigo-300 outline-none select-all" value="" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="inviteCopyBtn" type="button" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 border border-slate-700 text-sm font-semibold text-white transition cursor-pointer">Copy link</button>
+          <button id="inviteShareBtn" type="button" class="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-sm font-semibold text-white transition cursor-pointer">Share</button>
+        </div>
+        <div id="inviteQrWrap" class="flex flex-col items-center gap-2 pt-1">
+          <div class="bg-white rounded-2xl p-3 shadow">
+            <canvas id="inviteQrCanvas" width="200" height="200" class="block" style="max-width:200px;width:100%;height:auto"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500 text-center">Let your friend scan this with their camera</p>
+        </div>
+        <p id="inviteQrNote" class="hidden text-xs text-slate-500 text-center leading-relaxed">QR code is not available for this link. Copy the link instead.</p>
+        <div class="flex items-center justify-center gap-2 pt-1">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+          <p id="inviteWaitingText" class="text-xs text-slate-400">Waiting for someone to join...</p>
+        </div>
+        <p class="text-[11px] text-slate-500 text-center leading-relaxed">Anyone with this link can connect to you. Your link stays the same.</p>
+      </div>
+
+      <!-- ============ VIEW: JOIN ============ -->
+      <div id="inviteViewJoin" class="hidden space-y-4 mt-5">
+        <div class="flex items-center gap-2">
+          <button id="inviteJoinBackBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer" aria-label="Back">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <h3 class="text-base font-semibold text-white">Join with a link or code</h3>
+        </div>
+        <div>
+          <label for="inviteJoinInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Invite link or code</label>
+          <input id="inviteJoinInput" type="text" placeholder="Paste invite link or code, e.g. amber-falcon-482" autocomplete="off" spellcheck="false" class="w-full bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500 outline-none transition" />
+          <p id="inviteJoinError" class="hidden text-xs text-rose-300 mt-1.5 leading-relaxed"></p>
+        </div>
+        <button id="inviteJoinGoBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-sm font-semibold text-white transition cursor-pointer">Join</button>
+        <p class="text-[11px] text-slate-500 text-center leading-relaxed">Ask your friend to tap Create a link and share it with you.</p>
+      </div>
+
+      <!-- ============ VIEW: JOINING (AUTO-JOIN FROM LINK) ============ -->
+      <div id="inviteViewJoining" class="hidden space-y-4 mt-5 text-center">
+        <div class="flex justify-center pt-2">
+          <span class="w-10 h-10 rounded-full border-[3px] border-slate-700 border-t-indigo-500 animate-spin"></span>
+        </div>
+        <div>
+          <h3 id="inviteJoiningTitle" class="text-base font-semibold text-white">Joining...</h3>
+          <p id="inviteJoiningStatus" class="text-xs text-slate-400 mt-1 leading-relaxed">Connecting to the signaling server...</p>
+        </div>
+        <div id="inviteNameWrap" class="hidden text-left space-y-2">
+          <label for="inviteGuestNameInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Your display name</label>
+          <input id="inviteGuestNameInput" type="text" maxlength="30" placeholder="Your display name" autocomplete="off" class="w-full bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
+          <button id="inviteNameContinueBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-sm font-semibold text-white transition cursor-pointer">Continue</button>
+        </div>
+        <div id="inviteJoiningError" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 p-3.5 space-y-2.5 text-left">
+          <p id="inviteJoiningErrorText" class="text-xs text-rose-200 leading-relaxed"></p>
+          <div class="flex flex-col gap-2">
+            <button id="inviteJoiningRetryBtn" type="button" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white transition cursor-pointer">Try again</button>
+            <button id="inviteJoiningEditBtn" type="button" class="w-full py-2 px-3 rounded-lg text-xs font-semibold text-indigo-300 hover:text-indigo-200 transition cursor-pointer">Edit the code</button>
+            <button id="inviteJoiningManualBtn" type="button" class="hidden w-full py-2 px-3 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">Try Manual Mode instead</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="connectionModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/75 backdrop-blur-sm">
     <div id="connectionModalCard" class="w-full sm:max-w-lg max-h-[92vh] bg-slate-900 border border-slate-700/80 rounded-t-3xl rounded-b-none sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
 
@@ -1153,6 +1282,8 @@
         myGroupMedia: 'none',            // 'none' | 'audio' | 'video'
         pendingIncomingCall: null,
         callNotifyEnabled: false,
+        inviteView: null,               // null | 'choice' | 'create' | 'join' | 'joining'
+        invitePendingCode: null,        // host code from a ?join= link being auto-joined
         typingSentAt: 0,
         typingIdleTimer: null,
         remoteTypingTimer: null,
@@ -1285,6 +1416,39 @@
         chatsList: document.getElementById('chatsList'),
         newChatBtn: document.getElementById('newChatBtn'),
         newGroupBtn: document.getElementById('newGroupBtn'),
+        newConnectionBtn: document.getElementById('newConnectionBtn'),
+
+        // Invite Link Elements
+        inviteWelcomeOverlay: document.getElementById('inviteWelcomeOverlay'),
+        inviteViewChoice: document.getElementById('inviteViewChoice'),
+        inviteViewCreate: document.getElementById('inviteViewCreate'),
+        inviteViewJoin: document.getElementById('inviteViewJoin'),
+        inviteViewJoining: document.getElementById('inviteViewJoining'),
+        inviteCreateBtn: document.getElementById('inviteCreateBtn'),
+        inviteJoinBtn: document.getElementById('inviteJoinBtn'),
+        inviteMoreWaysBtn: document.getElementById('inviteMoreWaysBtn'),
+        inviteWelcomeCloseBtn: document.getElementById('inviteWelcomeCloseBtn'),
+        inviteCreateBackBtn: document.getElementById('inviteCreateBackBtn'),
+        inviteLinkInput: document.getElementById('inviteLinkInput'),
+        inviteCopyBtn: document.getElementById('inviteCopyBtn'),
+        inviteShareBtn: document.getElementById('inviteShareBtn'),
+        inviteQrWrap: document.getElementById('inviteQrWrap'),
+        inviteQrCanvas: document.getElementById('inviteQrCanvas'),
+        inviteQrNote: document.getElementById('inviteQrNote'),
+        inviteJoinBackBtn: document.getElementById('inviteJoinBackBtn'),
+        inviteJoinInput: document.getElementById('inviteJoinInput'),
+        inviteJoinError: document.getElementById('inviteJoinError'),
+        inviteJoinGoBtn: document.getElementById('inviteJoinGoBtn'),
+        inviteJoiningTitle: document.getElementById('inviteJoiningTitle'),
+        inviteJoiningStatus: document.getElementById('inviteJoiningStatus'),
+        inviteNameWrap: document.getElementById('inviteNameWrap'),
+        inviteGuestNameInput: document.getElementById('inviteGuestNameInput'),
+        inviteNameContinueBtn: document.getElementById('inviteNameContinueBtn'),
+        inviteJoiningError: document.getElementById('inviteJoiningError'),
+        inviteJoiningErrorText: document.getElementById('inviteJoiningErrorText'),
+        inviteJoiningRetryBtn: document.getElementById('inviteJoiningRetryBtn'),
+        inviteJoiningEditBtn: document.getElementById('inviteJoiningEditBtn'),
+        inviteJoiningManualBtn: document.getElementById('inviteJoiningManualBtn'),
         myIdMini: document.getElementById('myIdMini'),
         videoSection: document.getElementById('videoSection'),
         groupVideoGrid: document.getElementById('groupVideoGrid'),
@@ -4574,6 +4738,9 @@
         renderHistory(chatId);
         refreshChatsList();
         setView('chat');
+        // Invite link: a peer just connected while the choice / create / join
+        // screen was open. Auto-join manages its own screen, so leave it alone.
+        if (state.inviteView && state.inviteView !== 'joining') hideInviteWelcome();
       }
 
       function renderHistory(chatId) {
@@ -5741,6 +5908,25 @@
         dom.newChatBtn.addEventListener('click', () => openConnectionModal());
         dom.newGroupBtn.addEventListener('click', () => openConnectionModal());
 
+        // Invite links: welcome screen, create / join, auto-join.
+        dom.newConnectionBtn.addEventListener('click', () => showInviteWelcome('choice'));
+        dom.inviteWelcomeCloseBtn.addEventListener('click', () => { if (state.inviteView !== 'joining') hideInviteWelcome(); });
+        dom.inviteWelcomeOverlay.addEventListener('click', (e) => { if (e.target === dom.inviteWelcomeOverlay && state.inviteView !== 'joining') hideInviteWelcome(); });
+        dom.inviteCreateBtn.addEventListener('click', () => showInviteView('create'));
+        dom.inviteJoinBtn.addEventListener('click', () => showInviteView('join'));
+        dom.inviteMoreWaysBtn.addEventListener('click', () => { hideInviteWelcome(); openConnectionModal(); });
+        dom.inviteCreateBackBtn.addEventListener('click', () => showInviteView('choice'));
+        dom.inviteJoinBackBtn.addEventListener('click', () => showInviteView('choice'));
+        dom.inviteCopyBtn.addEventListener('click', copyInviteLink);
+        dom.inviteShareBtn.addEventListener('click', shareInviteLink);
+        dom.inviteJoinGoBtn.addEventListener('click', submitInviteJoin);
+        dom.inviteJoinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitInviteJoin(); } });
+        dom.inviteNameContinueBtn.addEventListener('click', saveInviteGuestName);
+        dom.inviteGuestNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveInviteGuestName(); } });
+        dom.inviteJoiningRetryBtn.addEventListener('click', () => { dom.inviteJoiningError.classList.add('hidden'); runAutoJoin(state.invitePendingCode); });
+        dom.inviteJoiningEditBtn.addEventListener('click', () => { dom.inviteJoinInput.value = state.invitePendingCode || ''; showInviteView('join'); });
+        dom.inviteJoiningManualBtn.addEventListener('click', () => { hideInviteWelcome(); openConnectionModal('manual'); });
+
         // PeerLink v2: save the display name as it is typed.
         dom.displayNameInput.addEventListener('input', () => {
           state.myDisplayName = dom.displayNameInput.value.trim();
@@ -5795,6 +5981,402 @@
 
       // ==================== BOOTSTRAP APPLICATION ====================
 
+
+      // ==================== INVITE LINKS (CREATE / JOIN / AUTO-JOIN) ====================
+      // PEERLINK-INVITE-V1
+      // Invite link format: <origin><pathname>?join=<hostPeerId> (1-to-1, Quick Connect only).
+
+      function buildInviteLink(peerId) {
+        const id = (peerId || '').trim();
+        if (!id) return '';
+        return location.origin + location.pathname + '?join=' + encodeURIComponent(id);
+      }
+
+      function parseInviteCode(raw) {
+        let s = String(raw == null ? '' : raw).trim();
+        if (!s) return '';
+        if (/^join=/i.test(s)) s = s.slice(5);
+        // Full URL or pasted link: pull the ?join= value out of it.
+        if (/^https?:\/\//i.test(s) || s.indexOf('join=') !== -1 || s.indexOf('/') !== -1) {
+          try {
+            const u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s.replace(/^\/+/, ''));
+            const v = u.searchParams.get('join');
+            if (v) s = v;
+          } catch (e) {}
+        }
+        s = s.trim().toLowerCase().replace(/[^a-z0-9-]+$/g, '');
+        if (!/^[a-z0-9][a-z0-9-]{2,40}$/.test(s)) return '';
+        return s;
+      }
+
+      // ---- Minimal QR encoder (byte mode, EC level M, versions 1-6, fixed mask 0) ----
+      // Vendored inline so the QR works fully offline. Handles links up to 106 chars.
+      const QR_DATA_CW = [16, 28, 44, 64, 86, 108];
+      const QR_ECC_PER_BLOCK = [10, 16, 26, 18, 24, 16];
+      const QR_BLOCKS = [1, 1, 1, 2, 2, 4];
+      const QR_ALIGN = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]];
+      const QR_CAPACITY_BYTES = [14, 26, 42, 62, 84, 106];
+
+      function qrRsMultiply(x, y) {
+        let z = 0;
+        for (let i = 7; i >= 0; i--) {
+          z = (z << 1) ^ ((z >> 7) * 0x11D);
+          z ^= ((y >>> i) & 1) * x;
+        }
+        return z;
+      }
+
+      function qrRsDivisor(degree) {
+        const result = new Array(degree).fill(0);
+        result[degree - 1] = 1;
+        let root = 1;
+        for (let i = 0; i < degree; i++) {
+          for (let j = 0; j < result.length; j++) {
+            result[j] = qrRsMultiply(result[j], root);
+            if (j + 1 < result.length) result[j] ^= result[j + 1];
+          }
+          root = qrRsMultiply(root, 0x02);
+        }
+        return result;
+      }
+
+      function qrRsRemainder(data, divisor) {
+        const result = new Array(divisor.length).fill(0);
+        for (let k = 0; k < data.length; k++) {
+          const factor = data[k] ^ result.shift();
+          result.push(0);
+          for (let i = 0; i < divisor.length; i++) result[i] ^= qrRsMultiply(divisor[i], factor);
+        }
+        return result;
+      }
+
+      function qrEncodeDataBytes(text, version) {
+        const bits = [];
+        const appendBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+        appendBits(4, 4);
+        appendBits(text.length, 8);
+        for (let i = 0; i < text.length; i++) appendBits(text.charCodeAt(i) & 0xFF, 8);
+        const capacityBits = QR_DATA_CW[version - 1] * 8;
+        appendBits(0, Math.min(4, capacityBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const pads = [0xEC, 0x11];
+        let pi = 0;
+        while (bits.length < capacityBits) { appendBits(pads[pi % 2], 8); pi++; }
+        const out = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          out.push(b);
+        }
+        return out;
+      }
+
+      function qrBuildCodewords(text, version) {
+        const data = qrEncodeDataBytes(text, version);
+        const eccLen = QR_ECC_PER_BLOCK[version - 1];
+        const blocks = QR_BLOCKS[version - 1];
+        const perBlock = data.length / blocks;
+        const divisor = qrRsDivisor(eccLen);
+        const dataBlocks = [];
+        const eccBlocks = [];
+        for (let b = 0; b < blocks; b++) {
+          const chunk = data.slice(b * perBlock, (b + 1) * perBlock);
+          dataBlocks.push(chunk);
+          eccBlocks.push(qrRsRemainder(chunk, divisor));
+        }
+        const out = [];
+        for (let i = 0; i < perBlock; i++) for (let b = 0; b < blocks; b++) out.push(dataBlocks[b][i]);
+        for (let i = 0; i < eccLen; i++) for (let b = 0; b < blocks; b++) out.push(eccBlocks[b][i]);
+        return out;
+      }
+
+      function qrFormatInfoBits(mask) {
+        let data = mask; // EC level M = 00, so the 5 data bits are just the mask
+        let rem = data;
+        for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+        return ((data << 10) | rem) ^ 0x5412;
+      }
+
+      function qrBuildMatrix(text) {
+        let version = 0;
+        for (let v = 1; v <= 6; v++) {
+          if (text.length <= QR_CAPACITY_BYTES[v - 1]) { version = v; break; }
+        }
+        if (!version) return null;
+        const size = version * 4 + 17;
+        const modules = [];
+        const isFunc = [];
+        for (let r = 0; r < size; r++) { modules.push(new Array(size).fill(false)); isFunc.push(new Array(size).fill(false)); }
+        const set = (r, c, dark, func) => {
+          if (r < 0 || r >= size || c < 0 || c >= size) return;
+          modules[r][c] = dark;
+          if (func) isFunc[r][c] = true;
+        };
+        const finder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+            const dark = (dr >= 0 && dr <= 6 && (dc === 0 || dc === 6)) ||
+              (dc >= 0 && dc <= 6 && (dr === 0 || dr === 6)) ||
+              (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+            set(r0 + dr, c0 + dc, dark, true);
+          }
+        };
+        finder(0, 0);
+        finder(0, size - 7);
+        finder(size - 7, 0);
+        for (let i = 8; i < size - 8; i++) {
+          set(6, i, i % 2 === 0, true);
+          set(i, 6, i % 2 === 0, true);
+        }
+        const centers = QR_ALIGN[version - 1];
+        for (let a = 0; a < centers.length; a++) for (let b = 0; b < centers.length; b++) {
+          const r = centers[a];
+          const c = centers[b];
+          if ((r <= 8 && c <= 8) || (r <= 8 && c >= size - 9) || (r >= size - 9 && c <= 8)) continue;
+          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+            set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1, true);
+          }
+        }
+        const fmt = qrFormatInfoBits(0);
+        // Format info, vertical copy in column 8 (bit 0 at row 0, bit 14 at row size-1).
+        for (let i = 0; i < 6; i++) set(i, 8, ((fmt >>> i) & 1) === 1, true);
+        for (let i = 6; i < 8; i++) set(i + 1, 8, ((fmt >>> i) & 1) === 1, true);
+        for (let i = 8; i < 15; i++) set(size - 15 + i, 8, ((fmt >>> i) & 1) === 1, true);
+        // Format info, horizontal copy in row 8 (bit 0 at col size-1, bit 14 at col 0).
+        for (let i = 0; i < 8; i++) set(8, size - 1 - i, ((fmt >>> i) & 1) === 1, true);
+        set(8, 7, ((fmt >>> 8) & 1) === 1, true);
+        for (let i = 9; i < 15; i++) set(8, 14 - i, ((fmt >>> i) & 1) === 1, true);
+        set(size - 8, 8, true, true);
+        const codewords = qrBuildCodewords(text, version);
+        const bits = [];
+        for (let k = 0; k < codewords.length; k++) for (let i = 7; i >= 0; i--) bits.push((codewords[k] >>> i) & 1);
+        let bitIdx = 0;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vert = 0; vert < size; vert++) {
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              const upward = ((right + 1) & 2) === 0;
+              const r = upward ? size - 1 - vert : vert;
+              if (isFunc[r][c]) continue;
+              const bit = bitIdx < bits.length ? bits[bitIdx++] : 0;
+              set(r, c, bit === 1, false);
+            }
+          }
+        }
+        for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+          if (!isFunc[r][c] && (r + c) % 2 === 0) modules[r][c] = !modules[r][c];
+        }
+        return { version, size, modules };
+      }
+
+      function drawInviteQr(canvas, text) {
+        const m = qrBuildMatrix(text);
+        if (!m || !canvas) return false;
+        const quiet = 4;
+        const total = m.size + quiet * 2;
+        const scale = Math.max(2, Math.floor(200 / total));
+        const px = total * scale;
+        canvas.width = px;
+        canvas.height = px;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return false;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, px, px);
+        ctx.fillStyle = '#0F172A';
+        for (let r = 0; r < m.size; r++) for (let c = 0; c < m.size; c++) {
+          if (m.modules[r][c]) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+        }
+        return true;
+      }
+
+      // ---- Welcome / choice / create / join views ----
+      function showInviteView(name) {
+        state.inviteView = name;
+        const views = ['Choice', 'Create', 'Join', 'Joining'];
+        for (let i = 0; i < views.length; i++) {
+          dom['inviteView' + views[i]].classList.toggle('hidden', views[i].toLowerCase() !== name);
+        }
+        if (name === 'create') renderInviteCreate();
+      }
+
+      function showInviteWelcome(view) {
+        dom.inviteWelcomeOverlay.classList.remove('hidden');
+        showInviteView(view || 'choice');
+      }
+
+      function hideInviteWelcome() {
+        dom.inviteWelcomeOverlay.classList.add('hidden');
+        state.inviteView = null;
+      }
+
+      function renderInviteCreate() {
+        const link = buildInviteLink(state.myPeerId);
+        dom.inviteLinkInput.value = link || 'Starting up, one moment...';
+        dom.inviteCopyBtn.disabled = !link;
+        dom.inviteShareBtn.disabled = !link;
+        if (link) {
+          const ok = drawInviteQr(dom.inviteQrCanvas, link);
+          dom.inviteQrWrap.classList.toggle('hidden', !ok);
+          dom.inviteQrNote.classList.toggle('hidden', ok);
+        } else {
+          dom.inviteQrWrap.classList.add('hidden');
+          dom.inviteQrNote.classList.remove('hidden');
+        }
+      }
+
+      function copyInviteLink() {
+        const link = dom.inviteLinkInput.value;
+        if (!link || link.indexOf('http') !== 0) {
+          showToast('Link is not ready yet.', 'warning');
+          return;
+        }
+        copyToClipboard(link, 'Invite link');
+      }
+
+      async function shareInviteLink() {
+        const link = dom.inviteLinkInput.value;
+        if (!link || link.indexOf('http') !== 0) {
+          showToast('Link is not ready yet.', 'warning');
+          return;
+        }
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'PeerLink invite', text: 'Join me on PeerLink', url: link });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        copyToClipboard(link, 'Invite link');
+      }
+
+      function submitInviteJoin() {
+        const code = parseInviteCode(dom.inviteJoinInput.value);
+        dom.inviteJoinError.classList.add('hidden');
+        if (!code) {
+          dom.inviteJoinError.textContent = 'That link or code does not look right. Paste the full invite link or a code like amber-falcon-482.';
+          dom.inviteJoinError.classList.remove('hidden');
+          return;
+        }
+        if (code === state.myPeerId) {
+          dom.inviteJoinError.textContent = 'That is your own link. Share it with someone else to join you.';
+          dom.inviteJoinError.classList.remove('hidden');
+          return;
+        }
+        if (!state.peerJsReady) {
+          dom.inviteJoinError.textContent = 'Still connecting to the signaling server. Wait a moment and try again.';
+          dom.inviteJoinError.classList.remove('hidden');
+          return;
+        }
+        hideInviteWelcome();
+        connectToPeerJs(code);
+      }
+
+      // ---- Auto-join from a ?join= link ----
+      function waitForPeerJsReady(timeoutMs) {
+        return new Promise((resolve, reject) => {
+          if (typeof window.Peer !== 'function') { reject(new Error('peerjs-missing')); return; }
+          if (state.peerJsReady) { resolve(); return; }
+          const started = Date.now();
+          const timer = setInterval(() => {
+            if (state.peerJsReady) { clearInterval(timer); resolve(); }
+            else if (Date.now() - started > timeoutMs) { clearInterval(timer); reject(new Error('peerjs-timeout')); }
+          }, 250);
+        });
+      }
+
+      function showAutoJoinError(message, showManual) {
+        dom.inviteJoiningStatus.textContent = 'Could not join.';
+        dom.inviteJoiningErrorText.textContent = message;
+        dom.inviteJoiningError.classList.remove('hidden');
+        dom.inviteJoiningRetryBtn.classList.remove('hidden');
+        dom.inviteJoiningManualBtn.classList.toggle('hidden', !showManual);
+      }
+
+      function runAutoJoin(code) {
+        dom.inviteJoiningError.classList.add('hidden');
+        dom.inviteJoiningStatus.textContent = 'Connecting to the signaling server...';
+        waitForPeerJsReady(20000).then(() => {
+          dom.inviteJoiningStatus.textContent = 'Connecting to ' + code + '...';
+          connectToPeerJs(code);
+          const started = Date.now();
+          const timer = setInterval(() => {
+            if (state.connectionStatus === 'connected') {
+              clearInterval(timer);
+              hideInviteWelcome();
+              showToast('Connected to ' + code, 'success');
+            } else if (state.connectionStatus === 'disconnected' && Date.now() - started > 3000) {
+              clearInterval(timer);
+              showAutoJoinError('Could not reach ' + code + '. The host may be offline, or the code may be wrong.', false);
+            } else if (Date.now() - started > 25000) {
+              clearInterval(timer);
+              showAutoJoinError('Timed out while connecting to ' + code + '. Check the code and try again.', false);
+            }
+          }, 300);
+        }).catch((err) => {
+          if (err && err.message === 'peerjs-missing') {
+            showAutoJoinError('PeerJS could not load. Check your connection, or use Manual Mode instead.', true);
+          } else {
+            showAutoJoinError('Could not reach the signaling server. Check your connection and try again.', false);
+          }
+        });
+      }
+
+      function saveInviteGuestName() {
+        const name = dom.inviteGuestNameInput.value.trim();
+        if (!name) {
+          dom.inviteGuestNameInput.focus();
+          return;
+        }
+        state.myDisplayName = name;
+        try { localStorage.setItem(LS_DISPLAY_NAME, name); } catch (e) {}
+        if (dom.displayNameInput) dom.displayNameInput.value = name;
+        dom.inviteNameWrap.classList.add('hidden');
+        runAutoJoin(state.invitePendingCode);
+      }
+
+      function startAutoJoin(code) {
+        state.invitePendingCode = code;
+        if (code === state.myPeerId) {
+          showInviteWelcome('joining');
+          dom.inviteJoiningTitle.textContent = 'Joining ' + code + '...';
+          dom.inviteNameWrap.classList.add('hidden');
+          showAutoJoinError('That is your own invite link. Share it with someone else to join you.', false);
+          dom.inviteJoiningRetryBtn.classList.add('hidden');
+          return;
+        }
+        showInviteWelcome('joining');
+        dom.inviteJoiningTitle.textContent = 'Joining ' + code + '...';
+        dom.inviteJoiningError.classList.add('hidden');
+        dom.inviteJoiningRetryBtn.classList.remove('hidden');
+        dom.inviteJoiningManualBtn.classList.add('hidden');
+        if (!state.myDisplayName) {
+          dom.inviteNameWrap.classList.remove('hidden');
+          dom.inviteJoiningStatus.textContent = 'Add your name so your host knows who joined.';
+          dom.inviteGuestNameInput.focus();
+          return;
+        }
+        dom.inviteNameWrap.classList.add('hidden');
+        runAutoJoin(code);
+      }
+
+      function handleInviteEntry() {
+        let code = '';
+        try {
+          code = parseInviteCode(new URLSearchParams(location.search).get('join') || '');
+        } catch (e) {}
+        if (code) {
+          startAutoJoin(code);
+          return;
+        }
+        // No invite link: first-time users with no saved chats start at the choice screen.
+        loadChats().then((rows) => {
+          if (rows.length === 0 && state.connectionStatus === 'disconnected' && !state.group) {
+            showInviteWelcome('choice');
+          }
+        }).catch(() => {});
+      }
+
       function initApp() {
         // Enforce conditional Screen Share visibility immediately on load
         if (!isScreenShareSupported) {
@@ -5822,6 +6404,9 @@
 
         // Initialize PeerJS 1.5.5 Quick Connect client (auto-switches to Manual Mode if Canvas blocks WebSockets)
         initPeerJs(false, { autoSwitchOnSandbox: true });
+
+        // Invite links: auto-join a ?join= link, or show the choice screen to new users.
+        handleInviteEntry();
       }
 
       window.addEventListener('DOMContentLoaded', initApp);
