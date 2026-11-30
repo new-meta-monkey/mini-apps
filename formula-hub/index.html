@@ -168,6 +168,15 @@
     .empty-state h2 { font-size: 20px; color: var(--navy); margin-bottom: 8px; }
     .empty-state p { margin: 0; font-size: 15px; line-height: 1.6; }
 
+    /* Detail view (desktop inline view; mobile keeps the bottom sheet) */
+    .detail-view { max-width: 920px; margin: 0 auto; }
+    .detail-view h2 { font-size: 28px; line-height: 1.25; margin: 12px 0 4px; }
+    .back-btn {
+      min-height: 44px; padding: 0 16px; border-radius: 12px;
+      border: 1px solid var(--line); background: #fff; color: var(--grape-dark);
+      font-size: 14px; font-weight: 800;
+    }
+
     /* Bottom tab bar (mobile) */
     .tab-bar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
@@ -267,27 +276,28 @@
     /* Desktop: proper app layout */
     @media (min-width: 1024px) {
       .tab-bar { display: none; }
-      .layout {
-        display: grid; grid-template-columns: 280px 1fr; gap: 28px;
-        align-items: start; padding-bottom: 48px;
-      }
+      .layout { display: block; padding-bottom: 48px; }
       .filters {
-        position: sticky; top: 84px; margin-bottom: 0;
-        background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px;
+        position: sticky; top: 84px; z-index: 20; margin-bottom: 16px;
+        background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px;
+        display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: flex-end;
       }
-      .formula-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-      .sheet-backdrop { align-items: stretch; justify-content: flex-end; }
-      .sheet {
-        max-width: 480px; max-height: none; height: 100dvh; border-radius: 0;
-        padding: 20px 24px 32px; animation: panelIn 0.25s ease;
-        border-left: 1px solid var(--line); box-shadow: -12px 0 40px rgba(27, 42, 74, 0.12);
-      }
-      @keyframes panelIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+      .filter-group { margin-bottom: 0; }
+      .filter-select { width: 220px; }
+      .formula-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+      /* FORMULAHUB-DESKTOP-TOP-V1: no side sheet on desktop; the detail is
+         an inline view in the content area instead (see body.detail-open). */
+      body.detail-open .filters,
+      body.detail-open .formula-grid,
+      body.detail-open .empty-state { display: none; }
+      .detail-formula { font-size: 28px; padding: 20px; }
+      .detail-section p, .detail-section li { font-size: 16px; }
+      .diagram-box { max-width: 560px; }
       .sheet-handle { display: none; }
       .toast { bottom: 32px; }
     }
     @media (min-width: 1400px) {
-      .formula-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+      .formula-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
     }
     @media (prefers-reduced-motion: reduce) {
       .sheet, .toast { animation: none; transition: none; }
@@ -371,6 +381,12 @@
         <h2 id="emptyTitle">No formulas match</h2>
         <p id="emptyText">Try a different search word, or reset the filters to see all formulas again.</p>
       </div>
+      <!-- FORMULAHUB-DESKTOP-TOP-V1: inline detail view for desktop (replaces the list); mobile keeps the bottom sheet -->
+      <div class="detail-view" id="detailView" hidden>
+        <button id="detailBackBtn" class="back-btn" type="button">← All formulas</button>
+        <h2 id="detailViewTitle"></h2>
+        <div id="detailViewBody"></div>
+      </div>
     </section>
   </main>
 
@@ -424,6 +440,22 @@
     var detailTitle = document.getElementById('detailTitle');
     var detailBody = document.getElementById('detailBody');
     var currentDetail = null;
+    var detailView = document.getElementById('detailView');
+    var detailViewTitle = document.getElementById('detailViewTitle');
+    var detailViewBody = document.getElementById('detailViewBody');
+    function isDesktop() {
+      return window.matchMedia && window.matchMedia('(min-width: 1024px)').matches;
+    }
+    function bindDetailActions(container, f) {
+      var copyBtn = container.querySelector('#detailCopyBtn');
+      if (copyBtn) { copyBtn.addEventListener('click', function () { copyFormula(f); }); }
+      var favBtn = container.querySelector('#detailFavBtn');
+      if (favBtn) { favBtn.addEventListener('click', function () {
+        toggleFav(f.id);
+        var btn = container.querySelector('#detailFavBtn');
+        if (btn) { btn.textContent = isFav(f.id) ? '★ Saved' : '☆ Save to favourites'; }
+      }); }
+    }
 
     function esc(s) {
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -573,21 +605,36 @@
         '<button type="button" class="mini-btn primary" id="detailCopyBtn">Copy formula</button>' +
         '<button type="button" class="mini-btn" id="detailFavBtn">' + (isFav(f.id) ? '★ Saved' : '☆ Save to favourites') + '</button>' +
       '</div>';
-      detailBody.innerHTML = html;
-      document.getElementById('detailCopyBtn').addEventListener('click', function () { copyFormula(f); });
-      document.getElementById('detailFavBtn').addEventListener('click', function () {
-        toggleFav(f.id);
-        var btn = document.getElementById('detailFavBtn');
-        if (btn) { btn.textContent = isFav(f.id) ? '★ Saved' : '☆ Save to favourites'; }
-      });
-      backdrop.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      document.getElementById('detailCloseBtn').focus();
+      if (isDesktop()) {
+        detailBody.innerHTML = '';
+        detailViewBody.innerHTML = html;
+        detailViewTitle.textContent = f.title;
+        bindDetailActions(detailViewBody, f);
+        detailView.hidden = false;
+        document.body.classList.add('detail-open');
+        window.scrollTo(0, 0);
+        document.getElementById('detailBackBtn').focus();
+      } else {
+        detailViewBody.innerHTML = '';
+        detailView.hidden = true;
+        detailBody.innerHTML = html;
+        document.getElementById('detailCopyBtn').addEventListener('click', function () { copyFormula(f); });
+        document.getElementById('detailFavBtn').addEventListener('click', function () {
+          toggleFav(f.id);
+          var btn = document.getElementById('detailFavBtn');
+          if (btn) { btn.textContent = isFav(f.id) ? '★ Saved' : '☆ Save to favourites'; }
+        });
+        backdrop.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('detailCloseBtn').focus();
+      }
     }
     function closeDetail() {
       backdrop.classList.remove('open');
       document.body.style.overflow = '';
       currentDetail = null;
+      detailView.hidden = true;
+      document.body.classList.remove('detail-open');
     }
     function toggleFav(id) {
       if (favs[id]) { delete favs[id]; showToast('Removed from favourites'); }
@@ -650,9 +697,10 @@
     document.getElementById('tabBrowse').addEventListener('click', function () { setTab('browse'); });
     document.getElementById('tabFavs').addEventListener('click', function () { setTab('favs'); });
     document.getElementById('detailCloseBtn').addEventListener('click', closeDetail);
+    document.getElementById('detailBackBtn').addEventListener('click', closeDetail);
     backdrop.addEventListener('click', function (e) { if (e.target === backdrop) { closeDetail(); } });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && backdrop.classList.contains('open')) { closeDetail(); }
+      if (e.key === 'Escape' && (backdrop.classList.contains('open') || !detailView.hidden)) { closeDetail(); }
     });
 
     // PWA: install prompt + badge + service worker
