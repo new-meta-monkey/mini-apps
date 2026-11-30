@@ -144,8 +144,8 @@
     .fav-btn[aria-pressed="true"] { color: var(--amber); border-color: #FDE9C8; background: #FFF7E8; }
     .formula-line {
       margin: 12px 0 0; padding: 12px 14px; border-radius: 12px;
-      background: var(--cream); font-size: 19px; font-weight: 700; text-align: center;
-      overflow-x: auto; white-space: nowrap;
+      background: var(--cream); font-size: 17px; font-weight: 700; text-align: center;
+      overflow-wrap: anywhere; word-break: break-word; white-space: normal;
     }
     .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
     .tag {
@@ -303,6 +303,7 @@
     @media (prefers-reduced-motion: reduce) {
       .sheet, .toast { animation: none; transition: none; }
     }
+      /* FH-DEFECTS-234-V1: card formulas wrap; JEE filter 11-12 base + JEE first */
   </style>
 </head>
 <body>
@@ -484,8 +485,8 @@
       if (board === 'JEE') { return 'board-jee'; }
       return '';
     }
-    function boardLabel(board) {
-      if (board === 'Both') { return 'CBSE + TN'; }
+    function boardLabel(board, cls) {
+      if (board === 'Both') { return (cls === 11 || cls === 12) ? 'CBSE + TN + JEE' : 'CBSE + TN'; }
       return board;
     }
     function chapterOptions() {
@@ -504,9 +505,11 @@
     }
     function filtered() {
       var q = state.q.trim().toLowerCase();
-      return ALL.filter(function (f) {
+      var list = ALL.filter(function (f) {
         if (state.favOnly && !isFav(f.id)) { return false; }
-        if (state.board !== 'All' && f.board !== state.board && f.board !== 'Both') { return false; }
+        if (state.board === 'JEE') {
+          if (f.board !== 'JEE' && !(f.board === 'Both' && f.class !== 10)) { return false; }
+        } else if (state.board !== 'All' && f.board !== state.board && f.board !== 'Both') { return false; }
         if (state.cls !== 'All' && String(f.class) !== state.cls) { return false; }
         if (state.subject !== 'All' && f.subject !== state.subject) { return false; }
         if (state.chapter !== 'All' && f.chapter !== state.chapter) { return false; }
@@ -516,6 +519,10 @@
         }
         return true;
       });
+      if (state.board === 'JEE') {
+        list.sort(function (a, b) { return (a.board === 'JEE' ? 0 : 1) - (b.board === 'JEE' ? 0 : 1); });
+      }
+      return list;
     }
     function syncFavUI() {
       document.getElementById('tabBrowse').setAttribute('aria-selected', state.favOnly ? 'false' : 'true');
@@ -547,7 +554,7 @@
           '<button type="button" class="fav-btn" data-fav="' + esc(f.id) + '" aria-pressed="' + fav + '" aria-label="' + (fav ? 'Remove from favourites' : 'Save to favourites') + '">' + (fav ? '★' : '☆') + '</button></div>' +
           '<div class="formula-line">' + f.formulaHtml + '</div>' +
           '<div class="tag-row">' +
-            '<span class="tag ' + boardClass(f.board) + '">' + esc(boardLabel(f.board)) + '</span>' +
+            '<span class="tag ' + boardClass(f.board) + '">' + esc(boardLabel(f.board, f.class)) + '</span>' +
             '<span class="tag class-tag">Class ' + f.class + '</span>' +
             '<span class="tag subject-tag">' + esc(f.subject) + '</span>' +
             '<span class="tag">' + esc(f.chapter) + '</span>' +
@@ -581,7 +588,7 @@
       currentDetail = f;
       detailTitle.textContent = f.title;
       var html = '<div class="tag-row" style="margin-top:10px;">' +
-        '<span class="tag ' + boardClass(f.board) + '">' + esc(boardLabel(f.board)) + '</span>' +
+        '<span class="tag ' + boardClass(f.board) + '">' + esc(boardLabel(f.board, f.class)) + '</span>' +
         '<span class="tag class-tag">Class ' + f.class + '</span>' +
         '<span class="tag subject-tag">' + esc(f.subject) + '</span>' +
         '<span class="tag">' + esc(f.chapter) + ' : ' + esc(f.topic) + '</span></div>' +
