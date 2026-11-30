@@ -355,14 +355,21 @@
           <option value="All">All chapters</option>
         </select>
       </div>
+      <!-- FORMULAHUB-FAV-VIEW-V1: favourites-only toggle in the sidebar -->
+      <div class="filter-group">
+        <span id="favOnlyLabel">Favourites</span>
+        <div class="seg" role="group" aria-labelledby="favOnlyLabel">
+          <button type="button" class="seg-btn" id="favOnlyBtn" aria-pressed="false">★ Favourites only <span id="favOnlyCount"></span></button>
+        </div>
+      </div>
       <button id="resetFiltersBtn" class="clear-btn" type="button">Reset all filters</button>
     </aside>
 
     <section aria-label="Formulas">
       <div class="formula-grid" id="formulaGrid"></div>
       <div class="empty-state" id="emptyState" hidden>
-        <h2>No formulas match</h2>
-        <p>Try a different search word, or reset the filters to see all formulas again.</p>
+        <h2 id="emptyTitle">No formulas match</h2>
+        <p id="emptyText">Try a different search word, or reset the filters to see all formulas again.</p>
       </div>
     </section>
   </main>
@@ -404,7 +411,7 @@
     var FAV_KEY = 'formulahub-favs-v1';
     var favs = {};
     try { favs = JSON.parse(localStorage.getItem(FAV_KEY) || '{}') || {}; } catch (e) { favs = {}; }
-    var state = { board: 'All', cls: 'All', subject: 'All', chapter: 'All', q: '', tab: 'browse' };
+    var state = { board: 'All', cls: 'All', subject: 'All', chapter: 'All', q: '', tab: 'browse', favOnly: false };
     var grid = document.getElementById('formulaGrid');
     var emptyState = document.getElementById('emptyState');
     var countLine = document.getElementById('countLine');
@@ -463,7 +470,7 @@
     function filtered() {
       var q = state.q.trim().toLowerCase();
       return ALL.filter(function (f) {
-        if (state.tab === 'favs' && !isFav(f.id)) { return false; }
+        if (state.favOnly && !isFav(f.id)) { return false; }
         if (state.board !== 'All' && f.board !== state.board && f.board !== 'Both') { return false; }
         if (state.cls !== 'All' && String(f.class) !== state.cls) { return false; }
         if (state.subject !== 'All' && f.subject !== state.subject) { return false; }
@@ -475,15 +482,29 @@
         return true;
       });
     }
+    function syncFavUI() {
+      document.getElementById('tabBrowse').setAttribute('aria-selected', state.favOnly ? 'false' : 'true');
+      document.getElementById('tabFavs').setAttribute('aria-selected', state.favOnly ? 'true' : 'false');
+      document.getElementById('favOnlyBtn').setAttribute('aria-pressed', state.favOnly ? 'true' : 'false');
+    }
     function render() {
       chapterOptions();
       var list = filtered();
       var favCount = Object.keys(favs).length;
       document.getElementById('favCount').textContent = favCount ? '(' + favCount + ')' : '';
-      countLine.textContent = state.tab === 'favs'
+      document.getElementById('favOnlyCount').textContent = favCount ? '(' + favCount + ')' : '';
+      syncFavUI();
+      countLine.textContent = state.favOnly
         ? list.length + ' favourite' + (list.length === 1 ? '' : 's') + ' saved on this device'
         : list.length + ' of ' + ALL.length + ' formulas';
       emptyState.hidden = list.length !== 0;
+      if (list.length === 0 && state.favOnly && favCount === 0) {
+        document.getElementById('emptyTitle').textContent = 'No favourites yet';
+        document.getElementById('emptyText').textContent = 'Tap the star on any formula to save it here.';
+      } else {
+        document.getElementById('emptyTitle').textContent = 'No formulas match';
+        document.getElementById('emptyText').textContent = 'Try a different search word, or reset the filters to see all formulas again.';
+      }
       grid.innerHTML = list.map(function (f) {
         var fav = isFav(f.id);
         return '<article class="formula-card" data-id="' + esc(f.id) + '">' +
@@ -599,8 +620,13 @@
     bindSeg('classSeg', 'cls', 'data-class');
     bindSeg('subjectSeg', 'subject', 'data-subject');
     chapterSelect.addEventListener('change', function () { state.chapter = chapterSelect.value; render(); });
+    document.getElementById('favOnlyBtn').addEventListener('click', function () {
+      state.favOnly = !state.favOnly;
+      state.tab = state.favOnly ? 'favs' : 'browse';
+      render();
+    });
     document.getElementById('resetFiltersBtn').addEventListener('click', function () {
-      state.board = 'All'; state.cls = 'All'; state.subject = 'All'; state.chapter = 'All'; state.q = '';
+      state.board = 'All'; state.cls = 'All'; state.subject = 'All'; state.chapter = 'All'; state.q = ''; state.favOnly = false; state.tab = 'browse';
       searchInput.value = ''; clearSearchBtn.hidden = true;
       document.querySelectorAll('.seg-btn').forEach(function (b) {
         var all = b.getAttribute('data-board') === 'All' || b.getAttribute('data-class') === 'All' || b.getAttribute('data-subject') === 'All';
@@ -618,8 +644,7 @@
     });
     function setTab(tab) {
       state.tab = tab;
-      document.getElementById('tabBrowse').setAttribute('aria-selected', tab === 'browse' ? 'true' : 'false');
-      document.getElementById('tabFavs').setAttribute('aria-selected', tab === 'favs' ? 'true' : 'false');
+      state.favOnly = tab === 'favs';
       render();
     }
     document.getElementById('tabBrowse').addEventListener('click', function () { setTab('browse'); });
