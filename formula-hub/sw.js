@@ -1,9 +1,10 @@
-const CACHE_NAME = 'formulahub-pwa-v5';
+const CACHE_NAME = 'formulahub-pwa-v6';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
   './icon-192.png',
   './icon-512.png',
   './data-maths.js',

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'family-doc-vault-v3';
+const CACHE_NAME = 'family-doc-vault-v4';
 const APP_SHELL = [
   './',
   './index.html',

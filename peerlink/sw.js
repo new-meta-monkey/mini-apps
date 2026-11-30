@@ -1,4 +1,4 @@
-const CACHE_NAME = 'peerlink-pwa-v1';
+const CACHE_NAME = 'peerlink-pwa-v2';
 const ASSETS = [
   './',
   './index.html',

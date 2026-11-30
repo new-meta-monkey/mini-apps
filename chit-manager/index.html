@@ -17,7 +17,7 @@
   <meta property="og:title" content="ChitManager — Chit Fund Ledger &amp; Draw Manager" />
   <meta property="og:description" content="Run chit groups end to end — members, monthly draws, payments and ledger. All data stays on your device." />
   <meta property="og:url" content="https://myapps.kovai.fyi/chit-manager/" />
-  <meta property="og:image" content="https://myapps.kovai.fyi/chit-manager/icon.svg" />
+  <meta property="og:image" content="https://myapps.kovai.fyi/chit-manager/icon-512.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="ChitManager — Chit Fund Ledger &amp; Draw Manager" />
   <meta name="twitter:description" content="Run chit groups end to end — members, monthly draws, payments and ledger." />
@@ -25,7 +25,7 @@
   { "@context": "https://schema.org", "@type": "MobileApplication", "name": "ChitManager", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/chit-manager/", "description": "Run chit groups end to end — members, monthly draws, payments and ledger. All data stays on your device." }
   </script>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     /* House palette (Mini Apps): slate renders warm navy/cream, indigo renders grape. */
@@ -3052,7 +3052,7 @@
 
     // ==================== PWA MANIFEST & INSTALL SETUP ====================
     let deferredPrompt = null;
-    function generatePWAIconDataURL(size) {
+    function drawFallbackIcon(size) {
       const canvas = document.createElement("canvas");
       canvas.width = size;
       canvas.height = size;
@@ -3068,12 +3068,24 @@
       ctx.fillText("₹", size / 2, size / 2 + size * 0.04);
       return canvas.toDataURL("image/png");
     }
+    function generatePWAIconDataURL(size) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          canvas.getContext("2d").drawImage(img, 0, 0, size, size);
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.onerror = () => resolve(drawFallbackIcon(size));
+        img.src = "./icon-512.png";
+      });
+    }
 
     function setupPWA() {
       try {
-        const icon192 = generatePWAIconDataURL(192);
-        const icon512 = generatePWAIconDataURL(512);
-
+        Promise.all([generatePWAIconDataURL(192), generatePWAIconDataURL(512)]).then(([icon192, icon512]) => {
         const appleIcon = document.createElement("link");
         appleIcon.rel = "apple-touch-icon";
         appleIcon.href = icon192;
@@ -3097,6 +3109,7 @@
         manifestLink.rel = "manifest";
         manifestLink.href = URL.createObjectURL(manifestBlob);
         document.head.appendChild(manifestLink);
+        }).catch(() => {});
       } catch (e) { console.warn("Manifest setup skipped:", e); }
 
       window.addEventListener("beforeinstallprompt", e => {

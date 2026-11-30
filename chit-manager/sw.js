@@ -1,9 +1,10 @@
-const CACHE_NAME = 'chitmanager-pwa-v7';
+const CACHE_NAME = 'chitmanager-pwa-v8';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
   'https://cdn.tailwindcss.com'
 ];
 
