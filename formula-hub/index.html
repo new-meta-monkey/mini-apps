@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Formula Hub - CBSE and TN Board Formulas</title>
+  <meta name="theme-color" content="#5B3EDB" />
+  <meta name="description" content="Maths, Physics and Chemistry formulas for classes 10, 11 and 12 from CBSE and Tamil Nadu State Board syllabi. Search, filter, favourite, copy, and learn each formula step by step with a worked example. Fully offline." />
+  <meta name="keywords" content="CBSE formulas, TN State Board formulas, Tamil Nadu board, class 10 formulas, class 11 formulas, class 12 formulas, maths formulas, physics formulas, chemistry formulas, NCERT, free offline PWA" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://myapps.kovai.fyi/formula-hub/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Formula Hub - CBSE and TN Board Formulas" />
+  <meta property="og:description" content="Maths, Physics and Chemistry formulas for classes 10, 11 and 12 from CBSE and Tamil Nadu State Board syllabi. Search, filter, favourite, copy, and learn each formula step by step. Fully offline." />
+  <meta property="og:url" content="https://myapps.kovai.fyi/formula-hub/" />
+  <meta property="og:image" content="https://myapps.kovai.fyi/formula-hub/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Formula Hub - CBSE and TN Board Formulas" />
+  <meta name="twitter:description" content="Maths, Physics and Chemistry formulas for classes 10, 11 and 12 from CBSE and Tamil Nadu State Board syllabi. Search, filter, favourite, copy, and learn each formula step by step. Fully offline." />
+  <script type="application/ld+json">
+  { "@context": "https://schema.org", "@type": "MobileApplication", "name": "Formula Hub", "applicationCategory": "EducationalApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/formula-hub/", "description": "Maths, Physics and Chemistry formulas for classes 10, 11 and 12 from CBSE and Tamil Nadu State Board syllabi. Search, filter, favourite, copy, and learn each formula step by step with a worked example. Fully offline." }
+  </script>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Formula Hub" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --cream: #FFF9F0;
+      --navy: #1B2A4A;
+      --grape: #5B3EDB;
+      --grape-dark: #3D2A9E;
+      --grape-soft: #E4DEF9;
+      --muted: #5A6B8A;
+      --line: #EDE4D3;
+      --card: #FFFFFF;
+      --amber: #F59E0B;
+    }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3 { font-family: 'Fredoka', 'Nunito', sans-serif; margin: 0; }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid var(--grape); outline-offset: 2px;
+    }
+    a { color: var(--grape-dark); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 249, 240, 0.97);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      padding-top: max(12px, env(safe-area-inset-top, 0px));
+    }
+    .header-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 44px; height: 44px; flex: none; border-radius: 14px;
+      background: var(--grape); display: flex; align-items: center; justify-content: center;
+      font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 22px; color: #fff;
+    }
+    .brand h1 { font-size: 22px; font-weight: 700; line-height: 1.1; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .chip-btn {
+      min-height: 44px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: #fff; color: var(--navy);
+      font-size: 13px; font-weight: 700;
+    }
+    .chip-btn.primary { background: var(--grape); border-color: var(--grape); color: #fff; }
+    .pwa-badge {
+      display: none; font-size: 11px; font-weight: 800; padding: 5px 9px;
+      border-radius: 999px; background: var(--grape-soft); color: var(--grape-dark);
+    }
+    .pwa-badge.show { display: inline-block; }
+
+    /* Search */
+    .search-row { max-width: 1280px; margin: 0 auto; padding: 14px 16px 0; }
+    .search-box { display: flex; gap: 8px; }
+    .search-box input {
+      flex: 1; min-height: 48px; min-width: 0; padding: 0 16px;
+      border: 1.5px solid var(--line); border-radius: 14px; background: #fff;
+      font-size: 16px; color: var(--navy);
+    }
+    .search-box input::placeholder { color: #8A97AD; }
+    .count-line { margin: 10px 2px 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+    /* Layout: mobile single column; desktop sidebar + grid */
+    .layout { max-width: 1280px; margin: 0 auto; padding: 14px 16px 120px; }
+    .filters { margin-bottom: 16px; }
+    .filter-group { margin-bottom: 14px; }
+    .filter-group > span {
+      display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+    }
+    .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg-btn {
+      min-height: 44px; padding: 0 16px; border-radius: 999px;
+      border: 1.5px solid var(--line); background: #fff; color: var(--navy);
+      font-size: 14px; font-weight: 700;
+    }
+    .seg-btn[aria-pressed="true"] { background: var(--grape); border-color: var(--grape); color: #fff; }
+    .filter-select {
+      width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px;
+      border: 1.5px solid var(--line); background: #fff; color: var(--navy);
+      font-size: 15px; font-weight: 700;
+    }
+    .clear-btn {
+      min-height: 44px; padding: 0 14px; border-radius: 12px; border: none;
+      background: transparent; color: var(--grape-dark); font-size: 13px; font-weight: 800;
+    }
+
+    /* Formula grid */
+    .formula-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .formula-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 16px; text-align: left; width: 100%; color: var(--navy);
+      box-shadow: 0 4px 16px rgba(27, 42, 74, 0.05);
+    }
+    .formula-card:active { transform: scale(0.99); }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-title { font-size: 17px; font-weight: 700; font-family: 'Fredoka', sans-serif; line-height: 1.25; }
+    .fav-btn {
+      flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+      background: #fff; font-size: 20px; line-height: 1; color: #B9C2D4;
+    }
+    .fav-btn[aria-pressed="true"] { color: var(--amber); border-color: #FDE9C8; background: #FFF7E8; }
+    .formula-line {
+      margin: 12px 0 0; padding: 12px 14px; border-radius: 12px;
+      background: var(--cream); font-size: 19px; font-weight: 700; text-align: center;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag {
+      font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+      background: var(--grape-soft); color: var(--grape-dark);
+    }
+    .tag.board-tn { background: #E0F2F1; color: #00695C; }
+    .tag.board-cbse { background: #E3F2FD; color: #1565C0; }
+    .tag.class-tag { background: #FFF3E0; color: #8D5B00; }
+    .tag.subject-tag { background: #F3E5F5; color: #6A1B9A; }
+    .card-foot { display: flex; gap: 8px; margin-top: 14px; }
+    .mini-btn {
+      min-height: 44px; flex: 1; border-radius: 12px; border: 1px solid var(--line);
+      background: #fff; color: var(--navy); font-size: 13px; font-weight: 800;
+    }
+    .mini-btn.primary { background: var(--grape); border-color: var(--grape); color: #fff; }
+    .empty-state {
+      text-align: center; padding: 48px 20px; color: var(--muted);
+    }
+    .empty-state h2 { font-size: 20px; color: var(--navy); margin-bottom: 8px; }
+    .empty-state p { margin: 0; font-size: 15px; line-height: 1.6; }
+
+    /* Bottom tab bar (mobile) */
+    .tab-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.97);
+      border-top: 1px solid var(--line);
+      padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+      padding-left: max(8px, env(safe-area-inset-left, 0px));
+      padding-right: max(8px, env(safe-area-inset-right, 0px));
+      display: flex; justify-content: center;
+    }
+    .tab-bar-inner { display: flex; width: 100%; max-width: 420px; }
+    .tab-btn {
+      flex: 1; min-height: 56px; border: none; background: transparent;
+      font-size: 13px; font-weight: 800; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .tab-btn .tab-icon { font-size: 20px; line-height: 1; }
+    .tab-btn[aria-selected="true"] { color: var(--grape); }
+
+    /* Detail view: bottom sheet on mobile, side panel on desktop */
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(27, 42, 74, 0.45);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 640px; max-height: 92dvh; overflow-y: auto;
+      background: var(--cream); border-radius: 24px 24px 0 0;
+      padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+      animation: sheetUp 0.28s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle { width: 40px; height: 5px; border-radius: 999px; background: #E2D9C8; margin: 0 auto 12px; }
+    .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .sheet-head h2 { font-size: 21px; line-height: 1.25; }
+    .close-btn {
+      flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+      background: #fff; font-size: 18px; color: var(--navy);
+    }
+    .detail-formula {
+      margin: 14px 0 0; padding: 16px; border-radius: 14px; background: #fff;
+      border: 1px solid var(--line); font-size: 21px; font-weight: 700; text-align: center;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .detail-section { margin-top: 20px; }
+    .detail-section h3 { font-size: 16px; margin-bottom: 8px; }
+    .detail-section p, .detail-section li { font-size: 15px; line-height: 1.65; }
+    .symbol-list { list-style: none; margin: 0; padding: 0; }
+    .symbol-list li {
+      display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line);
+    }
+    .symbol-list li:last-child { border-bottom: none; }
+    .symbol-glyph {
+      flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--grape-soft);
+      color: var(--grape-dark); display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 800;
+    }
+    .step-list { margin: 0; padding-left: 22px; }
+    .step-list li { margin-bottom: 8px; }
+    .worked-example {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px;
+      padding: 14px 16px; font-size: 15px; line-height: 1.7; white-space: pre-wrap;
+      font-family: 'Nunito', sans-serif; margin: 0;
+    }
+    .diagram-box {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px; text-align: center;
+    }
+    .diagram-box svg { max-width: 100%; height: auto; }
+    .diagram-box figcaption { font-size: 13px; color: var(--muted); font-weight: 600; margin-top: 8px; }
+    .video-link {
+      display: flex; align-items: center; gap: 12px; min-height: 56px;
+      background: #fff; border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px 14px; text-decoration: none; color: var(--navy);
+    }
+    .video-play {
+      flex: none; width: 40px; height: 40px; border-radius: 50%;
+      background: #FF0000; color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+    .video-link strong { display: block; font-size: 14px; line-height: 1.4; }
+    .video-link span { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .video-note { font-size: 13px; color: var(--muted); margin: 8px 0 0; line-height: 1.5; }
+    .detail-actions { display: flex; gap: 8px; margin-top: 20px; }
+    .detail-actions .mini-btn { flex: 1; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+      transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+      background: var(--navy); color: #fff; font-size: 14px; font-weight: 700;
+      padding: 12px 18px; border-radius: 999px; transition: opacity 0.2s, transform 0.2s;
+      max-width: calc(100vw - 32px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* Desktop: proper app layout */
+    @media (min-width: 1024px) {
+      .tab-bar { display: none; }
+      .layout {
+        display: grid; grid-template-columns: 280px 1fr; gap: 28px;
+        align-items: start; padding-bottom: 48px;
+      }
+      .filters {
+        position: sticky; top: 84px; margin-bottom: 0;
+        background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px;
+      }
+      .formula-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+      .sheet-backdrop { align-items: stretch; justify-content: flex-end; }
+      .sheet {
+        max-width: 480px; max-height: none; height: 100dvh; border-radius: 0;
+        padding: 20px 24px 32px; animation: panelIn 0.25s ease;
+        border-left: 1px solid var(--line); box-shadow: -12px 0 40px rgba(27, 42, 74, 0.12);
+      }
+      @keyframes panelIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+      .sheet-handle { display: none; }
+      .toast { bottom: 32px; }
+    }
+    @media (min-width: 1400px) {
+      .formula-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sheet, .toast { animation: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">∑</span>
+        <div>
+          <h1>Formula Hub</h1>
+          <p>CBSE and TN State Board, Classes 10 to 12</p>
+        </div>
+        <span id="pwaBadge" class="pwa-badge">Installed App</span>
+      </div>
+      <div class="header-actions">
+        <a class="chip-btn" href="../" style="display:inline-flex;align-items:center;text-decoration:none;">All apps</a>
+        <button id="installBtn" class="chip-btn primary" type="button" hidden>Install App</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="search-row">
+    <div class="search-box">
+      <label class="sr-only" for="searchInput">Search formulas</label>
+      <input id="searchInput" type="search" placeholder="Search a formula, topic or chapter" autocomplete="off" />
+      <button id="clearSearchBtn" class="chip-btn" type="button" hidden>Clear</button>
+    </div>
+    <p class="count-line" id="countLine"></p>
+  </div>
+
+  <main class="layout">
+    <aside class="filters" aria-label="Filters">
+      <div class="filter-group">
+        <span id="boardLabel">Board</span>
+        <div class="seg" role="group" aria-labelledby="boardLabel" id="boardSeg">
+          <button type="button" class="seg-btn" data-board="All" aria-pressed="true">All boards</button>
+          <button type="button" class="seg-btn" data-board="CBSE" aria-pressed="false">CBSE</button>
+          <button type="button" class="seg-btn" data-board="TN State Board" aria-pressed="false">TN State Board</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span id="classLabel">Class</span>
+        <div class="seg" role="group" aria-labelledby="classLabel" id="classSeg">
+          <button type="button" class="seg-btn" data-class="All" aria-pressed="true">All</button>
+          <button type="button" class="seg-btn" data-class="10" aria-pressed="false">10</button>
+          <button type="button" class="seg-btn" data-class="11" aria-pressed="false">11</button>
+          <button type="button" class="seg-btn" data-class="12" aria-pressed="false">12</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span id="subjectLabel">Subject</span>
+        <div class="seg" role="group" aria-labelledby="subjectLabel" id="subjectSeg">
+          <button type="button" class="seg-btn" data-subject="All" aria-pressed="true">All</button>
+          <button type="button" class="seg-btn" data-subject="Maths" aria-pressed="false">Maths</button>
+          <button type="button" class="seg-btn" data-subject="Physics" aria-pressed="false">Physics</button>
+          <button type="button" class="seg-btn" data-subject="Chemistry" aria-pressed="false">Chemistry</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label for="chapterSelect" style="display:block;font-size:12px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Chapter</label>
+        <select id="chapterSelect" class="filter-select">
+          <option value="All">All chapters</option>
+        </select>
+      </div>
+      <button id="resetFiltersBtn" class="clear-btn" type="button">Reset all filters</button>
+    </aside>
+
+    <section aria-label="Formulas">
+      <div class="formula-grid" id="formulaGrid"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <h2>No formulas match</h2>
+        <p>Try a different search word, or reset the filters to see all formulas again.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tab-bar" aria-label="Sections">
+    <div class="tab-bar-inner">
+      <button type="button" class="tab-btn" id="tabBrowse" aria-selected="true">
+        <span class="tab-icon" aria-hidden="true">▦</span>Browse
+      </button>
+      <button type="button" class="tab-btn" id="tabFavs" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">★</span>Favourites <span id="favCount"></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="sheet-backdrop" id="sheetBackdrop">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle" id="detailSheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="detailTitle"></h2>
+        <button id="detailCloseBtn" class="close-btn" type="button" aria-label="Close details">✕</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data-maths.js"></script>
+  <script src="./data-physics.js"></script>
+  <script src="./data-chemistry.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var ALL = []
+      .concat(window.FORMULAS_MATHS || [])
+      .concat(window.FORMULAS_PHYSICS || [])
+      .concat(window.FORMULAS_CHEMISTRY || []);
+    var FAV_KEY = 'formulahub-favs-v1';
+    var favs = {};
+    try { favs = JSON.parse(localStorage.getItem(FAV_KEY) || '{}') || {}; } catch (e) { favs = {}; }
+    var state = { board: 'All', cls: 'All', subject: 'All', chapter: 'All', q: '', tab: 'browse' };
+    var grid = document.getElementById('formulaGrid');
+    var emptyState = document.getElementById('emptyState');
+    var countLine = document.getElementById('countLine');
+    var chapterSelect = document.getElementById('chapterSelect');
+    var searchInput = document.getElementById('searchInput');
+    var clearSearchBtn = document.getElementById('clearSearchBtn');
+    var toast = document.getElementById('toast');
+    var toastTimer = null;
+    var backdrop = document.getElementById('sheetBackdrop');
+    var detailTitle = document.getElementById('detailTitle');
+    var detailBody = document.getElementById('detailBody');
+    var currentDetail = null;
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function plainFormula(f) {
+      return f.formulaHtml
+        .replace(/<sup>(.*?)<\/sup>/gi, '^$1')
+        .replace(/<sub>(.*?)<\/sub>/gi, '_$1')
+        .replace(/<[^>]+>/g, '');
+    }
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimer) { clearTimeout(toastTimer); }
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+    }
+    function saveFavs() {
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) {}
+    }
+    function isFav(id) { return !!favs[id]; }
+    function boardClass(board) {
+      if (board === 'TN State Board') { return 'board-tn'; }
+      if (board === 'CBSE') { return 'board-cbse'; }
+      return '';
+    }
+    function boardLabel(board) {
+      if (board === 'Both') { return 'CBSE + TN'; }
+      return board;
+    }
+    function chapterOptions() {
+      var chapters = {};
+      ALL.forEach(function (f) {
+        if ((state.subject === 'All' || f.subject === state.subject) &&
+            (state.cls === 'All' || String(f.class) === state.cls)) {
+          chapters[f.chapter] = true;
+        }
+      });
+      var list = Object.keys(chapters).sort();
+      chapterSelect.innerHTML = '<option value="All">All chapters</option>' +
+        list.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
+      if (state.chapter !== 'All' && !chapters[state.chapter]) { state.chapter = 'All'; }
+      chapterSelect.value = state.chapter;
+    }
+    function filtered() {
+      var q = state.q.trim().toLowerCase();
+      return ALL.filter(function (f) {
+        if (state.tab === 'favs' && !isFav(f.id)) { return false; }
+        if (state.board !== 'All' && f.board !== state.board && f.board !== 'Both') { return false; }
+        if (state.cls !== 'All' && String(f.class) !== state.cls) { return false; }
+        if (state.subject !== 'All' && f.subject !== state.subject) { return false; }
+        if (state.chapter !== 'All' && f.chapter !== state.chapter) { return false; }
+        if (q) {
+          var hay = (f.title + ' ' + f.topic + ' ' + f.chapter + ' ' + f.subject + ' ' + plainFormula(f)).toLowerCase();
+          if (hay.indexOf(q) === -1) { return false; }
+        }
+        return true;
+      });
+    }
+    function render() {
+      chapterOptions();
+      var list = filtered();
+      var favCount = Object.keys(favs).length;
+      document.getElementById('favCount').textContent = favCount ? '(' + favCount + ')' : '';
+      countLine.textContent = state.tab === 'favs'
+        ? list.length + ' favourite' + (list.length === 1 ? '' : 's') + ' saved on this device'
+        : list.length + ' of ' + ALL.length + ' formulas';
+      emptyState.hidden = list.length !== 0;
+      grid.innerHTML = list.map(function (f) {
+        var fav = isFav(f.id);
+        return '<article class="formula-card" data-id="' + esc(f.id) + '">' +
+          '<div class="card-top"><h3 class="card-title">' + esc(f.title) + '</h3>' +
+          '<button type="button" class="fav-btn" data-fav="' + esc(f.id) + '" aria-pressed="' + fav + '" aria-label="' + (fav ? 'Remove from favourites' : 'Save to favourites') + '">' + (fav ? '★' : '☆') + '</button></div>' +
+          '<div class="formula-line">' + f.formulaHtml + '</div>' +
+          '<div class="tag-row">' +
+            '<span class="tag ' + boardClass(f.board) + '">' + esc(boardLabel(f.board)) + '</span>' +
+            '<span class="tag class-tag">Class ' + f.class + '</span>' +
+            '<span class="tag subject-tag">' + esc(f.subject) + '</span>' +
+            '<span class="tag">' + esc(f.chapter) + '</span>' +
+          '</div>' +
+          '<div class="card-foot">' +
+            '<button type="button" class="mini-btn primary" data-open="' + esc(f.id) + '">Learn it step by step</button>' +
+            '<button type="button" class="mini-btn" data-copy="' + esc(f.id) + '">Copy formula</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+    function findById(id) {
+      for (var i = 0; i < ALL.length; i++) { if (ALL[i].id === id) { return ALL[i]; } }
+      return null;
+    }
+    function copyFormula(f) {
+      var text = f.title + ': ' + plainFormula(f);
+      function done() { showToast('Formula copied'); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+      } else { fallbackCopy(text); done(); }
+    }
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function openDetail(f) {
+      currentDetail = f;
+      detailTitle.textContent = f.title;
+      var html = '<div class="tag-row" style="margin-top:10px;">' +
+        '<span class="tag ' + boardClass(f.board) + '">' + esc(boardLabel(f.board)) + '</span>' +
+        '<span class="tag class-tag">Class ' + f.class + '</span>' +
+        '<span class="tag subject-tag">' + esc(f.subject) + '</span>' +
+        '<span class="tag">' + esc(f.chapter) + ' : ' + esc(f.topic) + '</span></div>' +
+        '<div class="detail-formula">' + f.formulaHtml + '</div>' +
+        '<div class="detail-section"><h3>What each symbol means</h3><ul class="symbol-list">' +
+        f.symbols.map(function (s) {
+          return '<li><span class="symbol-glyph">' + esc(s.s) + '</span><span>' + esc(s.meaning) + '</span></li>';
+        }).join('') + '</ul></div>' +
+        '<div class="detail-section"><h3>How it works, step by step</h3><ol class="step-list">' +
+        f.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>' +
+        '<div class="detail-section"><h3>Worked example</h3><p class="worked-example">' + esc(f.example) + '</p></div>';
+      if (f.diagram) {
+        html += '<div class="detail-section"><h3>Diagram</h3><figure class="diagram-box" style="margin:0;">' + f.diagram +
+          '<figcaption>' + esc(f.diagramCaption || '') + '</figcaption></figure></div>';
+      }
+      if (f.video && f.video.url) {
+        html += '<div class="detail-section"><h3>Watch and learn</h3>' +
+          '<a class="video-link" href="' + esc(f.video.url) + '" target="_blank" rel="noopener">' +
+          '<span class="video-play" aria-hidden="true">▶</span><span><strong>' + esc(f.video.title) + '</strong>' +
+          '<span>' + (f.video.chapter ? 'Chapter video (opens YouTube or Khan Academy)' : 'Explains this formula (opens YouTube or Khan Academy)') + '</span></span></a>' +
+          '<p class="video-note">Video is an optional extra and needs internet. The formula, steps and example above work fully offline.</p></div>';
+      }
+      html += '<div class="detail-actions">' +
+        '<button type="button" class="mini-btn primary" id="detailCopyBtn">Copy formula</button>' +
+        '<button type="button" class="mini-btn" id="detailFavBtn">' + (isFav(f.id) ? '★ Saved' : '☆ Save to favourites') + '</button>' +
+      '</div>';
+      detailBody.innerHTML = html;
+      document.getElementById('detailCopyBtn').addEventListener('click', function () { copyFormula(f); });
+      document.getElementById('detailFavBtn').addEventListener('click', function () {
+        toggleFav(f.id);
+        var btn = document.getElementById('detailFavBtn');
+        if (btn) { btn.textContent = isFav(f.id) ? '★ Saved' : '☆ Save to favourites'; }
+      });
+      backdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('detailCloseBtn').focus();
+    }
+    function closeDetail() {
+      backdrop.classList.remove('open');
+      document.body.style.overflow = '';
+      currentDetail = null;
+    }
+    function toggleFav(id) {
+      if (favs[id]) { delete favs[id]; showToast('Removed from favourites'); }
+      else { favs[id] = true; showToast('Saved to favourites'); }
+      saveFavs();
+      render();
+    }
+    grid.addEventListener('click', function (e) {
+      var favBtn = e.target.closest('[data-fav]');
+      if (favBtn) { toggleFav(favBtn.getAttribute('data-fav')); return; }
+      var openBtn = e.target.closest('[data-open]');
+      if (openBtn) { var f = findById(openBtn.getAttribute('data-open')); if (f) { openDetail(f); } return; }
+      var copyBtn = e.target.closest('[data-copy]');
+      if (copyBtn) { var cf = findById(copyBtn.getAttribute('data-copy')); if (cf) { copyFormula(cf); } return; }
+      var card = e.target.closest('.formula-card');
+      if (card) { var df = findById(card.getAttribute('data-id')); if (df) { openDetail(df); } }
+    });
+    function bindSeg(segId, key, attr) {
+      document.getElementById(segId).addEventListener('click', function (e) {
+        var btn = e.target.closest('button');
+        if (!btn) { return; }
+        state[key] = btn.getAttribute(attr);
+        var btns = document.getElementById(segId).querySelectorAll('button');
+        btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        state.chapter = 'All';
+        render();
+      });
+    }
+    bindSeg('boardSeg', 'board', 'data-board');
+    bindSeg('classSeg', 'cls', 'data-class');
+    bindSeg('subjectSeg', 'subject', 'data-subject');
+    chapterSelect.addEventListener('change', function () { state.chapter = chapterSelect.value; render(); });
+    document.getElementById('resetFiltersBtn').addEventListener('click', function () {
+      state.board = 'All'; state.cls = 'All'; state.subject = 'All'; state.chapter = 'All'; state.q = '';
+      searchInput.value = ''; clearSearchBtn.hidden = true;
+      document.querySelectorAll('.seg-btn').forEach(function (b) {
+        var all = b.getAttribute('data-board') === 'All' || b.getAttribute('data-class') === 'All' || b.getAttribute('data-subject') === 'All';
+        b.setAttribute('aria-pressed', all ? 'true' : 'false');
+      });
+      render();
+    });
+    searchInput.addEventListener('input', function () {
+      state.q = searchInput.value;
+      clearSearchBtn.hidden = !searchInput.value;
+      render();
+    });
+    clearSearchBtn.addEventListener('click', function () {
+      searchInput.value = ''; state.q = ''; clearSearchBtn.hidden = true; render(); searchInput.focus();
+    });
+    function setTab(tab) {
+      state.tab = tab;
+      document.getElementById('tabBrowse').setAttribute('aria-selected', tab === 'browse' ? 'true' : 'false');
+      document.getElementById('tabFavs').setAttribute('aria-selected', tab === 'favs' ? 'true' : 'false');
+      render();
+    }
+    document.getElementById('tabBrowse').addEventListener('click', function () { setTab('browse'); });
+    document.getElementById('tabFavs').addEventListener('click', function () { setTab('favs'); });
+    document.getElementById('detailCloseBtn').addEventListener('click', closeDetail);
+    backdrop.addEventListener('click', function (e) { if (e.target === backdrop) { closeDetail(); } });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && backdrop.classList.contains('open')) { closeDetail(); }
+    });
+
+    // PWA: install prompt + badge + service worker
+    var deferredPrompt = null;
+    var installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.hidden = false;
+    });
+    installBtn.addEventListener('click', function () {
+      if (!deferredPrompt) { return; }
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () { deferredPrompt = null; installBtn.hidden = true; });
+    });
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+      document.getElementById('pwaBadge').classList.add('show');
+    }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+    render();
+  })();
+  </script>
+</body>
+</html>
