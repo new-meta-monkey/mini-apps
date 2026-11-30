@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Formula Hub - CBSE and TN Board Formulas</title>
+  <title>Formula Hub - CBSE, TN Board and JEE Formulas</title>
   <meta name="theme-color" content="#5B3EDB" />
-  <meta name="description" content="Maths, Physics and Chemistry formulas for classes 10, 11 and 12 from CBSE and Tamil Nadu State Board syllabi. Search, filter, favourite, copy, and learn each formula step by step with a worked example. Fully offline." />
-  <meta name="keywords" content="CBSE formulas, TN State Board formulas, Tamil Nadu board, class 10 formulas, class 11 formulas, class 12 formulas, maths formulas, physics formulas, chemistry formulas, NCERT, free offline PWA" />
+  <meta name="description" content="Maths, Physics and Chemistry formulas for classes 10, 11 and 12 from CBSE, Tamil Nadu State Board and JEE syllabi. Search, filter, favourite, copy, and learn each formula step by step with a worked example. Fully offline." />
+  <meta name="keywords" content="CBSE formulas, TN State Board formulas, JEE formulas, Tamil Nadu board, class 10 formulas, class 11 formulas, class 12 formulas, maths formulas, physics formulas, chemistry formulas, NCERT, JEE Main, JEE Advanced, free offline PWA" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://myapps.kovai.fyi/formula-hub/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Formula Hub - CBSE and TN Board Formulas" />
-  <meta property="og:description" content="Maths, Physics and Chemistry formulas for classes 10, 11 and 12 from CBSE and Tamil Nadu State Board syllabi. Search, filter, favourite, copy, and learn each formula step by step. Fully offline." />
+  <meta property="og:title" content="Formula Hub - CBSE, TN Board and JEE Formulas" />
+  <meta property="og:description" content="Maths, Physics and Chemistry formulas for classes 10, 11 and 12 from CBSE, Tamil Nadu State Board and JEE syllabi. Search, filter, favourite, copy, and learn each formula step by step. Fully offline." />
   <meta property="og:url" content="https://myapps.kovai.fyi/formula-hub/" />
   <meta property="og:image" content="https://myapps.kovai.fyi/formula-hub/icon-512.png" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Formula Hub - CBSE and TN Board Formulas" />
-  <meta name="twitter:description" content="Maths, Physics and Chemistry formulas for classes 10, 11 and 12 from CBSE and Tamil Nadu State Board syllabi. Search, filter, favourite, copy, and learn each formula step by step. Fully offline." />
+  <meta name="twitter:title" content="Formula Hub - CBSE, TN Board and JEE Formulas" />
+  <meta name="twitter:description" content="Maths, Physics and Chemistry formulas for classes 10, 11 and 12 from CBSE, Tamil Nadu State Board and JEE syllabi. Search, filter, favourite, copy, and learn each formula step by step. Fully offline." />
   <script type="application/ld+json">
-  { "@context": "https://schema.org", "@type": "MobileApplication", "name": "Formula Hub", "applicationCategory": "EducationalApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/formula-hub/", "description": "Maths, Physics and Chemistry formulas for classes 10, 11 and 12 from CBSE and Tamil Nadu State Board syllabi. Search, filter, favourite, copy, and learn each formula step by step with a worked example. Fully offline." }
+  { "@context": "https://schema.org", "@type": "MobileApplication", "name": "Formula Hub", "applicationCategory": "EducationalApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/formula-hub/", "description": "Maths, Physics and Chemistry formulas for classes 10, 11 and 12 from CBSE, Tamil Nadu State Board and JEE syllabi. Search, filter, favourite, copy, and learn each formula step by step with a worked example. Fully offline." }
   </script>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -154,6 +154,7 @@
     }
     .tag.board-tn { background: #E0F2F1; color: #00695C; }
     .tag.board-cbse { background: #E3F2FD; color: #1565C0; }
+    .tag.board-jee { background: #F3E8FF; color: #6B21A8; }
     .tag.class-tag { background: #FFF3E0; color: #8D5B00; }
     .tag.subject-tag { background: #F3E5F5; color: #6A1B9A; }
     .card-foot { display: flex; gap: 8px; margin-top: 14px; }
@@ -311,7 +312,7 @@
         <span class="brand-mark" aria-hidden="true">∑</span>
         <div>
           <h1>Formula Hub</h1>
-          <p>CBSE and TN State Board, Classes 10 to 12</p>
+          <p>CBSE, TN State Board and JEE, Classes 10 to 12</p>
         </div>
         <span id="pwaBadge" class="pwa-badge">Installed App</span>
       </div>
@@ -339,6 +340,7 @@
           <button type="button" class="seg-btn" data-board="All" aria-pressed="true">All boards</button>
           <button type="button" class="seg-btn" data-board="CBSE" aria-pressed="false">CBSE</button>
           <button type="button" class="seg-btn" data-board="TN State Board" aria-pressed="false">TN State Board</button>
+          <button type="button" class="seg-btn" data-board="JEE" aria-pressed="false">JEE</button>
         </div>
       </div>
       <div class="filter-group">
@@ -479,6 +481,7 @@
     function boardClass(board) {
       if (board === 'TN State Board') { return 'board-tn'; }
       if (board === 'CBSE') { return 'board-cbse'; }
+      if (board === 'JEE') { return 'board-jee'; }
       return '';
     }
     function boardLabel(board) {
