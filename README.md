@@ -15,6 +15,7 @@ https://new-meta-monkey.github.io/mini-apps/
 | Aadu Puli Aattam | `aadu-puli-aattam/` | Classic Tamil strategy board game: 3 tigers vs 15 goats, play vs computer, English + Tamil rules |
 | HabitLoop | `habit-loop/` | Tiny daily habits with a streak flame: one-tap check-in, 7-day view, today progress, private local storage |
 | Formula Hub | `formula-hub/` | Maths, Physics and Chemistry formulas for classes 10, 11 and 12 (CBSE + TN State Board): 54 formulas, step-by-step explanations, worked examples, diagrams, video links, search, favourites, copy |
+| SipTrack | `siptrack/` | Daily water intake tracker: one-tap logging (100/200/250/500 ml or custom), daily goal ring, streak, 7-day week view, history, private local storage |
 
 Each app is its own installable PWA (own `manifest.json` + `sw.js`, scoped to its
 folder), so it installs separately on a phone with its own icon and works offline.

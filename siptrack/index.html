@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SipTrack - Daily Water Intake Tracker</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#1E88E5" />
+  <meta name="description" content="SipTrack tracks your daily water intake. One tap to log a glass, a goal ring shows progress toward your daily target, with streaks, a week view and history. All stored privately on your device." />
+  <meta name="keywords" content="water tracker, water intake, hydration tracker, daily water goal, drink water reminder, local first, free open source, lightweight browser app, browser-based PWA, no server" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://myapps.kovai.fyi/siptrack/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SipTrack - Daily Water Intake Tracker" />
+  <meta property="og:description" content="SipTrack tracks your daily water intake. One tap to log a glass, a goal ring shows progress toward your daily target, with streaks, a week view and history. All stored privately on your device." />
+  <meta property="og:url" content="https://myapps.kovai.fyi/siptrack/" />
+  <meta property="og:image" content="https://myapps.kovai.fyi/siptrack/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="SipTrack - Daily Water Intake Tracker" />
+  <meta name="twitter:description" content="SipTrack tracks your daily water intake. One tap to log a glass, a goal ring shows progress toward your daily target, with streaks, a week view and history. All stored privately on your device." />
+  <script type="application/ld+json">
+  { "@context": "https://schema.org", "@type": "MobileApplication", "name": "SipTrack", "applicationCategory": "HealthApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/siptrack/", "description": "SipTrack tracks your daily water intake. One tap to log a glass, a goal ring shows progress toward your daily target, with streaks, a week view and history. All stored privately on your device." }
+  </script>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SipTrack" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .hidden { display: none !important; }
+    :root {
+      --cream: #FFF9F0;
+      --navy: #1B2A4A;
+      --grape: #5B3EDB;
+      --water: #1E88E5;
+      --water-dark: #1565C0;
+      --water-soft: #E3F2FD;
+      --muted: #5A6B8A;
+      --line: #EDE4D3;
+      --card: #FFFFFF;
+      --target: 44px;
+    }
+    @media (pointer: coarse) { :root { --target: 44px; } }
+    html { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3 { font-family: 'Fredoka', 'Nunito', system-ui, sans-serif; text-wrap: balance; }
+    p, li { text-wrap: pretty; }
+    button, input { font-family: inherit; min-height: var(--target); }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--grape); outline-offset: 2px; }
+    .page-pad { width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
+    .card-shadow { box-shadow: 0 6px 24px rgba(27, 42, 74, 0.07); }
+    .card { background: var(--card); border: 1px solid #F0E6D8; border-radius: 24px; box-shadow: 0 6px 24px rgba(27, 42, 74, 0.07); }
+    .muted { color: var(--muted); }
+    .btn { border: none; cursor: pointer; border-radius: 16px; font-weight: 800; }
+    .btn-primary { background: var(--water); color: #fff; }
+    .btn-primary:active { background: var(--water-dark); }
+    .btn-ghost { background: var(--card); border: 1px solid var(--line); color: var(--muted); }
+    /* Header */
+    .topbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-tile { width: 40px; height: 40px; border-radius: 14px; background: var(--water); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand h1 { font-size: 24px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .badge { display: none; font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: #E4DEF9; color: #3D2A9E; }
+    .badge.show { display: inline-block; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .link-btn { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 12px; font-weight: 800; text-decoration: none; }
+    .install-btn { min-height: 44px; padding: 0 12px; border: none; border-radius: 12px; background: var(--grape); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .install-btn.hidden { display: none; }
+    /* Desktop nav */
+    .desktop-nav { display: none; align-items: center; gap: 8px; margin-top: 20px; }
+    .seg { display: inline-flex; border-radius: 16px; background: #fff; border: 1px solid var(--line); padding: 4px; }
+    .desk-tab { min-height: 44px; padding: 0 20px; border: none; border-radius: 12px; background: transparent; color: var(--navy); font-size: 14px; font-weight: 800; cursor: pointer; }
+    .desk-tab.active { background: var(--water); color: #fff; }
+    .goal-btn { min-height: 44px; padding: 0 16px; border: none; border-radius: 12px; background: var(--grape); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
+    /* Today layout: single column on mobile, two columns on desktop */
+    .today-grid { display: grid; gap: 12px; margin-top: 20px; }
+    .col-main, .col-side { display: grid; gap: 12px; align-content: start; }
+    /* Ring card */
+    .ring-card { padding: 20px; text-align: center; }
+    .ring-wrap { position: relative; width: 200px; height: 200px; margin: 8px auto 0; }
+    .ring-wrap svg { transform: rotate(-90deg); display: block; }
+    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring-total { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 34px; font-weight: 600; line-height: 1; }
+    .ring-goal { font-size: 13px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+    .ring-pct { font-size: 13px; font-weight: 800; color: var(--water-dark); margin-top: 6px; }
+    .ring-msg { font-size: 14px; color: var(--muted); margin-top: 12px; }
+    .ring-msg strong { color: var(--navy); }
+    /* Log card */
+    .log-card { padding: 20px; }
+    .log-card h2 { font-size: 18px; font-weight: 600; }
+    .log-card .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .amount-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .amount-btn { min-height: 64px; border: 2px solid var(--line); background: #fff; border-radius: 18px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .amount-btn:active { border-color: var(--water); background: var(--water-soft); }
+    .amount-btn .amt { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 22px; font-weight: 600; line-height: 1; color: var(--navy); }
+    .amount-btn .unit { font-size: 12px; font-weight: 800; color: var(--muted); }
+    .custom-row { display: flex; gap: 10px; margin-top: 10px; }
+    .custom-row .btn { flex: 1; min-height: 52px; font-size: 15px; }
+    .undo-row { margin-top: 10px; text-align: center; }
+    .undo-btn { border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer; min-height: 44px; padding: 0 12px; text-decoration: underline; }
+    .undo-btn:disabled { opacity: 0.4; cursor: default; text-decoration: none; }
+    /* Stats */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-tile { padding: 16px; text-align: center; }
+    .stat-tile .num { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 26px; font-weight: 600; line-height: 1.1; }
+    .stat-tile .lbl { font-size: 12px; color: var(--muted); font-weight: 800; margin-top: 4px; }
+    /* Week card */
+    .week-card { padding: 20px; }
+    .week-card h2 { font-size: 18px; font-weight: 600; }
+    .week-bars { display: flex; align-items: flex-end; gap: 8px; height: 132px; margin-top: 16px; padding-top: 8px; border-bottom: 2px solid var(--line); }
+    .week-day { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; min-width: 0; }
+    .week-bar { width: 100%; max-width: 34px; border-radius: 8px 8px 0 0; background: var(--water); min-height: 4px; }
+    .week-bar.met { background: #22C55E; }
+    .week-bar.none { background: #EDE4D3; }
+    .week-lab { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .week-lab.today { color: var(--water-dark); }
+    .week-sum { font-size: 13px; color: var(--muted); margin-top: 12px; text-align: center; }
+    /* History */
+    .history-card { padding: 20px; }
+    .history-card h2 { font-size: 18px; font-weight: 600; }
+    .history-row { border-top: 1px solid #F0E6D8; padding: 14px 0 0; margin-top: 14px; }
+    .history-row:first-of-type { border-top: none; margin-top: 12px; padding-top: 0; }
+    .history-head { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; cursor: pointer; text-align: left; padding: 0; min-height: 44px; }
+    .history-head .date { flex: 1; min-width: 0; }
+    .history-head .date .d1 { font-weight: 800; font-size: 15px; }
+    .history-head .date .d2 { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .history-head .total { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 18px; font-weight: 600; white-space: nowrap; }
+    .met-pill { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: #DCFCE7; color: #166534; white-space: nowrap; }
+    .met-pill.missed { background: #F0E6D8; color: var(--muted); }
+    .chev { color: var(--muted); font-size: 18px; }
+    .entry-list { list-style: none; margin-top: 8px; }
+    .entry-list li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px dashed #F0E6D8; font-size: 14px; }
+    .entry-list .t { color: var(--muted); font-size: 13px; }
+    .entry-list .ml { flex: 1; font-weight: 800; }
+    .entry-del { border: none; background: none; color: #C0392B; font-size: 13px; font-weight: 800; cursor: pointer; min-height: 44px; min-width: 44px; }
+    .empty-note { text-align: center; color: var(--muted); font-size: 14px; padding: 24px 0 8px; }
+    /* Bottom tab bar (mobile only) */
+    .tab-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--line); padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+    .tab-inner { max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-around; }
+    .tab-btn { flex: 1; min-height: 56px; min-width: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: none; background: none; color: var(--muted); font-weight: 800; cursor: pointer; }
+    .tab-btn.active { color: var(--water-dark); }
+    .tab-btn .tab-lab { font-size: 11px; }
+    .tab-fab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: none; background: none; cursor: pointer; }
+    .tab-fab .fab { width: 56px; height: 56px; margin-top: -24px; border-radius: 50%; background: var(--water); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(30, 136, 229, 0.4); border: 4px solid var(--cream); }
+    .tab-fab .tab-lab { font-size: 11px; font-weight: 800; color: var(--navy); }
+    /* Bottom sheet */
+    .sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(27, 42, 74, 0.45); display: flex; align-items: flex-end; justify-content: center; }
+    .sheet-backdrop.hidden { display: none; }
+    .sheet { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; background: var(--cream); border-radius: 24px 24px 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px)); animation: sheetUp 0.28s cubic-bezier(0.2, 0.9, 0.25, 1); }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle { width: 40px; height: 5px; border-radius: 999px; background: #E2D9C8; margin: 0 auto 12px; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; }
+    .sheet-head h2 { font-size: 20px; font-weight: 600; }
+    .sheet-close { width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 1px solid var(--line); font-size: 20px; line-height: 1; cursor: pointer; }
+    .sheet label { display: block; margin-top: 16px; font-size: 14px; font-weight: 800; }
+    .sheet input[type="number"] { margin-top: 6px; width: 100%; min-height: 52px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--line); background: #fff; font-size: 18px; font-weight: 800; color: var(--navy); outline: none; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 14px; font-weight: 800; cursor: pointer; color: var(--navy); }
+    .chip.sel { border-color: var(--water); background: var(--water-soft); color: var(--water-dark); }
+    .sheet .btn { width: 100%; min-height: 52px; margin-top: 20px; font-size: 16px; }
+    .danger-zone { margin-top: 20px; border-top: 1px solid #F0E6D8; padding-top: 16px; }
+    .danger-btn { width: 100%; min-height: 48px; border-radius: 16px; border: 1px solid #F5D5D0; background: #fff; color: #C0392B; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .sheet-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; }
+    /* Toast */
+    .toast { position: fixed; left: 50%; bottom: 96px; z-index: 60; transform: translateX(-50%); max-width: 90vw; padding: 12px 16px; border-radius: 16px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 8px 24px rgba(27, 42, 74, 0.3); animation: toastIn 0.2s ease; }
+    .toast.hidden { display: none; }
+    @keyframes toastIn { from { transform: translate(-50%, 16px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .pop-in { animation: popIn 0.18s ease; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 32px; padding-bottom: 8px; }
+    /* Desktop: proper app layout, no bottom bar, centred sheet, two-column today view */
+    @media (min-width: 1024px) {
+      .page-pad { max-width: 1180px; padding: 32px 32px 40px; }
+      .tab-bar { display: none; }
+      .desktop-nav { display: flex; }
+      .sheet-backdrop { align-items: center; padding: 24px; }
+      .sheet { border-radius: 24px; padding: 20px 24px 24px; animation: popIn 0.18s ease; }
+      .sheet-handle { display: none; }
+      .today-grid { grid-template-columns: 400px minmax(0, 1fr); align-items: start; }
+      .stat-grid { grid-template-columns: repeat(4, 1fr); }
+      .amount-grid { grid-template-columns: repeat(2, 1fr); }
+      .toast { bottom: 32px; }
+      #viewHistory .history-card { max-width: 760px; }
+    }
+    @media (max-width: 1023px) {
+      .desktop-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-pad">
+
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-tile" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2.5C12 2.5 5.5 10.2 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.2 12 2.5 12 2.5Z" fill="#fff"/><path d="M9 14.5a3 3 0 0 0 2.2 2.9" stroke="#1E88E5" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+        <div>
+          <h1>SipTrack</h1>
+          <p id="todayLine"></p>
+        </div>
+        <span id="pwaBadge" class="badge">Installed App</span>
+      </div>
+      <div class="top-actions">
+        <a href="../" class="link-btn">All apps</a>
+        <button id="installBtn" class="install-btn hidden" type="button">Install App</button>
+      </div>
+    </header>
+
+    <!-- Desktop nav -->
+    <nav class="desktop-nav" aria-label="Sections">
+      <div class="seg" role="tablist" aria-label="Views">
+        <button type="button" role="tab" data-tab="today" class="desk-tab active" aria-selected="true">Today</button>
+        <button type="button" role="tab" data-tab="history" class="desk-tab" aria-selected="false">History</button>
+      </div>
+      <button type="button" class="goal-btn" onclick="openGoalSheet()">Daily goal</button>
+    </nav>
+
+    <!-- Today view -->
+    <main id="viewToday">
+      <div class="today-grid">
+        <div class="col-main">
+          <!-- Goal ring -->
+          <section class="card ring-card" aria-label="Today progress">
+            <h2 style="font-size:18px;font-weight:600">Today</h2>
+            <div class="ring-wrap" role="progressbar" aria-label="Water drunk today against daily goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ringWrap">
+              <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="84" fill="none" stroke="#EDE4D3" stroke-width="16" />
+                <circle id="ringFill" cx="100" cy="100" r="84" fill="none" stroke="#1E88E5" stroke-width="16" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="527.8" />
+              </svg>
+              <div class="ring-center">
+                <div class="ring-total"><span id="ringTotal">0</span><span style="font-size:16px;color:var(--muted)"> ml</span></div>
+                <div class="ring-goal">of <span id="ringGoal">2500</span> ml goal</div>
+                <div class="ring-pct" id="ringPct">0% done</div>
+              </div>
+            </div>
+            <p class="ring-msg" id="ringMsg"></p>
+          </section>
+
+          <!-- Log water -->
+          <section class="card log-card" aria-label="Log water">
+            <h2>Log water</h2>
+            <p class="sub">Tap a glass size. It adds up right away.</p>
+            <div class="amount-grid" id="amountGrid"></div>
+            <div class="custom-row">
+              <button type="button" class="btn btn-primary" onclick="openCustomSheet()">Custom amount</button>
+              <button type="button" class="btn btn-ghost" onclick="openGoalSheet()">Daily goal</button>
+            </div>
+            <div class="undo-row">
+              <button type="button" class="undo-btn" id="undoBtn" onclick="undoLast()" disabled>Undo last entry</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="col-side">
+          <!-- Quick stats -->
+          <section class="stat-grid" aria-label="Quick stats">
+            <div class="card stat-tile">
+              <div class="num" id="statStreak">0</div>
+              <p class="lbl">Day streak</p>
+            </div>
+            <div class="card stat-tile">
+              <div class="num" id="statToday">0 ml</div>
+              <p class="lbl">Drunk today</p>
+            </div>
+            <div class="card stat-tile">
+              <div class="num" id="statWeekAvg">0 ml</div>
+              <p class="lbl">Daily average, 7 days</p>
+            </div>
+            <div class="card stat-tile">
+              <div class="num" id="statWeekMet">0 / 7</div>
+              <p class="lbl">Goals met this week</p>
+            </div>
+          </section>
+
+          <!-- Week view -->
+          <section class="card week-card" aria-label="This week">
+            <h2>This week</h2>
+            <div class="week-bars" id="weekBars"></div>
+            <p class="week-sum" id="weekSum"></p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- History view -->
+    <main id="viewHistory" class="hidden" style="margin-top:20px">
+      <section class="card history-card" aria-label="History">
+        <h2>History</h2>
+        <p class="muted" style="font-size:13px;margin-top:2px">Tap a day to see each glass. You can delete one entry at a time.</p>
+        <div id="historyList"></div>
+        <p id="historyEmpty" class="empty-note hidden">No past days yet. Log your first glass today and it will show up here tomorrow.</p>
+      </section>
+    </main>
+
+    <footer>Your water logs stay on this device. No account, no cloud.</footer>
+  </div>
+
+  <!-- Mobile bottom tab bar -->
+  <nav class="tab-bar" aria-label="Main">
+    <div class="tab-inner">
+      <button type="button" class="tab-btn active" data-tab="today" aria-label="Today">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 10.2 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.2 12 2.5 12 2.5Z"/></svg>
+        <span class="tab-lab">Today</span>
+      </button>
+      <button type="button" class="tab-fab" onclick="openCustomSheet()" aria-label="Log water">
+        <span class="fab" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </span>
+        <span class="tab-lab">Log</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="history" aria-label="History">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+        <span class="tab-lab">History</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Bottom sheet (custom amount + goal share one sheet) -->
+  <div id="sheetBackdrop" class="sheet-backdrop hidden" onclick="if(event.target===this) closeSheet()">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="sheetTitle">Log water</h2>
+        <button type="button" class="sheet-close" onclick="closeSheet()" aria-label="Close">&times;</button>
+      </div>
+
+      <!-- Custom amount panel -->
+      <div id="customPanel">
+        <label for="customAmount">Amount in ml</label>
+        <input id="customAmount" type="number" inputmode="numeric" min="10" max="2000" step="10" placeholder="e.g. 300" />
+        <div class="chip-row" id="customChips"></div>
+        <button type="button" class="btn btn-primary" onclick="saveCustom()">Add water</button>
+        <p class="sheet-note">Between 10 ml and 2000 ml per entry.</p>
+      </div>
+
+      <!-- Goal panel -->
+      <div id="goalPanel" class="hidden">
+        <label for="goalInput">Daily goal in ml</label>
+        <input id="goalInput" type="number" inputmode="numeric" min="500" max="6000" step="50" />
+        <div class="chip-row" id="goalChips"></div>
+        <button type="button" class="btn btn-primary" onclick="saveGoal()">Save goal</button>
+        <div class="danger-zone">
+          <button type="button" class="danger-btn" id="resetBtn" onclick="resetToday()">Reset today</button>
+          <p class="sheet-note">Reset today clears only today's entries. Past days stay as they are.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+var KEY = 'kovai_siptrack_v1';
+var DEFAULT_GOAL = 2500;
+var AMOUNTS = [100, 200, 250, 500];
+var CUSTOM_CHIPS = [50, 150, 300, 750, 1000];
+var GOAL_CHIPS = [1500, 2000, 2500, 3000, 3500];
+var RING_C = 527.8;
+var state = { goal: DEFAULT_GOAL, days: {} };
+var tab = 'today';
+var openDay = null;
+var resetArmed = false;
+
+function load() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var v = JSON.parse(raw);
+      if (v && typeof v.goal === 'number' && v.days && typeof v.days === 'object') state = v;
+    }
+  } catch (e) { state = { goal: DEFAULT_GOAL, days: {} }; }
+  if (!state.goal || state.goal < 500 || state.goal > 6000) state.goal = DEFAULT_GOAL;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function dateKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function todayKey() { return dateKey(new Date()); }
+function dayName(d) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]; }
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function dayEntries(k) { return state.days[k] || []; }
+function dayTotal(k) {
+  var t = 0;
+  dayEntries(k).forEach(function (e) { t += e.ml; });
+  return t;
+}
+function goalMet(k) { return dayTotal(k) >= state.goal; }
+function last7() {
+  var out = [];
+  for (var i = 6; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); out.push(d); }
+  return out;
+}
+function streak() {
+  var count = 0;
+  var d = new Date();
+  if (!goalMet(dateKey(d))) d.setDate(d.getDate() - 1);
+  while (goalMet(dateKey(d))) { count++; d.setDate(d.getDate() - 1); }
+  return count;
+}
+function fmtTime(t) {
+  var d = new Date(t);
+  var h = d.getHours();
+  var m = pad(d.getMinutes());
+  var ap = h >= 12 ? 'pm' : 'am';
+  h = h % 12; if (h === 0) h = 12;
+  return h + ':' + m + ' ' + ap;
+}
+function fmtDayLabel(k) {
+  var parts = k.split('-');
+  var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  var today = todayKey();
+  var y = new Date(); y.setDate(y.getDate() - 1);
+  if (k === today) return 'Today';
+  if (k === dateKey(y)) return 'Yesterday';
+  return dayName(d) + ', ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' });
+}
+
+function render() {
+  var now = new Date();
+  document.getElementById('todayLine').textContent = dayName(now) + ', ' + now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  renderRing();
+  renderAmounts();
+  renderStats();
+  renderWeek();
+  renderHistory();
+  syncTabs();
+}
+
+function renderRing() {
+  var tk = todayKey();
+  var total = dayTotal(tk);
+  var goal = state.goal;
+  var pct = Math.min(100, Math.round(total / goal * 100));
+  var remain = Math.max(0, goal - total);
+  document.getElementById('ringTotal').textContent = total;
+  document.getElementById('ringGoal').textContent = goal;
+  document.getElementById('ringPct').textContent = pct + '% done';
+  document.getElementById('ringFill').style.strokeDashoffset = String(RING_C * (1 - Math.min(1, total / goal)));
+  document.getElementById('ringWrap').setAttribute('aria-valuenow', String(pct));
+  var msg = document.getElementById('ringMsg');
+  if (total === 0) msg.innerHTML = 'Not started yet. Log your first glass below.';
+  else if (total >= goal) msg.innerHTML = '<strong>Goal reached.</strong> Great work, stay hydrated the rest of the day.';
+  else if (pct >= 75) msg.innerHTML = '<strong>' + remain + ' ml to go.</strong> Almost there, one or two more glasses.';
+  else if (pct >= 50) msg.innerHTML = '<strong>' + remain + ' ml to go.</strong> Halfway there, keep sipping.';
+  else msg.innerHTML = '<strong>' + remain + ' ml to go.</strong> Small sips through the day add up.';
+  var undo = document.getElementById('undoBtn');
+  undo.disabled = dayEntries(tk).length === 0;
+}
+
+function renderAmounts() {
+  document.getElementById('amountGrid').innerHTML = AMOUNTS.map(function (a) {
+    return '<button type="button" class="amount-btn pop-in" onclick="addWater(' + a + ')" aria-label="Log ' + a + ' millilitres"><span class="amt">' + a + '</span><span class="unit">ml</span></button>';
+  }).join('');
+}
+
+function renderStats() {
+  var tk = todayKey();
+  var week = last7();
+  var sum = 0, met = 0;
+  week.forEach(function (d) {
+    var k = dateKey(d);
+    sum += dayTotal(k);
+    if (goalMet(k)) met++;
+  });
+  document.getElementById('statStreak').textContent = streak();
+  document.getElementById('statToday').textContent = dayTotal(tk) + ' ml';
+  document.getElementById('statWeekAvg').textContent = Math.round(sum / 7) + ' ml';
+  document.getElementById('statWeekMet').textContent = met + ' / 7';
+}
+
+function renderWeek() {
+  var tk = todayKey();
+  var week = last7();
+  var maxV = state.goal;
+  var html = week.map(function (d) {
+    var k = dateKey(d);
+    var total = dayTotal(k);
+    var h = total === 0 ? 3 : Math.max(6, Math.min(100, Math.round(total / maxV * 100)));
+    var cls = total === 0 ? 'none' : (goalMet(k) ? 'met' : '');
+    var isToday = k === tk;
+    return '<div class="week-day" title="' + dayName(d) + ': ' + total + ' ml">' +
+      '<div class="week-bar ' + cls + '" style="height:' + h + '%"></div>' +
+      '<span class="week-lab' + (isToday ? ' today' : '') + '">' + dayName(d)[0] + '</span></div>';
+  }).join('');
+  document.getElementById('weekBars').innerHTML = html;
+  var met = week.filter(function (d) { return goalMet(dateKey(d)); }).length;
+  document.getElementById('weekSum').textContent = met === 0
+    ? 'No goal met yet this week. One glass at a time.'
+    : met + ' of the last 7 days hit the goal. Keep the run going.';
+}
+
+function renderHistory() {
+  var keys = Object.keys(state.days).sort().reverse();
+  var tk = todayKey();
+  keys = keys.filter(function (k) { return k !== tk && dayEntries(k).length > 0; });
+  keys = keys.slice(0, 30);
+  var list = document.getElementById('historyList');
+  var empty = document.getElementById('historyEmpty');
+  if (!keys.length) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  list.innerHTML = keys.map(function (k) {
+    var total = dayTotal(k);
+    var met = goalMet(k);
+    var pct = Math.min(100, Math.round(total / state.goal * 100));
+    var open = openDay === k;
+    var entries = '';
+    if (open) {
+      entries = '<ul class="entry-list">' + dayEntries(k).map(function (e, i) {
+        return '<li><span class="t">' + fmtTime(e.t) + '</span><span class="ml">' + e.ml + ' ml</span>' +
+          '<button type="button" class="entry-del" onclick="deleteEntry(\'' + k + '\',' + i + ')" aria-label="Delete ' + e.ml + ' millilitre entry">Delete</button></li>';
+      }).join('') + '</ul>';
+    }
+    return '<div class="history-row">' +
+      '<button type="button" class="history-head" onclick="toggleDay(\'' + k + '\')" aria-expanded="' + open + '">' +
+        '<span class="date"><span class="d1">' + esc(fmtDayLabel(k)) + '</span><span class="d2" style="display:block">' + pct + '% of goal</span></span>' +
+        '<span class="total">' + total + ' ml</span>' +
+        '<span class="met-pill' + (met ? '' : ' missed') + '">' + (met ? 'Goal met' : 'Missed') + '</span>' +
+        '<span class="chev" aria-hidden="true">' + (open ? '▴' : '▾') + '</span>' +
+      '</button>' + entries + '</div>';
+  }).join('');
+}
+function toggleDay(k) { openDay = (openDay === k) ? null : k; renderHistory(); }
+
+function addWater(ml) {
+  var tk = todayKey();
+  if (!state.days[tk]) state.days[tk] = [];
+  state.days[tk].push({ ml: ml, t: Date.now() });
+  save(); render();
+  var total = dayTotal(tk);
+  if (total >= state.goal) toast('Goal reached! ' + total + ' ml today. Well done.');
+  else toast(ml + ' ml logged. ' + total + ' ml so far today.');
+}
+function undoLast() {
+  var tk = todayKey();
+  var arr = dayEntries(tk);
+  if (!arr.length) return;
+  var last = arr.pop();
+  if (!arr.length) delete state.days[tk];
+  save(); render();
+  toast('Removed the last ' + last.ml + ' ml entry.');
+}
+function deleteEntry(k, i) {
+  var arr = dayEntries(k);
+  if (!arr[i]) return;
+  var ml = arr[i].ml;
+  arr.splice(i, 1);
+  if (!arr.length) { delete state.days[k]; if (openDay === k) openDay = null; }
+  save(); render();
+  toast('Deleted the ' + ml + ' ml entry.');
+}
+
+function syncTabs() {
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    var active = b.getAttribute('data-tab') === tab;
+    b.setAttribute('aria-selected', String(active));
+    b.classList.toggle('active', active);
+  });
+  document.getElementById('viewToday').classList.toggle('hidden', tab !== 'today');
+  document.getElementById('viewHistory').classList.toggle('hidden', tab !== 'history');
+}
+function setTab(t) { tab = t; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); }); });
+
+function renderChips() {
+  document.getElementById('customChips').innerHTML = CUSTOM_CHIPS.map(function (c) {
+    return '<button type="button" class="chip" onclick="pickCustom(' + c + ')">' + c + ' ml</button>';
+  }).join('');
+  document.getElementById('goalChips').innerHTML = GOAL_CHIPS.map(function (g) {
+    var sel = g === state.goal;
+    return '<button type="button" class="chip' + (sel ? ' sel' : '') + '" onclick="pickGoal(' + g + ')">' + g + ' ml</button>';
+  }).join('');
+}
+function pickCustom(v) { document.getElementById('customAmount').value = v; }
+function pickGoal(v) {
+  document.getElementById('goalInput').value = v;
+  renderChips();
+}
+function showPanel(which) {
+  document.getElementById('customPanel').classList.toggle('hidden', which !== 'custom');
+  document.getElementById('goalPanel').classList.toggle('hidden', which !== 'goal');
+}
+function openCustomSheet() {
+  document.getElementById('sheetTitle').textContent = 'Log water';
+  document.getElementById('customAmount').value = '';
+  renderChips();
+  showPanel('custom');
+  document.getElementById('sheetBackdrop').classList.remove('hidden');
+  setTimeout(function () { document.getElementById('customAmount').focus(); }, 80);
+}
+function openGoalSheet() {
+  resetArmed = false;
+  document.getElementById('resetBtn').textContent = 'Reset today';
+  document.getElementById('sheetTitle').textContent = 'Daily goal';
+  document.getElementById('goalInput').value = state.goal;
+  renderChips();
+  showPanel('goal');
+  document.getElementById('sheetBackdrop').classList.remove('hidden');
+  setTimeout(function () { document.getElementById('goalInput').focus(); }, 80);
+}
+function closeSheet() { document.getElementById('sheetBackdrop').classList.add('hidden'); }
+
+function saveCustom() {
+  var v = parseInt(document.getElementById('customAmount').value, 10);
+  if (isNaN(v) || v < 10 || v > 2000) {
+    toast('Enter an amount between 10 ml and 2000 ml.');
+    document.getElementById('customAmount').focus();
+    return;
+  }
+  closeSheet();
+  addWater(v);
+}
+function saveGoal() {
+  var v = parseInt(document.getElementById('goalInput').value, 10);
+  if (isNaN(v) || v < 500 || v > 6000) {
+    toast('Goal must be between 500 ml and 6000 ml.');
+    document.getElementById('goalInput').focus();
+    return;
+  }
+  state.goal = v;
+  save(); render(); closeSheet();
+  toast('Daily goal set to ' + v + ' ml.');
+}
+function resetToday() {
+  var btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Tap again to reset today';
+    setTimeout(function () { resetArmed = false; btn.textContent = 'Reset today'; }, 3000);
+    return;
+  }
+  delete state.days[todayKey()];
+  save(); render(); closeSheet();
+  toast('Today is reset. Fresh start.');
+}
+
+var toastTimer = null;
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2600);
+}
+
+/* PWA: worker + install prompt */
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').classList.remove('hidden');
+});
+document.getElementById('installBtn').addEventListener('click', async function () {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBtn').classList.add('hidden');
+});
+function isStandalone() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+if (isStandalone()) document.getElementById('pwaBadge').classList.add('show');
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+
+load();
+render();
+</script>
+</body>
+</html>

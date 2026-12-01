@@ -44,6 +44,7 @@
         { "@type": "MobileApplication", "name": "SleepPulse", "applicationCategory": "HealthApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/sleep-pulse/" },
         { "@type": "MobileApplication", "name": "HabitLoop", "applicationCategory": "HealthApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/habit-loop/" },
         { "@type": "MobileApplication", "name": "Formula Hub", "applicationCategory": "EducationalApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/formula-hub/" },
+        { "@type": "MobileApplication", "name": "SipTrack", "applicationCategory": "HealthApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/siptrack/" },
         { "@type": "MobileApplication", "name": "ShopPulse", "applicationCategory": "BusinessApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/shop-pulse/" },
         { "@type": "MobileApplication", "name": "ChitManager", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/chit-manager/" },
         { "@type": "MobileApplication", "name": "Family Doc Vault", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/family-doc-vault/" },
@@ -528,6 +529,7 @@
       <p><strong>SleepPulse</strong> — Health. One-click sleep tracker. Log bedtime and wake-up, see your week at a glance, all stored privately on your device. <a href="./sleep-pulse/">Open SleepPulse</a></p>
       <p><strong>ShopPulse</strong> — Money. Offline shop manager — POS billing, stock, sales, expenses and reports. Multi-shop, works without internet. <a href="./shop-pulse/">Open ShopPulse</a></p>
       <p><strong>Formula Hub</strong> (Kids &amp; Learning): Maths, Physics and Chemistry formulas for classes 10, 11 and 12, from CBSE and TN State Board. Search, favourite, copy, and learn each one step by step. <a href="./formula-hub/">Open Formula Hub</a></p>
+      <p><strong>SipTrack</strong> — Health. Daily water intake tracker. One tap to log a glass, a goal ring shows progress toward your daily target, with streaks, a week view and history. <a href="./siptrack/">Open SipTrack</a></p>
       <p><strong>ChitManager</strong> — Money. Run chit groups end to end — members, monthly draws, payments and ledger. <a href="./chit-manager/">Open ChitManager</a></p>
       <p><strong>Family Doc Vault</strong> — Focus &amp; Everyday. Encrypted family document wallet — Aadhaar, PAN, passport and more, safe on your phone. <a href="./family-doc-vault/">Open Family Doc Vault</a></p>
       <p><strong>PolyPrism 3D</strong> — Fun. Colorful geometric physics game — launch rainbow marbles, bounce off trampolines, split through crystal prisms, and pop all the blocks. <a href="./polyprism-3d/">Open PolyPrism 3D</a></p>
@@ -597,9 +599,21 @@ var APPS = [
     icon: './formula-hub/icon-192.png',
     tagline: 'Maths, Physics and Chemistry formulas for classes 10, 11 and 12, from CBSE and TN State Board. Search, favourite, copy, and learn each one step by step.',
     desc: 'Formula Hub collects 54 essential formulas for classes 10, 11 and 12 from CBSE and Tamil Nadu State Board syllabi. Filter by board, class, subject and chapter, save favourites, copy any formula, and open a step-by-step explanation with symbols, a worked example, a diagram and a video link. No account, no cloud, everything works offline once installed.',
-    features: ['54 formulas across Maths, Physics and Chemistry', 'Step-by-step explanation with worked example and diagram', 'Search, filter by board, class and chapter, favourites'],
+    features: ['248 formulas across Maths, Physics and Chemistry', 'Step-by-step explanation with worked example and diagram', 'Search, filter by board, class and chapter, favourites'],
     folder: './formula-hub/',
     zip: './downloads/formula-hub.zip'
+  },
+  {
+    id: 'siptrack',
+    name: 'SipTrack',
+    cat: 'health',
+    accent: '#1E88E5',
+    icon: './siptrack/icon-192.png',
+    tagline: 'Daily water intake tracker. One tap to log a glass, a goal ring shows progress toward your daily target, with streaks, a week view and history.',
+    desc: 'SipTrack tracks how much water you drink each day. Tap once to log a glass in 100, 200, 250 or 500 ml, or add a custom amount. A goal ring shows progress toward your daily target, with a day streak, a 7-day week view and a full history of past days. No account, no cloud, everything stays on your phone.',
+    features: ['One-tap logging: 100, 200, 250, 500 ml or custom', 'Daily goal ring with configurable target', 'Streak, 7-day week view and full history'],
+    folder: './siptrack/',
+    zip: './downloads/siptrack.zip'
   },
   {
     id: 'shop-pulse',
