@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>RiddleBox - Daily Riddle</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#5B3EDB" />
+  <meta name="description" content="RiddleBox gives you one fresh riddle every day. Read the riddle, use a hint if you need one, reveal the answer and keep your solved streak going. Practice mode included. All stored privately on your device." />
+  <meta name="keywords" content="daily riddle, brain teaser, riddles for kids, riddle game, puzzle, streak, local first, free open source, lightweight browser app, browser-based PWA, no server" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://myapps.kovai.fyi/riddlebox/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RiddleBox - Daily Riddle" />
+  <meta property="og:description" content="RiddleBox gives you one fresh riddle every day. Read the riddle, use a hint if you need one, reveal the answer and keep your solved streak going. Practice mode included. All stored privately on your device." />
+  <meta property="og:url" content="https://myapps.kovai.fyi/riddlebox/" />
+  <meta property="og:image" content="https://myapps.kovai.fyi/riddlebox/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="RiddleBox - Daily Riddle" />
+  <meta name="twitter:description" content="RiddleBox gives you one fresh riddle every day. Read the riddle, use a hint if you need one, reveal the answer and keep your solved streak going. Practice mode included. All stored privately on your device." />
+  <script type="application/ld+json">
+  { "@context": "https://schema.org", "@type": "GameApplication", "name": "RiddleBox", "applicationCategory": "GameApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/riddlebox/", "description": "RiddleBox gives you one fresh riddle every day. Read the riddle, use a hint if you need one, reveal the answer and keep your solved streak going. Practice mode included. All stored privately on your device." }
+  </script>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RiddleBox" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .hidden { display: none !important; }
+    :root {
+      --cream: #FFF9F0;
+      --navy: #1B2A4A;
+      --grape: #5B3EDB;
+      --grape-dark: #472FB4;
+      --grape-soft: #ECE7FD;
+      --green: #15803D;
+      --green-dark: #166534;
+      --green-soft: #DCFCE7;
+      --amber-dark: #92400E;
+      --amber-soft: #FEF3C7;
+      --red: #B91C1C;
+      --red-dark: #991B1B;
+      --red-soft: #FEE2E2;
+      --muted: #5A6B8A;
+      --line: #EDE4D3;
+      --card: #FFFFFF;
+      --target: 48px;
+    }
+    html { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3 { font-family: 'Fredoka', 'Nunito', system-ui, sans-serif; text-wrap: balance; }
+    p, li { text-wrap: pretty; }
+    button, input, select { font-family: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--grape); outline-offset: 2px; }
+    .page-pad { width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
+    .card { background: var(--card); border: 1px solid #F0E6D8; border-radius: 24px; box-shadow: 0 6px 24px rgba(27, 42, 74, 0.07); }
+    .muted { color: var(--muted); }
+    .btn { border: none; cursor: pointer; border-radius: 16px; font-weight: 800; min-height: var(--target); transition: transform 180ms ease, opacity 180ms ease; }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { background: var(--grape); color: #fff; }
+    .btn-primary:active { background: var(--grape-dark); }
+    .btn-ghost { background: var(--card); border: 1px solid var(--line); color: var(--navy); }
+    .btn-soft { background: var(--grape-soft); color: var(--grape-dark); }
+    /* Header */
+    .topbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-tile { width: 40px; height: 40px; border-radius: 14px; background: var(--grape); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand h1 { font-size: 24px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .badge { display: none; font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: #E4DEF9; color: #3D2A9E; }
+    .badge.show { display: inline-block; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .link-btn { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 12px; font-weight: 800; text-decoration: none; }
+    .install-btn { min-height: 44px; padding: 0 12px; border: none; border-radius: 12px; background: var(--grape); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .install-btn.hidden { display: none; }
+    /* Desktop nav */
+    .desktop-nav { display: none; align-items: center; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+    .seg { display: inline-flex; border-radius: 16px; background: #fff; border: 1px solid var(--line); padding: 4px; }
+    .desk-tab { min-height: 44px; padding: 0 20px; border: none; border-radius: 12px; background: transparent; color: var(--navy); font-size: 14px; font-weight: 800; cursor: pointer; }
+    .desk-tab.active { background: var(--grape); color: #fff; }
+    /* Layout grids */
+    .today-grid, .practice-grid, .stats-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+    .col-left, .col-right { display: contents; }
+    .ord-daily { order: 1; } .ord-streak { order: 2; } .ord-week { order: 3; } .ord-recent { order: 4; }
+    .ord-practice { order: 1; } .ord-pstats { order: 2; } .ord-how { order: 3; }
+    .ord-tiles { order: 1; } .ord-sweek { order: 2; } .ord-history { order: 3; }
+    /* Riddle card */
+    .riddle-card { padding: 20px; }
+    .riddle-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .riddle-top h2 { font-size: 18px; font-weight: 600; }
+    .riddle-date { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .lvl { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .lvl-easy { background: var(--green-soft); color: var(--green-dark); }
+    .lvl-medium { background: var(--amber-soft); color: var(--amber-dark); }
+    .lvl-hard { background: var(--red-soft); color: var(--red-dark); }
+    .question { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(1.25rem, 4.5vw, 1.6rem); font-weight: 500; line-height: 1.35; margin-top: 14px; color: var(--navy); }
+    .hint-box { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--amber-soft); color: var(--amber-dark); font-size: 14px; font-weight: 700; line-height: 1.5; }
+    .hint-box .hint-lab { font-weight: 800; }
+    .riddle-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .riddle-actions .btn { width: 100%; font-size: 15px; padding: 0 16px; }
+    .skip-row { margin-top: 6px; text-align: center; }
+    .skip-btn { border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer; min-height: 44px; padding: 0 12px; text-decoration: underline; }
+    .answer-box { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--grape-soft); }
+    .answer-box .ans-lab { font-size: 12px; font-weight: 800; color: var(--grape-dark); text-transform: uppercase; letter-spacing: 0.04em; }
+    .answer-box .ans-text { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.25; margin-top: 4px; color: var(--navy); }
+    .answer-box .ans-note { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .result-banner { margin-top: 16px; padding: 14px 16px; border-radius: 16px; font-size: 15px; font-weight: 800; line-height: 1.5; }
+    .result-banner.solved { background: var(--green-soft); color: var(--green-dark); }
+    .result-banner.missed { background: var(--red-soft); color: var(--red-dark); }
+    .result-banner .rb-sub { display: block; font-size: 13px; font-weight: 700; margin-top: 2px; }
+    /* Streak card */
+    .streak-card { padding: 20px; }
+    .streak-head { display: flex; align-items: center; gap: 14px; }
+    .flame-wrap { width: 56px; height: 56px; border-radius: 18px; background: var(--amber-soft); color: #D97706; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .flame-wrap svg { width: 30px; height: 30px; }
+    .streak-num { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 32px; font-weight: 600; line-height: 1.1; }
+    .streak-lab { font-size: 13px; color: var(--muted); font-weight: 800; }
+    .streak-line { font-size: 14px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
+    .streak-line strong { color: var(--navy); }
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .mini-stat { padding: 12px 8px; border-radius: 16px; background: var(--cream); border: 1px solid #F0E6D8; text-align: center; }
+    .mini-stat .num { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.15; }
+    .mini-stat .lbl { font-size: 11px; color: var(--muted); font-weight: 800; margin-top: 2px; }
+    /* Week view */
+    .week-card { padding: 20px; }
+    .week-card h2 { font-size: 18px; font-weight: 600; }
+    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 16px; }
+    .week-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px; border-radius: 16px; background: var(--cream); border: 1px solid #F0E6D8; }
+    .week-cell.today { border-color: var(--grape); box-shadow: 0 0 0 2px var(--grape-soft); }
+    .week-cell .wd { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .week-cell.today .wd { color: var(--grape-dark); }
+    .week-cell .wn { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 16px; font-weight: 600; line-height: 1; }
+    .week-mark { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
+    .week-mark.solved { background: var(--green); color: #fff; }
+    .week-mark.missed { background: var(--red-soft); color: var(--red-dark); }
+    .week-mark.none { background: #EDE4D3; color: var(--muted); }
+    .week-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-size: 12px; font-weight: 800; color: var(--muted); }
+    .week-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .week-legend .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .week-sum { font-size: 13px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
+    /* Recent and history lists */
+    .list-card { padding: 20px; }
+    .list-card h2 { font-size: 18px; font-weight: 600; }
+    .list-card .sub { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+    .hist-list { list-style: none; margin-top: 8px; }
+    .hist-item { padding: 12px 0; border-top: 1px solid #F0E6D8; }
+    .hist-item:first-child { border-top: none; }
+    .hist-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hist-date { font-size: 13px; font-weight: 800; }
+    .hist-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 1px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .hist-badge.solved { background: var(--green-soft); color: var(--green-dark); }
+    .hist-badge.missed { background: var(--red-soft); color: var(--red-dark); }
+    .hist-hint { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .hist-q { font-size: 14px; font-weight: 700; line-height: 1.5; margin-top: 6px; }
+    .hist-a { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+    .hist-a strong { color: var(--navy); }
+    .empty-note { text-align: center; color: var(--muted); font-size: 14px; padding: 20px 0 4px; line-height: 1.5; }
+    .show-more { width: 100%; margin-top: 16px; font-size: 14px; }
+    /* Practice */
+    .level-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .l-chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 800; cursor: pointer; color: var(--navy); }
+    .l-chip.sel { border-color: var(--grape); background: var(--grape-soft); color: var(--grape-dark); }
+    .practice-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .how-list { margin-top: 12px; padding-left: 18px; font-size: 14px; line-height: 1.7; color: var(--navy); }
+    .how-list li { margin-top: 4px; }
+    /* Stats tiles */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-tile { padding: 16px; text-align: center; }
+    .stat-tile .num { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 26px; font-weight: 600; line-height: 1.15; }
+    .stat-tile .lbl { font-size: 12px; color: var(--muted); font-weight: 800; margin-top: 4px; }
+    .stat-tile .flame-ic { color: #D97706; display: inline-flex; vertical-align: -4px; margin-right: 4px; }
+    .stat-tile .flame-ic svg { width: 22px; height: 22px; }
+    /* Bottom tab bar (mobile only) */
+    .tab-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--line); padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+    .tab-inner { max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-around; }
+    .tab-btn { flex: 1; min-height: 56px; min-width: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: none; background: none; color: var(--muted); font-weight: 800; cursor: pointer; }
+    .tab-btn.active { color: var(--grape-dark); }
+    .tab-btn .tab-lab { font-size: 11px; }
+    /* Dialogs: bottom sheet on mobile, centred card on desktop */
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
+    dialog.sheet { border: none; padding: 0; background: transparent; max-width: none; }
+    dialog.sheet[open] { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-height: 92dvh; display: flex; align-items: flex-end; justify-content: center; }
+    dialog.sheet::backdrop { background: rgba(27, 42, 74, 0.45); }
+    .sheet-panel { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; background: var(--cream); border-radius: 24px 24px 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px)); animation: sheetUp 220ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+    @keyframes sheetUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-handle { width: 40px; height: 5px; border-radius: 999px; background: #E2D9C8; margin: 0 auto 12px; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sheet-head h2 { font-size: 20px; font-weight: 600; }
+    .sheet-close { width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 1px solid var(--line); font-size: 20px; line-height: 1; cursor: pointer; flex-shrink: 0; }
+    .sheet-q { font-size: 14px; color: var(--muted); line-height: 1.6; margin-top: 12px; }
+    .sheet-ans { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 26px; font-weight: 600; line-height: 1.25; margin-top: 8px; color: var(--navy); }
+    .sheet-note { font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+    .sheet-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .sheet-actions .btn { flex: 1; font-size: 15px; }
+    .sheet-ask { font-size: 14px; font-weight: 800; margin-top: 18px; }
+    /* Toast */
+    .toast { position: fixed; left: 50%; bottom: 96px; z-index: 60; transform: translateX(-50%); max-width: 90vw; padding: 12px 16px; border-radius: 16px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 8px 24px rgba(27, 42, 74, 0.3); animation: toastIn 200ms ease; text-align: center; }
+    .toast.hidden { display: none; }
+    @keyframes toastIn { from { transform: translate(-50%, 16px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    @keyframes popIn { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .pop-in { animation: popIn 180ms ease; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 32px; padding-bottom: 8px; line-height: 1.6; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    /* Desktop: proper app layout, no bottom bar, centred dialogs, two-column views */
+    @media (min-width: 1024px) {
+      .page-pad { max-width: 1180px; padding: 32px 32px 40px; }
+      .tab-bar { display: none; }
+      .desktop-nav { display: flex; }
+      .today-grid, .practice-grid, .stats-grid { flex-direction: row; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+      .col-left { display: flex; flex-direction: column; gap: 12px; width: 460px; flex-shrink: 0; }
+      .col-right { display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 0; }
+      .stats-grid .col-left { width: 420px; }
+      .stat-grid { grid-template-columns: repeat(4, 1fr); width: 100%; }
+      .riddle-actions { flex-direction: row; }
+      .riddle-actions .btn { flex: 1; }
+      dialog.sheet[open] { inset: 0; align-items: center; padding: 24px; }
+      .sheet-panel { border-radius: 24px; padding: 20px 24px 24px; animation: popIn 180ms ease; }
+      .sheet-handle { display: none; }
+      .toast { bottom: 32px; }
+    }
+    @media (max-width: 1023px) {
+      .desktop-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-pad">
+
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-tile" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="18" text-anchor="middle" font-family="'Fredoka', 'Nunito', sans-serif" font-size="17" font-weight="700" fill="#FFF9F0">?</text></svg>
+        </span>
+        <div>
+          <h1>RiddleBox</h1>
+          <p id="todayLine"></p>
+        </div>
+        <span id="pwaBadge" class="badge">Installed App</span>
+      </div>
+      <div class="top-actions">
+        <a href="../" class="link-btn">All apps</a>
+        <button id="installBtn" class="install-btn hidden" type="button">Install App</button>
+      </div>
+    </header>
+
+    <!-- Desktop nav -->
+    <nav class="desktop-nav" aria-label="Sections">
+      <div class="seg" role="tablist" aria-label="Views">
+        <button type="button" role="tab" data-tab="today" class="desk-tab active" aria-selected="true">Today</button>
+        <button type="button" role="tab" data-tab="practice" class="desk-tab" aria-selected="false">Practice</button>
+        <button type="button" role="tab" data-tab="stats" class="desk-tab" aria-selected="false">Stats</button>
+      </div>
+    </nav>
+
+    <main>
+      <!-- Today view -->
+      <section id="viewToday" aria-label="Today">
+        <div class="today-grid">
+          <div class="col-left">
+            <!-- Daily riddle -->
+            <article class="card riddle-card ord-daily" aria-label="Daily riddle">
+              <div class="riddle-top">
+                <div>
+                  <h2>Daily riddle</h2>
+                  <p class="riddle-date" id="dailyDate"></p>
+                </div>
+                <span class="lvl" id="dailyLevel"></span>
+              </div>
+              <p class="question" id="dailyQuestion"></p>
+              <div class="hint-box hidden" id="dailyHint" role="status"></div>
+              <div id="dailyPlay">
+                <div class="riddle-actions">
+                  <button type="button" class="btn btn-soft" id="dailyHintBtn">Show hint</button>
+                  <button type="button" class="btn btn-primary" id="dailyRevealBtn">Reveal answer</button>
+                </div>
+              </div>
+              <div id="dailyDone" class="hidden">
+                <div class="result-banner" id="dailyBanner" role="status"></div>
+                <div class="answer-box">
+                  <p class="ans-lab">Answer</p>
+                  <p class="ans-text" id="dailyAnswerText"></p>
+                  <p class="ans-note" id="dailyAnswerNote"></p>
+                </div>
+                <div class="riddle-actions">
+                  <button type="button" class="btn btn-primary" id="dailyPracticeBtn">Try practice riddles</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Streak -->
+            <section class="card streak-card ord-streak" aria-label="Your streak">
+              <div class="streak-head">
+                <span class="flame-wrap" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
+                </span>
+                <div>
+                  <p class="streak-num" id="streakNum">0</p>
+                  <p class="streak-lab" id="streakLab">day streak</p>
+                </div>
+              </div>
+              <p class="streak-line" id="streakLine"></p>
+              <div class="mini-stats">
+                <div class="mini-stat">
+                  <div class="num" id="miniBest">0</div>
+                  <p class="lbl">Best streak</p>
+                </div>
+                <div class="mini-stat">
+                  <div class="num" id="miniSolved">0</div>
+                  <p class="lbl">Total solved</p>
+                </div>
+                <div class="mini-stat">
+                  <div class="num" id="miniPlayed">0</div>
+                  <p class="lbl">Days played</p>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="col-right">
+            <!-- Week view -->
+            <section class="card week-card ord-week" aria-label="Your week">
+              <h2>Your week</h2>
+              <div class="week-grid" id="weekGrid"></div>
+              <div class="week-legend" aria-hidden="true">
+                <span><span class="dot" style="background:#15803D"></span>Solved</span>
+                <span><span class="dot" style="background:#FEE2E2"></span>Missed</span>
+                <span><span class="dot" style="background:#EDE4D3"></span>Not played</span>
+              </div>
+              <p class="week-sum" id="weekSum"></p>
+            </section>
+
+            <!-- Recent days -->
+            <section class="card list-card ord-recent" aria-label="Recent days">
+              <h2>Recent days</h2>
+              <p class="sub">Your last few daily riddles and how they went.</p>
+              <ul class="hist-list" id="recentList"></ul>
+              <p class="empty-note hidden" id="recentEmpty">No daily riddles played yet. Solve the daily riddle and it will show up here.</p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- Practice view -->
+      <section id="viewPractice" class="hidden" aria-label="Practice">
+        <div class="practice-grid">
+          <div class="col-left">
+            <article class="card riddle-card ord-practice" aria-label="Practice riddle">
+              <div class="riddle-top">
+                <div>
+                  <h2>Practice riddle</h2>
+                  <p class="riddle-date">Practice never changes your daily streak.</p>
+                </div>
+                <span class="lvl" id="practiceLevel"></span>
+              </div>
+              <div class="level-chips" id="practiceChips" role="group" aria-label="Choose a level">
+                <button type="button" class="l-chip sel" data-level="All" aria-pressed="true">All levels</button>
+                <button type="button" class="l-chip" data-level="Easy" aria-pressed="false">Easy</button>
+                <button type="button" class="l-chip" data-level="Medium" aria-pressed="false">Medium</button>
+                <button type="button" class="l-chip" data-level="Hard" aria-pressed="false">Hard</button>
+              </div>
+              <p class="question" id="practiceQuestion"></p>
+              <div class="hint-box hidden" id="practiceHint" role="status"></div>
+              <div id="practicePlay">
+                <div class="riddle-actions">
+                  <button type="button" class="btn btn-soft" id="practiceHintBtn">Show hint</button>
+                  <button type="button" class="btn btn-primary" id="practiceRevealBtn">Reveal answer</button>
+                </div>
+                <div class="skip-row">
+                  <button type="button" class="skip-btn" id="practiceSkipBtn">Skip this one</button>
+                </div>
+              </div>
+              <div id="practiceDone" class="hidden">
+                <div class="result-banner" id="practiceBanner" role="status"></div>
+                <div class="answer-box">
+                  <p class="ans-lab">Answer</p>
+                  <p class="ans-text" id="practiceAnswerText"></p>
+                  <p class="ans-note" id="practiceAnswerNote"></p>
+                </div>
+                <div class="riddle-actions">
+                  <button type="button" class="btn btn-primary" id="practiceNextBtn">Next riddle</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-right">
+            <section class="card list-card ord-pstats" aria-label="Practice score">
+              <h2>Practice score</h2>
+              <p class="sub">Counted separately from your daily streak.</p>
+              <div class="practice-counts">
+                <div class="mini-stat">
+                  <div class="num" id="practiceSolved">0</div>
+                  <p class="lbl">Practice solved</p>
+                </div>
+                <div class="mini-stat">
+                  <div class="num" id="practicePlayed">0</div>
+                  <p class="lbl">Practice played</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="card list-card ord-how" aria-label="How RiddleBox works">
+              <h2>How RiddleBox works</h2>
+              <ul class="how-list">
+                <li>One fresh riddle every day. It changes at midnight on your device.</li>
+                <li>Tap Show hint for a small nudge, then Reveal answer when you are ready.</li>
+                <li>Mark I got it to grow your streak. Miss a day and the streak starts again.</li>
+                <li>Practice gives you extra riddles any time, with Easy, Medium and Hard levels.</li>
+                <li>Everything is stored only on this device. Works fully offline.</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats view -->
+      <section id="viewStats" class="hidden" aria-label="Stats">
+        <div class="stats-grid">
+          <section class="stat-grid ord-tiles" aria-label="Your numbers">
+            <div class="card stat-tile">
+              <div class="num"><span class="flame-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg></span><span id="statStreak">0</span></div>
+              <p class="lbl">Current streak</p>
+            </div>
+            <div class="card stat-tile">
+              <div class="num" id="statBest">0</div>
+              <p class="lbl">Best streak</p>
+            </div>
+            <div class="card stat-tile">
+              <div class="num" id="statSolved">0</div>
+              <p class="lbl">Total solved</p>
+            </div>
+            <div class="card stat-tile">
+              <div class="num" id="statPlayed">0</div>
+              <p class="lbl">Days played</p>
+            </div>
+          </section>
+
+          <div class="col-left">
+            <section class="card week-card ord-sweek" aria-label="Last 7 days">
+              <h2>Last 7 days</h2>
+              <div class="week-grid" id="statsWeekGrid"></div>
+              <div class="week-legend" aria-hidden="true">
+                <span><span class="dot" style="background:#15803D"></span>Solved</span>
+                <span><span class="dot" style="background:#FEE2E2"></span>Missed</span>
+                <span><span class="dot" style="background:#EDE4D3"></span>Not played</span>
+              </div>
+              <p class="week-sum" id="statsWeekSum"></p>
+            </section>
+          </div>
+
+          <div class="col-right">
+            <section class="card list-card ord-history" aria-label="History">
+              <h2>History</h2>
+              <p class="sub">Past daily riddles, most recent first.</p>
+              <ul class="hist-list" id="historyList"></ul>
+              <p class="empty-note hidden" id="historyEmpty">No daily riddles played yet. Your history will appear here after your first day.</p>
+              <button type="button" class="btn btn-ghost show-more hidden" id="historyMoreBtn">Show more</button>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>Your riddles and streaks stay on this device. No account, no cloud.<br />Works offline once installed.</footer>
+  </div>
+
+  <!-- Mobile bottom tab bar -->
+  <nav class="tab-bar" aria-label="Main">
+    <div class="tab-inner">
+      <button type="button" class="tab-btn active" data-tab="today" aria-label="Today">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span class="tab-lab">Today</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="practice" aria-label="Practice">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+        <span class="tab-lab">Practice</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="stats" aria-label="Stats">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+        <span class="tab-lab">Stats</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Answer dialog -->
+  <dialog class="sheet" id="answerDialog" closedby="any" aria-labelledby="answerTitle">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="answerTitle">Answer</h2>
+        <button type="button" class="sheet-close" id="answerCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <p style="margin-top:12px"><span class="lvl" id="answerLevel"></span></p>
+      <p class="sheet-q" id="answerQuestion"></p>
+      <p class="sheet-ans" id="answerText"></p>
+      <p class="sheet-note" id="answerHintNote"></p>
+      <p class="sheet-ask">Did you get it?</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" id="missedItBtn">I missed it</button>
+        <button type="button" class="btn btn-primary" id="gotItBtn">I got it</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+var KEY = 'kovai_riddlebox_v1';
+var HISTORY_PAGE = 30;
+
+var RIDDLES = [
+  { id: 'e1', level: 'Easy', q: 'I have hands but I cannot clap. What am I?', hint: 'I tell you when lunch is.', a: 'A clock.' },
+  { id: 'e2', level: 'Easy', q: 'What has a neck but no head?', hint: 'You pour from me.', a: 'A bottle.' },
+  { id: 'e3', level: 'Easy', q: 'I am full of holes but I still hold water. What am I?', hint: 'I help you wash dishes.', a: 'A sponge.' },
+  { id: 'e4', level: 'Easy', q: 'What gets wetter the more it dries?', hint: 'You use me after a bath.', a: 'A towel.' },
+  { id: 'e5', level: 'Easy', q: 'I have a bed but I never sleep. What am I?', hint: 'Fish live in me.', a: 'A river.' },
+  { id: 'e6', level: 'Easy', q: 'What has keys but cannot open a lock?', hint: 'I make music.', a: 'A piano.' },
+  { id: 'e7', level: 'Easy', q: 'I run but I have no legs. What am I?', hint: 'Turn on a tap to meet me.', a: 'Water.' },
+  { id: 'e8', level: 'Easy', q: 'What has one eye but cannot see?', hint: 'Thread goes through me.', a: 'A needle.' },
+  { id: 'e9', level: 'Easy', q: 'I have teeth but I cannot bite. What am I?', hint: 'I tidy your hair.', a: 'A comb.' },
+  { id: 'e10', level: 'Easy', q: 'What goes up but never comes down?', hint: 'It changes every birthday.', a: 'Your age.' },
+  { id: 'e11', level: 'Easy', q: 'I am tall when I am young and short when I am old. What am I?', hint: 'I melt as I shine.', a: 'A candle.' },
+  { id: 'e12', level: 'Easy', q: 'I have a thumb and four fingers but I am not alive. What am I?', hint: 'Winter keeps me busy.', a: 'A glove.' },
+  { id: 'm1', level: 'Medium', q: 'The more of me you take away, the bigger I become. What am I?', hint: 'Digging makes me grow.', a: 'A hole.' },
+  { id: 'm2', level: 'Medium', q: 'I speak without a mouth and hear without ears. What am I?', hint: 'Mountains repeat me.', a: 'An echo.' },
+  { id: 'm3', level: 'Medium', q: 'What belongs to you but others use it more than you do?', hint: 'People say it to call you.', a: 'Your name.' },
+  { id: 'm4', level: 'Medium', q: 'I have cities but no houses, and rivers without water. What am I?', hint: 'Travellers fold me.', a: 'A map.' },
+  { id: 'm5', level: 'Medium', q: 'What can you catch but never throw?', hint: 'Winter brings it.', a: 'A cold.' },
+  { id: 'm6', level: 'Medium', q: 'I am always coming but I never arrive. What am I?', hint: 'It is always one day away.', a: 'Tomorrow.' },
+  { id: 'm7', level: 'Medium', q: 'What has many rings but no fingers?', hint: 'Answer me when I ring.', a: 'A telephone.' },
+  { id: 'm8', level: 'Medium', q: 'I am bought for rainy days and keep your feet dry in puddles. What am I?', hint: 'I come in a pair.', a: 'Rain boots.' },
+  { id: 'm9', level: 'Medium', q: 'What breaks when you say its name?', hint: 'A library asks for it.', a: 'Silence.' },
+  { id: 'm10', level: 'Medium', q: 'I have branches but no fruit, trunk, or leaves. What am I?', hint: 'Money rests with me.', a: 'A bank.' },
+  { id: 'm11', level: 'Medium', q: 'What can fill a room without taking up space?', hint: 'Switch it on at night.', a: 'Light.' },
+  { id: 'm12', level: 'Medium', q: 'I follow you all day but vanish in the dark. What am I?', hint: 'The sun makes me.', a: 'A shadow.' },
+  { id: 'h1', level: 'Hard', q: 'A man pushes his car to a hotel and tells the owner he is bankrupt. Why?', hint: 'Think of a board game.', a: 'He is playing Monopoly.' },
+  { id: 'h2', level: 'Hard', q: 'What comes once in a minute, twice in a moment, but never in a thousand years?', hint: 'Count letters, not time.', a: 'The letter M.' },
+  { id: 'h3', level: 'Hard', q: 'I am not alive, but I grow. I do not have lungs, but I need air. What am I?', hint: 'Water ends me.', a: 'Fire.' },
+  { id: 'h4', level: 'Hard', q: 'A rope ladder hangs from a boat. The rungs are 30 cm apart and the bottom rung touches the water. The tide rises 60 cm. How many rungs are under water?', hint: 'The boat floats.', a: 'None. The boat rises with the tide.' },
+  { id: 'h5', level: 'Hard', q: 'What word becomes shorter when you add two letters to it?', hint: 'Add e and r.', a: 'Short. Adding er makes shorter.' },
+  { id: 'h6', level: 'Hard', q: 'Two fathers and two sons sit down to eat eggs. They eat three eggs, one each. How?', hint: 'One man is both.', a: 'A grandfather, his son, and his grandson. Three people.' },
+  { id: 'h7', level: 'Hard', q: 'I have a tail and a head, but no body. What am I?', hint: 'You flip me to decide.', a: 'A coin.' },
+  { id: 'h8', level: 'Hard', q: 'A farmer has 17 sheep. All but 9 run away. How many are left?', hint: 'Read the words slowly.', a: 'Nine.' },
+  { id: 'h9', level: 'Hard', q: 'What month has 28 days?', hint: 'Think of the whole year.', a: 'Every month has 28 days.' },
+  { id: 'h10', level: 'Hard', q: 'I can be cracked, made, told, and played. What am I?', hint: 'A good one makes you laugh.', a: 'A joke.' },
+  { id: 'h11', level: 'Hard', q: 'A bus driver goes the wrong way on a one-way street and passes a police officer, who does not stop him. Why?', hint: 'Check his feet.', a: 'He is walking.' },
+  { id: 'h12', level: 'Hard', q: 'What has 13 hearts but no other organs?', hint: 'Shuffle me.', a: 'A deck of playing cards.' }
+];
+
+var state = { daily: {}, practice: { solved: 0, played: 0 } };
+var tab = 'today';
+var historyShown = HISTORY_PAGE;
+var dialogContext = 'daily';
+var practice = { level: 'All', currentId: null, lastId: null, hintShown: false, marked: null };
+var shownDayKey = null;
+
+function load() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var v = JSON.parse(raw);
+      if (v && typeof v === 'object' && v.daily && typeof v.daily === 'object') state = v;
+    }
+  } catch (e) { state = { daily: {}, practice: { solved: 0, played: 0 } }; }
+  if (!state.practice || typeof state.practice !== 'object') state.practice = { solved: 0, played: 0 };
+  if (typeof state.practice.solved !== 'number' || isNaN(state.practice.solved)) state.practice.solved = 0;
+  if (typeof state.practice.played !== 'number' || isNaN(state.practice.played)) state.practice.played = 0;
+  var clean = {};
+  Object.keys(state.daily).forEach(function (k) {
+    var r = state.daily[k];
+    if (r && typeof r === 'object' && typeof r.riddleId === 'string') {
+      clean[k] = {
+        riddleId: r.riddleId,
+        result: (r.result === 'solved' || r.result === 'missed') ? r.result : null,
+        hintUsed: r.hintUsed === true
+      };
+    }
+  });
+  state.daily = clean;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function dateKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function todayKey() { return dateKey(new Date()); }
+function parseKey(k) {
+  var p = String(k).split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function addDaysKey(k, n) {
+  var d = parseKey(k);
+  d.setDate(d.getDate() + n);
+  return dateKey(d);
+}
+function dayName(d) { return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]; }
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function fmtDayLabel(k) {
+  var d = parseKey(k);
+  if (k === todayKey()) return 'Today';
+  if (k === addDaysKey(todayKey(), -1)) return 'Yesterday';
+  return dayName(d) + ', ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function riddleById(id) {
+  for (var i = 0; i < RIDDLES.length; i++) { if (RIDDLES[i].id === id) return RIDDLES[i]; }
+  return RIDDLES[0];
+}
+function lvlClass(level) { return 'lvl lvl-' + String(level).toLowerCase(); }
+
+/* Daily riddle: date seeded, no repeats within a 36 day cycle */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function dayIndexFor(k) {
+  var d = parseKey(k);
+  var utc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  var epoch = Date.UTC(2026, 0, 1);
+  return Math.round((utc - epoch) / 86400000);
+}
+function rawPermutation(cycle) {
+  var arr = [];
+  for (var i = 0; i < RIDDLES.length; i++) arr.push(i);
+  var rng = mulberry32(((cycle + 1000) * 2654435761) >>> 0);
+  for (var j = arr.length - 1; j > 0; j--) {
+    var r = Math.floor(rng() * (j + 1));
+    var tmp = arr[j]; arr[j] = arr[r]; arr[r] = tmp;
+  }
+  return arr;
+}
+function cyclePermutation(cycle) {
+  var arr = rawPermutation(cycle);
+  var prev = rawPermutation(cycle - 1);
+  if (arr[0] === prev[prev.length - 1]) {
+    var tmp = arr[0]; arr[0] = arr[1]; arr[1] = tmp;
+  }
+  return arr;
+}
+function riddleForKey(k) {
+  var di = dayIndexFor(k);
+  var n = RIDDLES.length;
+  var cycle = Math.floor(di / n);
+  var pos = ((di % n) + n) % n;
+  return RIDDLES[cyclePermutation(cycle)[pos]];
+}
+function dailyRiddle() { return riddleForKey(todayKey()); }
+function recordFor(k) { return state.daily[k] || null; }
+function ensureRecord(k) {
+  if (!state.daily[k]) {
+    state.daily[k] = { riddleId: riddleForKey(k).id, result: null, hintUsed: false };
+  }
+  return state.daily[k];
+}
+function isSolved(k) {
+  var r = recordFor(k);
+  return !!r && r.result === 'solved';
+}
+function currentStreak() {
+  var start = isSolved(todayKey()) ? todayKey() : addDaysKey(todayKey(), -1);
+  var count = 0;
+  var k = start;
+  while (isSolved(k)) { count++; k = addDaysKey(k, -1); }
+  return count;
+}
+function bestStreak() {
+  var keys = Object.keys(state.daily).filter(function (k) { return isSolved(k); }).sort();
+  var best = 0, run = 0, prev = null;
+  keys.forEach(function (k) {
+    run = (prev && addDaysKey(prev, 1) === k) ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = k;
+  });
+  return best;
+}
+function totalSolved() {
+  return Object.keys(state.daily).filter(function (k) { return isSolved(k); }).length;
+}
+function daysPlayed() {
+  return Object.keys(state.daily).filter(function (k) {
+    var r = state.daily[k];
+    return r && (r.result === 'solved' || r.result === 'missed');
+  }).length;
+}
+function playedEntries() {
+  return Object.keys(state.daily)
+    .filter(function (k) {
+      var r = state.daily[k];
+      return r && (r.result === 'solved' || r.result === 'missed');
+    })
+    .sort(function (a, b) { return a < b ? 1 : -1; })
+    .map(function (k) { return { date: k, rec: state.daily[k], riddle: riddleById(state.daily[k].riddleId) }; });
+}
+function last7Keys() {
+  var out = [];
+  for (var i = 6; i >= 0; i--) out.push(addDaysKey(todayKey(), -i));
+  return out;
+}
+
+function weekHtml() {
+  var tk = todayKey();
+  return last7Keys().map(function (k) {
+    var d = parseKey(k);
+    var r = recordFor(k);
+    var st = 'none', mark = '·', label = 'Not played';
+    if (r && r.result === 'solved') { st = 'solved'; mark = '✓'; label = 'Solved'; }
+    else if (r && r.result === 'missed') { st = 'missed'; mark = '✕'; label = 'Missed'; }
+    var isToday = k === tk;
+    return '<div class="week-cell' + (isToday ? ' today' : '') + '" role="img" aria-label="' + esc(dayName(d) + ' ' + d.getDate() + ': ' + label) + '">' +
+      '<span class="wd">' + dayName(d)[0] + '</span>' +
+      '<span class="wn">' + d.getDate() + '</span>' +
+      '<span class="week-mark ' + st + '" aria-hidden="true">' + mark + '</span></div>';
+  }).join('');
+}
+function weekSummaryText() {
+  var solved = 0, played = 0;
+  last7Keys().forEach(function (k) {
+    var r = recordFor(k);
+    if (r && (r.result === 'solved' || r.result === 'missed')) played++;
+    if (r && r.result === 'solved') solved++;
+  });
+  if (played === 0) return 'No daily riddles played in the last 7 days. Solve the daily riddle to start your week.';
+  return 'Solved ' + solved + ' of ' + played + (played === 1 ? ' day' : ' days') + ' played in the last 7 days.';
+}
+function histItemHtml(e) {
+  var solved = e.rec.result === 'solved';
+  return '<li class="hist-item">' +
+    '<div class="hist-head">' +
+    '<span class="hist-date">' + esc(fmtDayLabel(e.date)) + '</span>' +
+    '<span class="' + lvlClass(e.riddle.level) + '">' + esc(e.riddle.level) + '</span>' +
+    '<span class="hist-badge ' + (solved ? 'solved' : 'missed') + '">' + (solved ? 'Solved' : 'Missed') + '</span>' +
+    (e.rec.hintUsed ? '<span class="hist-hint">Hint used</span>' : '') +
+    '</div>' +
+    '<p class="hist-q">' + esc(e.riddle.q) + '</p>' +
+    '<p class="hist-a">Answer: <strong>' + esc(e.riddle.a) + '</strong></p>' +
+    '</li>';
+}
+
+function render() {
+  var now = new Date();
+  document.getElementById('todayLine').textContent = dayName(now) + ', ' + now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  shownDayKey = todayKey();
+  renderDaily();
+  renderStreak();
+  renderWeeks();
+  renderRecent();
+  renderStats();
+  renderHistory();
+  renderPractice();
+  syncTabs();
+}
+function renderDaily() {
+  var tk = todayKey();
+  var r = dailyRiddle();
+  var rec = recordFor(tk);
+  document.getElementById('dailyDate').textContent = fmtDayLabel(tk) + ' · ' + parseKey(tk).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  var lvl = document.getElementById('dailyLevel');
+  lvl.textContent = r.level;
+  lvl.className = lvlClass(r.level);
+  document.getElementById('dailyQuestion').textContent = r.q;
+  var hintBox = document.getElementById('dailyHint');
+  var hintBtn = document.getElementById('dailyHintBtn');
+  if (rec && rec.hintUsed) {
+    hintBox.innerHTML = '<span class="hint-lab">Hint:</span> ' + esc(r.hint);
+    hintBox.classList.remove('hidden');
+    hintBtn.classList.add('hidden');
+  } else {
+    hintBox.classList.add('hidden');
+    hintBtn.classList.remove('hidden');
+  }
+  var done = rec && (rec.result === 'solved' || rec.result === 'missed');
+  document.getElementById('dailyPlay').classList.toggle('hidden', !!done);
+  document.getElementById('dailyDone').classList.toggle('hidden', !done);
+  if (done) {
+    var banner = document.getElementById('dailyBanner');
+    if (rec.result === 'solved') {
+      banner.className = 'result-banner solved';
+      banner.innerHTML = 'You got it. Nice work.<span class="rb-sub">A new riddle arrives tomorrow. Keep the streak going.</span>';
+    } else {
+      banner.className = 'result-banner missed';
+      banner.innerHTML = 'Not this time.<span class="rb-sub">A new riddle arrives tomorrow. You can try practice riddles now.</span>';
+    }
+    document.getElementById('dailyAnswerText').textContent = r.a;
+    document.getElementById('dailyAnswerNote').textContent = rec.hintUsed ? 'You used the hint for this one.' : 'Solved without the hint. Well done.';
+    if (rec.result === 'missed' && !rec.hintUsed) {
+      document.getElementById('dailyAnswerNote').textContent = 'No hint used. The hint is there next time if you need it.';
+    }
+  }
+}
+function renderStreak() {
+  var s = currentStreak();
+  document.getElementById('streakNum').textContent = String(s);
+  document.getElementById('streakLab').textContent = 'day streak';
+  var rec = recordFor(todayKey());
+  var line = document.getElementById('streakLine');
+  if (s === 0 && daysPlayed() === 0) {
+    line.innerHTML = 'Solve the daily riddle to light your first flame.';
+  } else if (rec && rec.result === 'solved') {
+    line.innerHTML = 'Today is solved. Come back tomorrow to make it <strong>' + (s + 1) + '</strong>.';
+  } else if (rec && rec.result === 'missed') {
+    line.innerHTML = 'Today did not go your way. Tomorrow is a fresh start.';
+  } else if (s > 0) {
+    line.innerHTML = 'Solve the daily riddle to keep your <strong>' + s + ' day</strong> streak alive.';
+  } else {
+    line.innerHTML = 'Solve the daily riddle to start a new streak.';
+  }
+  document.getElementById('miniBest').textContent = String(bestStreak());
+  document.getElementById('miniSolved').textContent = String(totalSolved());
+  document.getElementById('miniPlayed').textContent = String(daysPlayed());
+}
+function renderWeeks() {
+  var html = weekHtml();
+  document.getElementById('weekGrid').innerHTML = html;
+  document.getElementById('statsWeekGrid').innerHTML = html;
+  var sum = weekSummaryText();
+  document.getElementById('weekSum').textContent = sum;
+  document.getElementById('statsWeekSum').textContent = sum;
+}
+function renderRecent() {
+  var entries = playedEntries().slice(0, 3);
+  var box = document.getElementById('recentList');
+  var empty = document.getElementById('recentEmpty');
+  if (!entries.length) { box.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  box.innerHTML = entries.map(histItemHtml).join('');
+}
+function renderStats() {
+  document.getElementById('statStreak').textContent = String(currentStreak());
+  document.getElementById('statBest').textContent = String(bestStreak());
+  document.getElementById('statSolved').textContent = String(totalSolved());
+  document.getElementById('statPlayed').textContent = String(daysPlayed());
+}
+function renderHistory() {
+  var entries = playedEntries();
+  var box = document.getElementById('historyList');
+  var empty = document.getElementById('historyEmpty');
+  var more = document.getElementById('historyMoreBtn');
+  if (!entries.length) { box.innerHTML = ''; empty.classList.remove('hidden'); more.classList.add('hidden'); return; }
+  empty.classList.add('hidden');
+  box.innerHTML = entries.slice(0, historyShown).map(histItemHtml).join('');
+  more.classList.toggle('hidden', entries.length <= historyShown);
+}
+
+/* Practice */
+function practicePool() {
+  if (practice.level === 'All') return RIDDLES.slice();
+  return RIDDLES.filter(function (r) { return r.level === practice.level; });
+}
+function pickPractice() {
+  var pool = practicePool();
+  var next = pool[Math.floor(Math.random() * pool.length)];
+  var guard = 0;
+  while (pool.length > 1 && next.id === practice.lastId && guard < 12) {
+    next = pool[Math.floor(Math.random() * pool.length)];
+    guard++;
+  }
+  practice.currentId = next.id;
+  practice.lastId = next.id;
+  practice.hintShown = false;
+  practice.marked = null;
+}
+function renderPractice() {
+  if (!practice.currentId) pickPractice();
+  var r = riddleById(practice.currentId);
+  var lvl = document.getElementById('practiceLevel');
+  lvl.textContent = r.level;
+  lvl.className = lvlClass(r.level);
+  document.getElementById('practiceQuestion').textContent = r.q;
+  var hintBox = document.getElementById('practiceHint');
+  var hintBtn = document.getElementById('practiceHintBtn');
+  if (practice.hintShown) {
+    hintBox.innerHTML = '<span class="hint-lab">Hint:</span> ' + esc(r.hint);
+    hintBox.classList.remove('hidden');
+    hintBtn.classList.add('hidden');
+  } else {
+    hintBox.classList.add('hidden');
+    hintBtn.classList.remove('hidden');
+  }
+  var done = practice.marked === 'solved' || practice.marked === 'missed';
+  document.getElementById('practicePlay').classList.toggle('hidden', done);
+  document.getElementById('practiceDone').classList.toggle('hidden', !done);
+  if (done) {
+    var banner = document.getElementById('practiceBanner');
+    if (practice.marked === 'solved') {
+      banner.className = 'result-banner solved';
+      banner.innerHTML = 'You got it. Nice work.<span class="rb-sub">Tap Next riddle for another one.</span>';
+    } else {
+      banner.className = 'result-banner missed';
+      banner.innerHTML = 'Not this time.<span class="rb-sub">Tap Next riddle to try another one.</span>';
+    }
+    document.getElementById('practiceAnswerText').textContent = r.a;
+    document.getElementById('practiceAnswerNote').textContent = practice.hintShown ? 'You used the hint for this one.' : 'No hint used on this one.';
+  }
+  document.getElementById('practiceSolved').textContent = String(state.practice.solved);
+  document.getElementById('practicePlayed').textContent = String(state.practice.played);
+  document.querySelectorAll('#practiceChips [data-level]').forEach(function (b) {
+    var sel = b.getAttribute('data-level') === practice.level;
+    b.classList.toggle('sel', sel);
+    b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+  });
+}
+
+/* Tabs */
+function setTab(next) {
+  tab = next;
+  syncTabs();
+  window.scrollTo(0, 0);
+}
+function syncTabs() {
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    var active = b.getAttribute('data-tab') === tab;
+    b.classList.toggle('active', active);
+    if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  document.getElementById('viewToday').classList.toggle('hidden', tab !== 'today');
+  document.getElementById('viewPractice').classList.toggle('hidden', tab !== 'practice');
+  document.getElementById('viewStats').classList.toggle('hidden', tab !== 'stats');
+}
+document.querySelectorAll('[data-tab]').forEach(function (b) {
+  b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+});
+
+/* Answer dialog */
+var answerDialog = document.getElementById('answerDialog');
+function openAnswer(context) {
+  dialogContext = context;
+  var r = context === 'daily' ? dailyRiddle() : riddleById(practice.currentId);
+  var hintUsed = context === 'daily'
+    ? !!(recordFor(todayKey()) && recordFor(todayKey()).hintUsed)
+    : practice.hintShown;
+  var lvl = document.getElementById('answerLevel');
+  lvl.textContent = r.level;
+  lvl.className = lvlClass(r.level);
+  document.getElementById('answerQuestion').textContent = r.q;
+  document.getElementById('answerText').textContent = r.a;
+  document.getElementById('answerHintNote').textContent = hintUsed ? 'You used the hint for this one.' : 'No hint used. Mark how you did below.';
+  answerDialog.showModal();
+}
+function markResult(result) {
+  if (dialogContext === 'daily') {
+    var rec = ensureRecord(todayKey());
+    rec.result = result;
+    rec.riddleId = dailyRiddle().id;
+    save();
+    answerDialog.close();
+    render();
+    toast(result === 'solved' ? 'Solved. Streak is now ' + currentStreak() + (currentStreak() === 1 ? ' day.' : ' days.') : 'Marked as missed. A new riddle comes tomorrow.');
+  } else {
+    practice.marked = result;
+    state.practice.played += 1;
+    if (result === 'solved') state.practice.solved += 1;
+    save();
+    answerDialog.close();
+    renderPractice();
+    toast(result === 'solved' ? 'Practice solved. Well done.' : 'Marked as missed. Try the next one.');
+  }
+}
+document.getElementById('gotItBtn').addEventListener('click', function () { markResult('solved'); });
+document.getElementById('missedItBtn').addEventListener('click', function () { markResult('missed'); });
+document.getElementById('answerCloseBtn').addEventListener('click', function () { answerDialog.close(); });
+
+/* Daily actions */
+document.getElementById('dailyHintBtn').addEventListener('click', function () {
+  var rec = ensureRecord(todayKey());
+  rec.hintUsed = true;
+  save();
+  renderDaily();
+});
+document.getElementById('dailyRevealBtn').addEventListener('click', function () { openAnswer('daily'); });
+document.getElementById('dailyPracticeBtn').addEventListener('click', function () { setTab('practice'); });
+
+/* Practice actions */
+document.getElementById('practiceHintBtn').addEventListener('click', function () {
+  practice.hintShown = true;
+  renderPractice();
+});
+document.getElementById('practiceRevealBtn').addEventListener('click', function () { openAnswer('practice'); });
+document.getElementById('practiceSkipBtn').addEventListener('click', function () {
+  pickPractice();
+  renderPractice();
+});
+document.getElementById('practiceNextBtn').addEventListener('click', function () {
+  pickPractice();
+  renderPractice();
+});
+document.querySelectorAll('#practiceChips [data-level]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    practice.level = b.getAttribute('data-level');
+    pickPractice();
+    renderPractice();
+  });
+});
+document.getElementById('historyMoreBtn').addEventListener('click', function () {
+  historyShown += HISTORY_PAGE;
+  renderHistory();
+});
+
+var toastTimer = null;
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2600);
+}
+
+/* New day rollover while the app stays open */
+setInterval(function () {
+  if (shownDayKey && shownDayKey !== todayKey()) render();
+}, 60000);
+
+/* PWA: worker + install prompt */
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').classList.remove('hidden');
+});
+document.getElementById('installBtn').addEventListener('click', async function () {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBtn').classList.add('hidden');
+});
+function isStandalone() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+if (isStandalone()) document.getElementById('pwaBadge').classList.add('show');
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+
+load();
+render();
+</script>
+</body>
+</html>

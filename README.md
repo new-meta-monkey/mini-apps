@@ -17,6 +17,7 @@ https://new-meta-monkey.github.io/mini-apps/
 | Formula Hub | `formula-hub/` | Maths, Physics and Chemistry formulas for classes 10, 11 and 12 (CBSE + TN State Board): 54 formulas, step-by-step explanations, worked examples, diagrams, video links, search, favourites, copy |
 | SipTrack | `siptrack/` | Daily water intake tracker: one-tap logging (100/200/250/500 ml or custom), daily goal ring, streak, 7-day week view, history, private local storage |
 | SpendSnap | `spendsnap/` | Daily expense tracker: one-tap expense logging with quick amounts, monthly budget bar with daily allowance, week view, category breakdown, history with edit/delete, CSV export, private local storage |
+| RiddleBox | `riddlebox/` | Daily riddle game: one fresh riddle a day with hint and answer reveal, solved streak, week view, history and practice mode, private local storage |
 
 Each app is its own installable PWA (own `manifest.json` + `sw.js`, scoped to its
 folder), so it installs separately on a phone with its own icon and works offline.

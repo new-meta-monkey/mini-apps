@@ -46,6 +46,7 @@
         { "@type": "MobileApplication", "name": "Formula Hub", "applicationCategory": "EducationalApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/formula-hub/" },
         { "@type": "MobileApplication", "name": "SipTrack", "applicationCategory": "HealthApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/siptrack/" },
         { "@type": "MobileApplication", "name": "SpendSnap", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/spendsnap/" },
+        { "@type": "MobileApplication", "name": "RiddleBox", "applicationCategory": "GameApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/riddlebox/" },
         { "@type": "MobileApplication", "name": "ShopPulse", "applicationCategory": "BusinessApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/shop-pulse/" },
         { "@type": "MobileApplication", "name": "ChitManager", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/chit-manager/" },
         { "@type": "MobileApplication", "name": "Family Doc Vault", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/family-doc-vault/" },
@@ -532,6 +533,7 @@
       <p><strong>Formula Hub</strong> (Kids &amp; Learning): Maths, Physics and Chemistry formulas for classes 10, 11 and 12, from CBSE and TN State Board. Search, favourite, copy, and learn each one step by step. <a href="./formula-hub/">Open Formula Hub</a></p>
       <p><strong>SipTrack</strong> — Health. Daily water intake tracker. One tap to log a glass, a goal ring shows progress toward your daily target, with streaks, a week view and history. <a href="./siptrack/">Open SipTrack</a></p>
       <p><strong>SpendSnap</strong> — Money. Daily expense tracker. One tap to log a spend, a week view at a glance, monthly budget bar and category breakdown. <a href="./spendsnap/">Open SpendSnap</a></p>
+      <p><strong>RiddleBox</strong> - Fun. One fresh riddle every day. Use a hint, reveal the answer, and keep your solved streak going, with a week view, history and practice mode. <a href="./riddlebox/">Open RiddleBox</a></p>
       <p><strong>ChitManager</strong> — Money. Run chit groups end to end — members, monthly draws, payments and ledger. <a href="./chit-manager/">Open ChitManager</a></p>
       <p><strong>Family Doc Vault</strong> — Focus &amp; Everyday. Encrypted family document wallet — Aadhaar, PAN, passport and more, safe on your phone. <a href="./family-doc-vault/">Open Family Doc Vault</a></p>
       <p><strong>PolyPrism 3D</strong> — Fun. Colorful geometric physics game — launch rainbow marbles, bounce off trampolines, split through crystal prisms, and pop all the blocks. <a href="./polyprism-3d/">Open PolyPrism 3D</a></p>
@@ -628,6 +630,18 @@ var APPS = [
     features: ['One-tap expense logging with quick amounts', 'Monthly budget bar with daily allowance', 'Week view, category breakdown and CSV export'],
     folder: './spendsnap/',
     zip: './downloads/spendsnap.zip'
+  },
+  {
+    id: 'riddlebox',
+    name: 'RiddleBox',
+    cat: 'fun',
+    accent: '#5B3EDB',
+    icon: './riddlebox/icon-192.png',
+    tagline: 'One fresh riddle every day. Use a hint, reveal the answer, and keep your solved streak going.',
+    desc: 'RiddleBox gives you one fresh riddle every day, with Easy, Medium and Hard levels. Read the riddle, tap Show hint if you need a nudge, then reveal the answer and mark whether you got it. A streak flame tracks your solved days, with a week view, full history and a practice mode for extra riddles. No account, no cloud, everything stays on your phone.',
+    features: ['Fresh daily riddle with hint and answer reveal', 'Solved streak, week view and history', 'Practice mode with level filters'],
+    folder: './riddlebox/',
+    zip: './downloads/riddlebox.zip'
   },
   {
     id: 'shop-pulse',
@@ -1028,7 +1042,8 @@ var BACKUP_SPEC = {
   'shop-pulse': null, /* every key starting with mobidukaan_pro_ plus md_device_id */
   'wonder-kids-gk': ['wgkKidId', 'wgkKidName', 'wgkCardAnim'],
   'chit-manager': ['kovai_chit_manager_v4'],
-  'spendsnap': ['kovai_spendsnap_v1']
+  'spendsnap': ['kovai_spendsnap_v1'],
+  'riddlebox': ['kovai_riddlebox_v1']
 };
 
 function collectAppData(appId) {
