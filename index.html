@@ -47,6 +47,7 @@
         { "@type": "MobileApplication", "name": "SipTrack", "applicationCategory": "HealthApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/siptrack/" },
         { "@type": "MobileApplication", "name": "SpendSnap", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/spendsnap/" },
         { "@type": "MobileApplication", "name": "RiddleBox", "applicationCategory": "GameApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/riddlebox/" },
+        { "@type": "MobileApplication", "name": "BillBuddy", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/billbuddy/" },
         { "@type": "MobileApplication", "name": "ShopPulse", "applicationCategory": "BusinessApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/shop-pulse/" },
         { "@type": "MobileApplication", "name": "ChitManager", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/chit-manager/" },
         { "@type": "MobileApplication", "name": "Family Doc Vault", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/family-doc-vault/" },
@@ -534,6 +535,7 @@
       <p><strong>SipTrack</strong> — Health. Daily water intake tracker. One tap to log a glass, a goal ring shows progress toward your daily target, with streaks, a week view and history. <a href="./siptrack/">Open SipTrack</a></p>
       <p><strong>SpendSnap</strong> — Money. Daily expense tracker. One tap to log a spend, a week view at a glance, monthly budget bar and category breakdown. <a href="./spendsnap/">Open SpendSnap</a></p>
       <p><strong>RiddleBox</strong> - Fun. One fresh riddle every day. Use a hint, reveal the answer, and keep your solved streak going, with a week view, history and practice mode. <a href="./riddlebox/">Open RiddleBox</a></p>
+      <p><strong>BillBuddy</strong> - Money. Bills and subscriptions tracker. See what is overdue, what is due this week and what each bill costs over a year, with mark paid, payment history and CSV export. <a href="./billbuddy/">Open BillBuddy</a></p>
       <p><strong>ChitManager</strong> — Money. Run chit groups end to end — members, monthly draws, payments and ledger. <a href="./chit-manager/">Open ChitManager</a></p>
       <p><strong>Family Doc Vault</strong> — Focus &amp; Everyday. Encrypted family document wallet — Aadhaar, PAN, passport and more, safe on your phone. <a href="./family-doc-vault/">Open Family Doc Vault</a></p>
       <p><strong>PolyPrism 3D</strong> — Fun. Colorful geometric physics game — launch rainbow marbles, bounce off trampolines, split through crystal prisms, and pop all the blocks. <a href="./polyprism-3d/">Open PolyPrism 3D</a></p>
@@ -642,6 +644,18 @@ var APPS = [
     features: ['Fresh daily riddle with hint and answer reveal', 'Solved streak, week view and history', 'Practice mode with level filters'],
     folder: './riddlebox/',
     zip: './downloads/riddlebox.zip'
+  },
+  {
+    id: 'billbuddy',
+    name: 'BillBuddy',
+    cat: 'money',
+    accent: '#9A3412',
+    icon: './billbuddy/icon-192.png',
+    tagline: 'Bills and subscriptions tracker. See what is overdue, what is due this week, and what each bill costs over a year.',
+    desc: 'BillBuddy keeps track of your bills and subscriptions. Add rent, electricity, internet, insurance and more, and see what is overdue, what is due in the next 7 days and what is due this month. Mark bills paid to build a payment history, pause bills you no longer use, and compare yearly costs by category with CSV export. No account, no cloud, everything stays on your phone.',
+    features: ['Overdue and due this week at a glance', 'Mark paid with full payment history', 'Yearly cost by category and CSV export'],
+    folder: './billbuddy/',
+    zip: './downloads/billbuddy.zip'
   },
   {
     id: 'shop-pulse',
@@ -1043,7 +1057,8 @@ var BACKUP_SPEC = {
   'wonder-kids-gk': ['wgkKidId', 'wgkKidName', 'wgkCardAnim'],
   'chit-manager': ['kovai_chit_manager_v4'],
   'spendsnap': ['kovai_spendsnap_v1'],
-  'riddlebox': ['kovai_riddlebox_v1']
+  'riddlebox': ['kovai_riddlebox_v1'],
+  'billbuddy': ['kovai_billbuddy_v1']
 };
 
 function collectAppData(appId) {
