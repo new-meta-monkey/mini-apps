@@ -761,8 +761,16 @@ function cycleDatesAround(bill, todayKey) {
     next: cand
   };
 }
-/* The one due-date rule: if the latest cycle is unpaid it is the due date
-   (overdue when before today). Otherwise the due date is the next cycle. */
+function nextCycleDate(bill, cycleKey) {
+  return cycleDateForMonthIdx(bill, monthIndex(String(cycleKey).slice(0, 7)) + PERIOD_MONTHS[bill.cycle]);
+}
+/* The one due-date rule: if the latest cycle on or before today is unpaid it
+   is the due date (overdue when before today). Otherwise the due date is the
+   first unpaid cycle date, skipping any cycle already paid early, so paying
+   a bill before its due date marks that cycle paid and advances the due date
+   to the following cycle. The current cycle is the latest cycle when one
+   exists, else the first upcoming cycle; the bill counts as paid this cycle
+   when that current cycle is paid and no earlier cycle is unpaid. */
 function billDueInfo(bill, todayKey) {
   if (bill.cycle === 'one-time') {
     var done = bill.history.length > 0;
@@ -776,10 +784,22 @@ function billDueInfo(bill, todayKey) {
     };
   }
   var around = cycleDatesAround(bill, todayKey);
-  var latestPaid = around.latest !== null && isCyclePaid(bill, around.latest);
-  var dueDate = (around.latest !== null && !latestPaid) ? around.latest : around.next;
+  var latestUnpaid = around.latest !== null && !isCyclePaid(bill, around.latest);
+  var currentDate = around.latest !== null ? around.latest : around.next;
+  var paidThisCycle = !latestUnpaid && isCyclePaid(bill, currentDate);
+  var nextUnpaid = around.next;
+  var guard = 0;
+  while (isCyclePaid(bill, nextUnpaid) && guard < 240) {
+    nextUnpaid = nextCycleDate(bill, nextUnpaid);
+    guard++;
+  }
+  var dueDate = latestUnpaid ? around.latest : nextUnpaid;
   var status;
-  if (latestPaid) status = 'paid';
+  /* Paid means the current cycle is settled and nothing needs paying in the
+     next 7 days. When the next unpaid cycle falls due within 7 days the
+     status becomes due-soon so the bill can be paid early, while
+     paidThisCycle stays true for the Paid filter. */
+  if (paidThisCycle && daysBetween(todayKey, dueDate) > 7) status = 'paid';
   else if (dueDate < todayKey) status = 'overdue';
   else if (dueDate === todayKey) status = 'due-today';
   else if (daysBetween(todayKey, dueDate) <= 7) status = 'due-soon';
@@ -787,15 +807,15 @@ function billDueInfo(bill, todayKey) {
   return {
     dueDate: dueDate,
     latestDate: around.latest,
-    nextDate: around.next,
-    paidThisCycle: latestPaid,
+    nextDate: nextUnpaid,
+    paidThisCycle: paidThisCycle,
     done: false,
     status: status
   };
 }
 function dueWords(bill, info, todayKey) {
   if (info.done) return 'Done';
-  if (info.paidThisCycle) return 'Paid, next ' + fmtDateWords(info.nextDate || info.dueDate);
+  if (info.paidThisCycle && info.status === 'paid') return 'Paid, next ' + fmtDateWords(info.nextDate || info.dueDate);
   var diff = daysBetween(todayKey, info.dueDate);
   if (diff < 0) return (-diff) + (-diff === 1 ? ' day overdue' : ' days overdue') + ' (' + fmtDateWords(info.dueDate) + ')';
   if (diff === 0) return 'Due today (' + fmtDateWords(info.dueDate) + ')';
@@ -1012,7 +1032,7 @@ function statusBadge(bill, info) {
   return '<span class="status-badge st-upcoming">Upcoming</span>';
 }
 function canMarkPaid(bill, info) {
-  return !bill.paused && !info.done && !info.paidThisCycle;
+  return !bill.paused && !info.done && info.status !== 'paid';
 }
 function billRowHtml(bill, tk) {
   var info = billDueInfo(bill, tk);
@@ -1706,7 +1726,7 @@ function notificationSummary(tk) {
   state.bills.forEach(function (bill) {
     if (bill.paused) return;
     var info = billDueInfo(bill, tk);
-    if (info.done || info.paidThisCycle) return;
+    if (info.done || info.status === 'paid') return;
     if (info.status === 'overdue') overdue++;
     else {
       var diff = daysBetween(tk, info.dueDate);
