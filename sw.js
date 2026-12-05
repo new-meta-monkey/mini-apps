@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mini-apps-pwa-v16';
+const CACHE_NAME = 'mini-apps-pwa-v17';
 const ASSETS = [
   './',
   './index.html',

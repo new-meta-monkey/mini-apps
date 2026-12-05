@@ -19,6 +19,7 @@ https://new-meta-monkey.github.io/mini-apps/
 | SpendSnap | `spendsnap/` | Daily expense tracker: one-tap expense logging with quick amounts, monthly budget bar with daily allowance, week view, category breakdown, history with edit/delete, CSV export, private local storage |
 | RiddleBox | `riddlebox/` | Daily riddle game: one fresh riddle a day with hint and answer reveal, solved streak, week view, history and practice mode, private local storage |
 | BillBuddy | `billbuddy/` | Bills and subscriptions tracker: overdue and due-this-week lists, mark paid with payment history, yearly cost by category, CSV export, private local storage |
+| FocusPop | `focuspop/` | Focus timer: work in rounds with short and long breaks, presets 25/5, 50/10 and 15/3, streaks, week view, private local storage |
 
 Each app is its own installable PWA (own `manifest.json` + `sw.js`, scoped to its
 folder), so it installs separately on a phone with its own icon and works offline.

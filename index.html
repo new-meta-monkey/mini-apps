@@ -48,6 +48,7 @@
         { "@type": "MobileApplication", "name": "SpendSnap", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/spendsnap/" },
         { "@type": "MobileApplication", "name": "RiddleBox", "applicationCategory": "GameApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/riddlebox/" },
         { "@type": "MobileApplication", "name": "BillBuddy", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/billbuddy/" },
+        { "@type": "MobileApplication", "name": "FocusPop", "applicationCategory": "ProductivityApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/focuspop/" },
         { "@type": "MobileApplication", "name": "ShopPulse", "applicationCategory": "BusinessApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/shop-pulse/" },
         { "@type": "MobileApplication", "name": "ChitManager", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/chit-manager/" },
         { "@type": "MobileApplication", "name": "Family Doc Vault", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/family-doc-vault/" },
@@ -536,6 +537,7 @@
       <p><strong>SpendSnap</strong> — Money. Daily expense tracker. One tap to log a spend, a week view at a glance, monthly budget bar and category breakdown. <a href="./spendsnap/">Open SpendSnap</a></p>
       <p><strong>RiddleBox</strong> - Fun. One fresh riddle every day. Use a hint, reveal the answer, and keep your solved streak going, with a week view, history and practice mode. <a href="./riddlebox/">Open RiddleBox</a></p>
       <p><strong>BillBuddy</strong> - Money. Bills and subscriptions tracker. See what is overdue, what is due this week and what each bill costs over a year, with mark paid, payment history and CSV export. <a href="./billbuddy/">Open BillBuddy</a></p>
+      <p><strong>FocusPop</strong> - Focus &amp; Everyday. Focus timer for working in rounds: 25 minutes on, 5 minutes rest, with streaks and a week view. <a href="./focuspop/">Open FocusPop</a></p>
       <p><strong>ChitManager</strong> — Money. Run chit groups end to end — members, monthly draws, payments and ledger. <a href="./chit-manager/">Open ChitManager</a></p>
       <p><strong>Family Doc Vault</strong> — Focus &amp; Everyday. Encrypted family document wallet — Aadhaar, PAN, passport and more, safe on your phone. <a href="./family-doc-vault/">Open Family Doc Vault</a></p>
       <p><strong>PolyPrism 3D</strong> — Fun. Colorful geometric physics game — launch rainbow marbles, bounce off trampolines, split through crystal prisms, and pop all the blocks. <a href="./polyprism-3d/">Open PolyPrism 3D</a></p>
@@ -656,6 +658,18 @@ var APPS = [
     features: ['Overdue and due this week at a glance', 'Mark paid with full payment history', 'Yearly cost by category and CSV export'],
     folder: './billbuddy/',
     zip: './downloads/billbuddy.zip'
+  },
+  {
+    id: 'focuspop',
+    name: 'FocusPop',
+    cat: 'focus',
+    accent: '#0E7490',
+    icon: './focuspop/icon-192.png',
+    tagline: 'Focus timer for working in rounds. Work 25 minutes, rest 5, and watch today focus add up.',
+    desc: 'FocusPop helps you work in focused rounds. Pick a task, tap Start focus, and work until the timer ends, then rest on a short break. After 4 rounds you get a long break. Presets for classic 25/5, deep work 50/10 and light 15/3, plus custom lengths, streaks and a week view. No account, no cloud, everything stays on your phone.',
+    features: ['Timer stays exact even in the background', 'Presets 25/5, 50/10 and 15/3 plus custom lengths', 'Streaks, week view and honest alerts while open'],
+    folder: './focuspop/',
+    zip: './downloads/focuspop.zip'
   },
   {
     id: 'shop-pulse',
@@ -1058,7 +1072,8 @@ var BACKUP_SPEC = {
   'chit-manager': ['kovai_chit_manager_v4'],
   'spendsnap': ['kovai_spendsnap_v1'],
   'riddlebox': ['kovai_riddlebox_v1'],
-  'billbuddy': ['kovai_billbuddy_v1']
+  'billbuddy': ['kovai_billbuddy_v1'],
+  'focuspop': ['kovai_focuspop_v1']
 };
 
 function collectAppData(appId) {

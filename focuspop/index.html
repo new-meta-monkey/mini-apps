@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>FocusPop - Focus Timer</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#0E7490" />
+  <meta name="description" content="FocusPop is a simple focus timer. Work in focused rounds, rest between them, and see today's focus add up with streaks and a week view. All stored privately on your device." />
+  <meta name="keywords" content="focus timer, pomodoro timer, focus rounds, productivity timer, streak, local first, free open source, lightweight browser app, browser-based PWA, no server" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://myapps.kovai.fyi/focuspop/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="FocusPop - Focus Timer" />
+  <meta property="og:description" content="FocusPop is a simple focus timer. Work in focused rounds, rest between them, and see today's focus add up with streaks and a week view. All stored privately on your device." />
+  <meta property="og:url" content="https://myapps.kovai.fyi/focuspop/" />
+  <meta property="og:image" content="https://myapps.kovai.fyi/focuspop/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="FocusPop - Focus Timer" />
+  <meta name="twitter:description" content="FocusPop is a simple focus timer. Work in focused rounds, rest between them, and see today's focus add up with streaks and a week view. All stored privately on your device." />
+  <script type="application/ld+json">
+  { "@context": "https://schema.org", "@type": "MobileApplication", "name": "FocusPop", "applicationCategory": "ProductivityApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/focuspop/", "description": "FocusPop is a simple focus timer. Work in focused rounds, rest between them, and see today's focus add up with streaks and a week view. All stored privately on your device." }
+  </script>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FocusPop" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .hidden { display: none !important; }
+    :root {
+      --cream: #FFF9F0;
+      --navy: #1B2A4A;
+      --grape: #5B3EDB;
+      --grape-dark: #472FB4;
+      --grape-soft: #ECE7FD;
+      --accent: #0E7490;
+      --accent-dark: #155E75;
+      --accent-soft: #E0F2FE;
+      --green-dark: #166534;
+      --green-soft: #DCFCE7;
+      --amber-dark: #92400E;
+      --amber-soft: #FEF3C7;
+      --red: #B91C1C;
+      --red-soft: #FEE2E2;
+      --muted: #5A6B8A;
+      --line: #EDE4D3;
+      --card: #FFFFFF;
+      --target: 48px;
+    }
+    html { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3 { font-family: 'Fredoka', 'Nunito', system-ui, sans-serif; text-wrap: balance; }
+    p, li { text-wrap: pretty; }
+    button, input, select { font-family: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--grape); outline-offset: 2px; }
+    .page-pad { width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
+    .card { background: var(--card); border: 1px solid #F0E6D8; border-radius: 24px; box-shadow: 0 6px 24px rgba(27, 42, 74, 0.07); }
+    .muted { color: var(--muted); }
+    .btn { border: none; cursor: pointer; border-radius: 16px; font-weight: 800; min-height: var(--target); transition: transform 180ms ease, opacity 180ms ease; }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:active { background: var(--accent-dark); }
+    .btn-ghost { background: var(--card); border: 1px solid var(--line); color: var(--navy); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-dark); }
+    /* Header */
+    .topbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-tile { width: 40px; height: 40px; border-radius: 14px; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand h1 { font-size: 24px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .badge { display: none; font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: #E4DEF9; color: #3D2A9E; }
+    .badge.show { display: inline-block; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .link-btn { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 12px; font-weight: 800; text-decoration: none; }
+    .install-btn { min-height: 44px; padding: 0 12px; border: none; border-radius: 12px; background: var(--grape); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .install-btn.hidden { display: none; }
+    /* Desktop nav */
+    .desktop-nav { display: none; align-items: center; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+    .seg { display: inline-flex; border-radius: 16px; background: #fff; border: 1px solid var(--line); padding: 4px; }
+    .desk-tab { min-height: 44px; padding: 0 20px; border: none; border-radius: 12px; background: transparent; color: var(--navy); font-size: 14px; font-weight: 800; cursor: pointer; }
+    .desk-tab.active { background: var(--accent); color: #fff; }
+    /* Away banner */
+    .away-banner { margin-top: 20px; padding: 16px; border-radius: 18px; background: var(--green-soft); color: var(--green-dark); }
+    .away-banner h2 { font-size: 17px; font-weight: 600; }
+    .away-banner p { font-size: 14px; font-weight: 700; line-height: 1.5; margin-top: 4px; }
+    /* Timer layout */
+    .timer-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+    .col-left, .col-right { display: contents; }
+    .ord-timer { order: 1; } .ord-empty { order: 2; } .ord-side { order: 3; }
+    .timer-card { padding: 24px 20px; text-align: center; }
+    .phase-pill { display: inline-flex; align-items: center; min-height: 30px; padding: 3px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; background: var(--accent-soft); color: var(--accent-dark); }
+    .phase-pill.break { background: var(--grape-soft); color: var(--grape-dark); }
+    .phase-pill.long { background: #E8EDF5; color: var(--navy); }
+    .ring-wrap { position: relative; width: min(78vw, 320px); margin: 18px auto 4px; }
+    .ring-wrap svg { display: block; width: 100%; height: auto; }
+    .ring-centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 16px; }
+    .time-text { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(3rem, 13vw, 4.2rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+    .status-text { font-size: 14px; font-weight: 800; color: var(--muted); }
+    .round-dots { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+    .round-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); background: transparent; }
+    .round-dot.done { background: var(--accent); }
+    .round-dot.now { background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .round-text { font-size: 13px; font-weight: 800; color: var(--muted); margin-top: 8px; }
+    .task-field { margin-top: 18px; text-align: left; }
+    .task-field label { display: block; font-size: 14px; font-weight: 800; }
+    .task-field input { margin-top: 6px; width: 100%; min-height: var(--target); padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; font-size: max(1rem, 1em); font-weight: 700; color: var(--navy); }
+    .task-field input:disabled { background: #F5F0E6; color: var(--muted); }
+    .timer-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .primary-action { flex: 1; min-height: 56px; font-size: 17px; border-radius: 18px; }
+    .secondary-action { min-height: 56px; padding: 0 20px; font-size: 15px; border-radius: 18px; }
+    .today-total-line { margin-top: 16px; font-size: 14px; font-weight: 800; color: var(--accent-dark); }
+    .timer-note { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    /* Empty state */
+    .empty-card { padding: 24px 20px; text-align: center; }
+    .empty-card h2 { font-size: 20px; font-weight: 600; }
+    .empty-card p { font-size: 14px; color: var(--muted); line-height: 1.55; margin-top: 8px; }
+    .empty-card .btn { margin-top: 16px; padding: 0 22px; font-size: 15px; }
+    /* Side / stats cards */
+    .stats-card { padding: 20px; }
+    .stats-card h2 { font-size: 18px; font-weight: 600; }
+    .stats-card .sub { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .stat-tile { border: 1px solid #F0E6D8; border-radius: 16px; padding: 14px; background: #FFFCF6; }
+    .stat-tile .num { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 21px; font-weight: 600; line-height: 1.15; }
+    .stat-tile .lbl { font-size: 12px; color: var(--muted); font-weight: 800; margin-top: 3px; }
+    .stat-tile .flame-ic { color: #D97706; display: inline-flex; vertical-align: -3px; margin-right: 4px; }
+    .stat-tile .flame-ic svg { width: 20px; height: 20px; }
+    .week-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 16px; align-items: end; }
+    .week-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .week-bar-track { width: 100%; max-width: 34px; height: 88px; border-radius: 10px; background: #F3EBDB; display: flex; align-items: flex-end; overflow: hidden; }
+    .week-bar-fill { width: 100%; border-radius: 10px 10px 0 0; background: var(--accent); min-height: 0; }
+    .week-col.today .week-bar-fill { background: var(--grape); }
+    .week-day { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .week-col.today .week-day { color: var(--grape-dark); }
+    .week-min { font-size: 11px; font-weight: 800; color: var(--navy); }
+    .week-total-line { margin-top: 14px; font-size: 14px; font-weight: 800; color: var(--navy); }
+    /* Session list */
+    .session-list { list-style: none; margin-top: 8px; }
+    .session-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; border-top: 1px solid #F0E6D8; }
+    .session-item:first-child { border-top: none; }
+    .session-main { flex: 1; min-width: 0; }
+    .session-task { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+    .session-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .session-min { font-size: 15px; font-weight: 800; white-space: nowrap; }
+    .sess-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; margin-top: 4px; }
+    .sess-done { background: var(--green-soft); color: var(--green-dark); }
+    .sess-stopped { background: var(--amber-soft); color: var(--amber-dark); }
+    .empty-note { text-align: center; color: var(--muted); font-size: 14px; padding: 18px 0 4px; line-height: 1.5; }
+    .card-link-row { margin-top: 14px; }
+    .card-link-row .btn { width: 100%; font-size: 14px; }
+    /* Today + Settings grids */
+    .today-grid, .settings-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+    /* Settings */
+    .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .preset-btn { min-height: 56px; padding: 8px 6px; border-radius: 16px; border: 1px solid var(--line); background: #fff; cursor: pointer; color: var(--navy); }
+    .preset-btn .p-big { display: block; font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 17px; font-weight: 600; }
+    .preset-btn .p-small { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+    .preset-btn.sel { border-color: var(--accent); background: var(--accent-soft); }
+    .preset-btn.sel .p-small { color: var(--accent-dark); }
+    .stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; min-height: var(--target); }
+    .stepper-row .st-lab { font-size: 14px; font-weight: 800; }
+    .stepper-row .st-sub { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .stepper { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .step-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 20px; font-weight: 800; cursor: pointer; color: var(--navy); }
+    .step-input { width: 64px; min-height: 44px; text-align: center; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: max(1rem, 1em); font-weight: 800; color: var(--navy); }
+    .step-unit { font-size: 12px; font-weight: 800; color: var(--muted); }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; min-height: var(--target); }
+    .switch-row .sw-lab { font-size: 14px; font-weight: 800; }
+    .switch-row .sw-sub { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .switch { position: relative; display: inline-flex; flex-shrink: 0; cursor: pointer; }
+    .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .switch .track { width: 52px; height: 32px; border-radius: 999px; background: #D8CDB6; display: inline-flex; align-items: center; padding: 3px; transition: background 180ms ease; }
+    .switch .knob { width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(27, 42, 74, 0.25); transition: transform 180ms ease; }
+    .switch input:checked + .track { background: var(--accent); }
+    .switch input:checked + .track .knob { transform: translateX(20px); }
+    .switch input:focus-visible + .track { outline: 3px solid var(--grape); outline-offset: 2px; }
+    .settings-note { font-size: 14px; color: var(--muted); line-height: 1.55; margin-top: 8px; }
+    .notif-status { font-size: 13px; font-weight: 800; color: var(--navy); margin-top: 10px; }
+    .settings-card .btn { margin-top: 14px; padding: 0 18px; font-size: 14px; }
+    /* Bottom tab bar (mobile only) */
+    .tab-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--line); padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+    .tab-inner { max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-around; }
+    .tab-btn { flex: 1; min-height: 56px; min-width: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: none; background: none; color: var(--muted); font-weight: 800; cursor: pointer; }
+    .tab-btn.active { color: var(--accent-dark); }
+    .tab-btn .tab-lab { font-size: 11px; }
+    /* Dialogs: bottom sheet on mobile, centred card on desktop */
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
+    dialog.sheet { border: none; padding: 0; background: transparent; max-width: none; }
+    dialog.sheet[open] { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-height: 92dvh; display: flex; align-items: flex-end; justify-content: center; }
+    dialog.sheet::backdrop { background: rgba(27, 42, 74, 0.45); }
+    .sheet-panel { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; background: var(--cream); border-radius: 24px 24px 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px)); animation: sheetUp 220ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+    @keyframes sheetUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-handle { width: 40px; height: 5px; border-radius: 999px; background: #E2D9C8; margin: 0 auto 12px; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sheet-head h2 { font-size: 20px; font-weight: 600; }
+    .sheet-close { width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 1px solid var(--line); font-size: 20px; line-height: 1; cursor: pointer; flex-shrink: 0; }
+    .sheet-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .sheet-actions .btn { flex: 1; font-size: 15px; }
+    .confirm-text { font-size: 15px; line-height: 1.55; margin-top: 10px; }
+    /* Toast */
+    .toast { position: fixed; left: 50%; bottom: 96px; z-index: 60; transform: translateX(-50%); max-width: 90vw; padding: 12px 16px; border-radius: 16px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 8px 24px rgba(27, 42, 74, 0.3); animation: toastIn 200ms ease; text-align: center; }
+    .toast.hidden { display: none; }
+    @keyframes toastIn { from { transform: translate(-50%, 16px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    @keyframes popIn { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 32px; padding-bottom: 8px; line-height: 1.6; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    /* Desktop: proper app layout, no bottom bar, centred dialogs, two-column timer and settings */
+    @media (min-width: 900px) {
+      .page-pad { max-width: 1180px; padding: 32px 32px 40px; }
+      .tab-bar { display: none; }
+      .desktop-nav { display: flex; }
+      .timer-grid { flex-direction: row; align-items: flex-start; gap: 16px; }
+      .timer-grid .col-left { display: flex; flex-direction: column; gap: 12px; width: 460px; flex-shrink: 0; }
+      .timer-grid .col-right { display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 0; }
+      .today-grid, .settings-grid { flex-direction: row; align-items: flex-start; gap: 16px; }
+      .today-grid .col-left, .settings-grid .col-left { display: flex; flex-direction: column; gap: 12px; width: 420px; flex-shrink: 0; }
+      .today-grid .col-right, .settings-grid .col-right { display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 0; }
+      .ring-wrap { width: 340px; }
+      dialog.sheet[open] { inset: 0; align-items: center; padding: 24px; }
+      .sheet-panel { border-radius: 24px; padding: 20px 24px 24px; animation: popIn 180ms ease; }
+      .sheet-handle { display: none; }
+      .toast { bottom: 32px; }
+    }
+    @media (max-width: 899px) {
+      .desktop-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-pad">
+
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-tile" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="#FFF9F0" stroke-width="2.4"/><path d="M12 3.5a8.5 8.5 0 0 1 7.4 4.2" stroke="#FDE68A" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#FFF9F0"/></svg>
+        </span>
+        <div>
+          <h1>FocusPop</h1>
+          <p id="todayLine"></p>
+        </div>
+        <span id="pwaBadge" class="badge">Installed App</span>
+      </div>
+      <div class="top-actions">
+        <a href="../" class="link-btn">All apps</a>
+        <button id="installBtn" class="install-btn hidden" type="button">Install App</button>
+      </div>
+    </header>
+
+    <!-- Desktop nav -->
+    <nav class="desktop-nav" aria-label="Sections">
+      <div class="seg" role="tablist" aria-label="Views">
+        <button type="button" role="tab" data-tab="timer" class="desk-tab active" aria-selected="true">Timer</button>
+        <button type="button" role="tab" data-tab="today" class="desk-tab" aria-selected="false">Today</button>
+        <button type="button" role="tab" data-tab="settings" class="desk-tab" aria-selected="false">Settings</button>
+      </div>
+    </nav>
+
+    <!-- Finished while away -->
+    <section class="away-banner hidden" id="awayBanner" role="status" aria-label="Finished while you were away">
+      <h2 id="awayTitle">Focus done while you were away</h2>
+      <p id="awayText"></p>
+    </section>
+
+    <!-- Timer view -->
+    <main id="viewTimer">
+      <div class="timer-grid">
+        <div class="col-left">
+          <section class="card timer-card ord-timer" aria-label="Focus timer">
+            <span class="phase-pill" id="phaseLabel">Focus</span>
+            <div class="ring-wrap">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="88" fill="none" stroke="#F3EBDB" stroke-width="14" />
+                <circle id="ringFg" cx="100" cy="100" r="88" fill="none" stroke="#0E7490" stroke-width="14" stroke-linecap="round" transform="rotate(-90 100 100)" />
+              </svg>
+              <div class="ring-centre">
+                <p class="time-text" id="timeText" aria-live="off">25:00</p>
+                <p class="status-text" id="statusText">Ready when you are</p>
+              </div>
+            </div>
+            <div class="round-dots" id="roundDots" aria-hidden="true"></div>
+            <p class="round-text" id="roundText"></p>
+            <div class="task-field">
+              <label for="taskInput">What are you focusing on?</label>
+              <input id="taskInput" name="task" type="text" autocomplete="off" maxlength="60" placeholder="e.g. Read chapter 4" />
+            </div>
+            <div class="timer-actions">
+              <button type="button" class="btn btn-primary primary-action" id="primaryBtn">Start focus</button>
+              <button type="button" class="btn btn-ghost secondary-action hidden" id="skipBtn">Skip break</button>
+              <button type="button" class="btn btn-ghost secondary-action hidden" id="stopBtn">Stop</button>
+            </div>
+            <p class="today-total-line" id="todayTotalLine"></p>
+            <p class="timer-note">The timer keeps exact time even if you switch apps. Come back and it will be right where it should be.</p>
+          </section>
+
+          <section class="card empty-card ord-empty hidden" id="emptyCard" aria-label="Get started">
+            <h2>Your first focus round starts here</h2>
+            <p>Pick a task, tap Start focus, and work until the timer ends. Short breaks in between keep you fresh. Everything stays on this device.</p>
+            <button type="button" class="btn btn-soft" id="emptyPresetBtn">Use the 25 / 5 preset</button>
+          </section>
+        </div>
+
+        <div class="col-right">
+          <section class="card stats-card ord-side" aria-label="Today at a glance">
+            <h2>Today at a glance</h2>
+            <p class="sub">Only finished focus rounds count here.</p>
+            <div class="stat-grid">
+              <div class="stat-tile">
+                <div class="num" id="sideMinutes">0m</div>
+                <p class="lbl">Focused today</p>
+              </div>
+              <div class="stat-tile">
+                <div class="num" id="sideRounds">0</div>
+                <p class="lbl">Rounds today</p>
+              </div>
+              <div class="stat-tile">
+                <div class="num"><span class="flame-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg></span><span id="sideStreak">0</span></div>
+                <p class="lbl">Day streak</p>
+              </div>
+              <div class="stat-tile">
+                <div class="num" id="sideBest">0</div>
+                <p class="lbl">Best streak</p>
+              </div>
+            </div>
+            <div class="week-bars" id="sideWeek"></div>
+            <p class="week-total-line" id="sideWeekTotal"></p>
+            <ul class="session-list" id="sideSessions"></ul>
+            <p class="empty-note hidden" id="sideEmpty">No focus rounds yet today. Your rounds will show up here.</p>
+            <div class="card-link-row">
+              <button type="button" class="btn btn-ghost" id="goTodayBtn">See today in detail</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Today view -->
+    <main id="viewToday" class="hidden">
+      <div class="today-grid">
+        <div class="col-left">
+          <section class="card stats-card" aria-label="Your numbers">
+            <h2>Your numbers</h2>
+            <p class="sub">Stopped rounds are listed below, but they never count in these totals.</p>
+            <div class="stat-grid">
+              <div class="stat-tile">
+                <div class="num" id="statMinutes">0m</div>
+                <p class="lbl">Focused today</p>
+              </div>
+              <div class="stat-tile">
+                <div class="num" id="statRounds">0</div>
+                <p class="lbl">Rounds today</p>
+              </div>
+              <div class="stat-tile">
+                <div class="num"><span class="flame-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg></span><span id="statStreak">0</span></div>
+                <p class="lbl">Day streak</p>
+              </div>
+              <div class="stat-tile">
+                <div class="num" id="statBest">0</div>
+                <p class="lbl">Best streak</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card stats-card" aria-label="Last 7 days">
+            <h2>Last 7 days</h2>
+            <p class="sub">Focused minutes per day. A round counts on the day it started.</p>
+            <div class="week-bars" id="weekBars"></div>
+            <p class="week-total-line" id="weekTotal"></p>
+          </section>
+        </div>
+
+        <div class="col-right">
+          <section class="card stats-card" aria-label="Today sessions">
+            <h2>Today</h2>
+            <p class="sub">Every focus round you started today, finished or stopped.</p>
+            <ul class="session-list" id="sessionsList"></ul>
+            <p class="empty-note hidden" id="sessionsEmpty">No focus rounds yet today. Start one from the Timer tab and it will show up here.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Settings view -->
+    <main id="viewSettings" class="hidden">
+      <div class="settings-grid">
+        <div class="col-left">
+          <section class="card stats-card settings-card" aria-label="Timer lengths">
+            <h2>Timer lengths</h2>
+            <p class="sub">Pick a preset, or set your own minutes. Changes apply from the next round.</p>
+            <div class="preset-row" role="group" aria-label="Presets">
+              <button type="button" class="preset-btn" data-preset="25,5" aria-pressed="false"><span class="p-big">25 / 5</span><span class="p-small">Classic</span></button>
+              <button type="button" class="preset-btn" data-preset="50,10" aria-pressed="false"><span class="p-big">50 / 10</span><span class="p-small">Deep work</span></button>
+              <button type="button" class="preset-btn" data-preset="15,3" aria-pressed="false"><span class="p-big">15 / 3</span><span class="p-small">Light</span></button>
+            </div>
+            <div class="stepper-row">
+              <span class="st-lab" id="focusLab">Focus length<span class="st-sub">Minutes per focus round, 1 to 120.</span></span>
+              <span class="stepper">
+                <button type="button" class="step-btn" data-setting="focusMin" data-delta="-1" aria-label="Decrease focus length">&minus;</button>
+                <input class="step-input" id="focusInput" type="number" min="1" max="120" step="1" inputmode="numeric" aria-labelledby="focusLab" />
+                <button type="button" class="step-btn" data-setting="focusMin" data-delta="1" aria-label="Increase focus length">+</button>
+                <span class="step-unit">min</span>
+              </span>
+            </div>
+            <div class="stepper-row">
+              <span class="st-lab" id="shortLab">Short break<span class="st-sub">Rest between rounds, 1 to 120 minutes.</span></span>
+              <span class="stepper">
+                <button type="button" class="step-btn" data-setting="shortBreakMin" data-delta="-1" aria-label="Decrease short break">&minus;</button>
+                <input class="step-input" id="shortInput" type="number" min="1" max="120" step="1" inputmode="numeric" aria-labelledby="shortLab" />
+                <button type="button" class="step-btn" data-setting="shortBreakMin" data-delta="1" aria-label="Increase short break">+</button>
+                <span class="step-unit">min</span>
+              </span>
+            </div>
+            <div class="stepper-row">
+              <span class="st-lab" id="longLab">Long break<span class="st-sub">A longer rest after a full cycle, 1 to 120 minutes.</span></span>
+              <span class="stepper">
+                <button type="button" class="step-btn" data-setting="longBreakMin" data-delta="-1" aria-label="Decrease long break">&minus;</button>
+                <input class="step-input" id="longInput" type="number" min="1" max="120" step="1" inputmode="numeric" aria-labelledby="longLab" />
+                <button type="button" class="step-btn" data-setting="longBreakMin" data-delta="1" aria-label="Increase long break">+</button>
+                <span class="step-unit">min</span>
+              </span>
+            </div>
+            <div class="stepper-row">
+              <span class="st-lab" id="roundsLab">Rounds per cycle<span class="st-sub">Focus rounds before the long break, 1 to 12.</span></span>
+              <span class="stepper">
+                <button type="button" class="step-btn" data-setting="roundsPerCycle" data-delta="-1" aria-label="Decrease rounds per cycle">&minus;</button>
+                <input class="step-input" id="roundsInput" type="number" min="1" max="12" step="1" inputmode="numeric" aria-labelledby="roundsLab" />
+                <button type="button" class="step-btn" data-setting="roundsPerCycle" data-delta="1" aria-label="Increase rounds per cycle">+</button>
+                <span class="step-unit">rounds</span>
+              </span>
+            </div>
+          </section>
+        </div>
+
+        <div class="col-right">
+          <section class="card stats-card settings-card" aria-label="Flow and alerts">
+            <h2>Flow and alerts</h2>
+            <div class="switch-row">
+              <span class="sw-lab" id="autoBreakLab">Start breaks automatically<span class="sw-sub">Begin the break as soon as a focus round ends.</span></span>
+              <span class="switch">
+                <input type="checkbox" id="swAutoBreak" aria-labelledby="autoBreakLab" />
+                <span class="track" aria-hidden="true"><span class="knob"></span></span>
+              </span>
+            </div>
+            <div class="switch-row">
+              <span class="sw-lab" id="autoFocusLab">Start focus automatically<span class="sw-sub">Begin the next focus round as soon as a break ends.</span></span>
+              <span class="switch">
+                <input type="checkbox" id="swAutoFocus" aria-labelledby="autoFocusLab" />
+                <span class="track" aria-hidden="true"><span class="knob"></span></span>
+              </span>
+            </div>
+            <div class="switch-row">
+              <span class="sw-lab" id="soundLab">Chime sound<span class="sw-sub">A soft two-tone chime when a round ends.</span></span>
+              <span class="switch">
+                <input type="checkbox" id="swSound" aria-labelledby="soundLab" />
+                <span class="track" aria-hidden="true"><span class="knob"></span></span>
+              </span>
+            </div>
+            <div class="switch-row">
+              <span class="sw-lab" id="vibrateLab">Vibrate<span class="sw-sub">Buzz when a round ends, where your device supports it.</span></span>
+              <span class="switch">
+                <input type="checkbox" id="swVibrate" aria-labelledby="vibrateLab" />
+                <span class="track" aria-hidden="true"><span class="knob"></span></span>
+              </span>
+            </div>
+            <p class="settings-note">FocusPop has no server, so it cannot promise an alert while it is fully closed. While the app is open, or open in a background tab, it chimes and vibrates when a round ends. A locked phone may delay alerts. If a round ends while you are away, FocusPop tells you when you come back.</p>
+            <p class="notif-status" id="notifState"></p>
+            <button type="button" class="btn btn-soft" id="notifBtn">Allow notifications</button>
+          </section>
+
+          <section class="card stats-card settings-card" aria-label="Your data">
+            <h2>Your data</h2>
+            <p class="settings-note" id="dataLine"></p>
+            <button type="button" class="btn btn-danger" id="resetBtn">Reset all data</button>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer>Your focus rounds stay on this device. No account, no cloud.<br />Works offline. Alerts work while the app is open; a locked phone may delay them.</footer>
+  </div>
+
+  <!-- Mobile bottom tab bar -->
+  <nav class="tab-bar" aria-label="Main">
+    <div class="tab-inner">
+      <button type="button" class="tab-btn active" data-tab="timer" aria-label="Timer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2.5h6"/></svg>
+        <span class="tab-lab">Timer</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="today" aria-label="Today">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+        <span class="tab-lab">Today</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="settings" aria-label="Settings">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.23.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+        <span class="tab-lab">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Stop confirm dialog -->
+  <dialog class="sheet" id="stopDialog" closedby="any" aria-labelledby="stopTitle">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="stopTitle">Stop this focus round?</h2>
+        <button type="button" class="sheet-close" id="stopCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <p class="confirm-text" id="stopText"></p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" id="stopCancelBtn" autofocus>Keep focusing</button>
+        <button type="button" class="btn btn-danger" id="stopConfirmBtn">Stop round</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Notification offer dialog -->
+  <dialog class="sheet" id="notifDialog" closedby="any" aria-labelledby="notifTitle">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="notifTitle">Get a nudge when time is up?</h2>
+        <button type="button" class="sheet-close" id="notifCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <p class="confirm-text">FocusPop can show a notification when a round ends. Alerts work while the app is open, and a locked phone may delay them. FocusPop has no server, so it cannot promise an alert while fully closed.</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" id="notifLaterBtn">Not now</button>
+        <button type="button" class="btn btn-primary" id="notifAllowBtn">Allow notifications</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Reset confirm dialog -->
+  <dialog class="sheet" id="resetDialog" closedby="any" aria-labelledby="resetTitle">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="resetTitle">Reset all data?</h2>
+        <button type="button" class="sheet-close" id="resetCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <p class="confirm-text">This clears every focus round, your streaks and your settings on this device. There is no undo. Your data is only on this device, so nothing can bring it back.</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" id="resetCancelBtn" autofocus>Cancel</button>
+        <button type="button" class="btn btn-danger" id="resetConfirmBtn">Reset everything</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+/* Pure timer and stats logic. No DOM access above the UI marker, so the
+   Node tests can load this part on its own. Every function takes explicit
+   inputs (timestamps and day keys) so results are deterministic. */
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function dayKey(d) {
+  var dt = (typeof d === 'number') ? new Date(d) : d;
+  return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
+}
+function parseDayKey(k) {
+  var p = String(k).split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function addDaysKey(k, n) {
+  var d = parseDayKey(k);
+  d.setDate(d.getDate() + n);
+  return dayKey(d);
+}
+function sessionDayKey(session) { return dayKey(session.startedAt); }
+function clampInt(v, lo, hi, fallback) {
+  var n = Math.round(Number(v));
+  if (isNaN(n)) return fallback;
+  if (n < lo) return lo;
+  if (n > hi) return hi;
+  return n;
+}
+function phaseMinutes(settings, phase) {
+  if (phase === 'short') return settings.shortBreakMin;
+  if (phase === 'long') return settings.longBreakMin;
+  return settings.focusMin;
+}
+function phaseLabel(phase) {
+  if (phase === 'short') return 'Short break';
+  if (phase === 'long') return 'Long break';
+  return 'Focus';
+}
+/* Timestamp-based remaining time. A running timer stores endAt, so time in
+   a background tab or a locked screen can never drift the countdown. */
+function remainingMs(state, now) {
+  if (!state) return 0;
+  if (state.status === 'running' && typeof state.endAt === 'number') {
+    return Math.max(0, state.endAt - now);
+  }
+  if (typeof state.remainingMs === 'number') return Math.max(0, state.remainingMs);
+  return 0;
+}
+function startTimer(phase, plannedMin, now, taskLabel) {
+  var ms = plannedMin * 60000;
+  return {
+    phase: phase,
+    status: 'running',
+    startedAt: now,
+    plannedMin: plannedMin,
+    endAt: now + ms,
+    remainingMs: ms,
+    taskLabel: taskLabel || ''
+  };
+}
+function pauseTimer(state, now) {
+  var copy = {};
+  Object.keys(state).forEach(function (k) { copy[k] = state[k]; });
+  copy.remainingMs = remainingMs(state, now);
+  copy.endAt = null;
+  copy.status = 'paused';
+  return copy;
+}
+function resumeTimer(state, now) {
+  var copy = {};
+  Object.keys(state).forEach(function (k) { copy[k] = state[k]; });
+  var rem = (typeof state.remainingMs === 'number') ? Math.max(0, state.remainingMs) : 0;
+  copy.remainingMs = rem;
+  copy.endAt = now + rem;
+  copy.status = 'running';
+  return copy;
+}
+/* After a focus round completes, completedFocusInCycle includes that round.
+   Rounds before the last one lead to a short break; the last one leads to
+   the long break. */
+function nextPhaseAfter(completedFocusInCycle, roundsPerCycle) {
+  return completedFocusInCycle >= roundsPerCycle ? 'long' : 'short';
+}
+/* After a break ends or is skipped, a long break resets the cycle. */
+function cycleAfterBreak(breakPhase, completedFocusInCycle) {
+  return breakPhase === 'long' ? 0 : completedFocusInCycle;
+}
+function sessionMinutes(session) {
+  if (!session || session.kind !== 'focus' || session.completed !== true) return 0;
+  if (typeof session.actualMin === 'number' && !isNaN(session.actualMin)) return session.actualMin;
+  return session.plannedMin || 0;
+}
+function displayMinutes(session) {
+  if (!session) return 0;
+  if (session.completed === true) return sessionMinutes(session);
+  if (typeof session.actualMin === 'number' && !isNaN(session.actualMin)) return session.actualMin;
+  if (typeof session.endedAt === 'number' && typeof session.startedAt === 'number') {
+    return Math.max(0, Math.round((session.endedAt - session.startedAt) / 60000));
+  }
+  return 0;
+}
+function computeStats(sessions, todayK) {
+  var list = Array.isArray(sessions) ? sessions : [];
+  var byDay = {};
+  list.forEach(function (s) {
+    if (!s || s.kind !== 'focus' || s.completed !== true) return;
+    var k = sessionDayKey(s);
+    if (!byDay[k]) byDay[k] = { minutes: 0, rounds: 0 };
+    byDay[k].minutes += sessionMinutes(s);
+    byDay[k].rounds += 1;
+  });
+  var today = byDay[todayK] || { minutes: 0, rounds: 0 };
+  /* Current streak: count back from today, or from yesterday when today
+     has no finished round yet, so the streak stays alive during the day. */
+  var streak = 0;
+  var cursor = byDay[todayK] ? todayK : addDaysKey(todayK, -1);
+  while (byDay[cursor]) {
+    streak += 1;
+    cursor = addDaysKey(cursor, -1);
+  }
+  var days = Object.keys(byDay).sort();
+  var best = 0, run = 0, prev = null;
+  days.forEach(function (k) {
+    run = (prev && addDaysKey(prev, 1) === k) ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = k;
+  });
+  var weekMinutes = [];
+  var weekTotal = 0;
+  for (var i = 6; i >= 0; i--) {
+    var dk = addDaysKey(todayK, -i);
+    var mins = byDay[dk] ? byDay[dk].minutes : 0;
+    weekMinutes.push({ day: dk, minutes: mins });
+    weekTotal += mins;
+  }
+  return {
+    todayMinutes: today.minutes,
+    todayRounds: today.rounds,
+    streak: streak,
+    bestStreak: best,
+    weekMinutes: weekMinutes,
+    weekTotal: weekTotal
+  };
+}
+function fmtClock(ms) {
+  var totalSec = Math.max(0, Math.ceil(ms / 1000));
+  var m = Math.floor(totalSec / 60);
+  var s = totalSec - m * 60;
+  return m + ':' + pad2(s);
+}
+function fmtMinutes(m) {
+  var n = Math.round(m || 0);
+  if (n < 60) return n + 'm';
+  var h = Math.floor(n / 60);
+  var rest = n - h * 60;
+  return rest ? (h + 'h ' + rest + 'm') : (h + 'h');
+}
+/* --- UI --- */
+var KEY = 'kovai_focuspop_v1';
+var RING_C = 2 * Math.PI * 88;
+var DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function defaultSettings() {
+  return {
+    focusMin: 25, shortBreakMin: 5, longBreakMin: 15, roundsPerCycle: 4,
+    autoStartBreak: true, autoStartFocus: false, soundOn: true, vibrateOn: true,
+    notifAsked: false
+  };
+}
+function idleTimer() {
+  return { phase: 'focus', status: 'idle', startedAt: null, plannedMin: 25, endAt: null, remainingMs: 0, taskLabel: '', nextPhase: null };
+}
+var data = { settings: defaultSettings(), sessions: [], timer: idleTimer(), cycleCompleted: 0 };
+var tab = 'timer';
+var shownDayKey = null;
+var tickId = null;
+var audioCtx = null;
+var deferredPrompt = null;
+var awayInfo = null;
+
+function load() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var v = JSON.parse(raw);
+      if (v && typeof v === 'object') {
+        var s = defaultSettings();
+        if (v.settings && typeof v.settings === 'object') {
+          s.focusMin = clampInt(v.settings.focusMin, 1, 120, 25);
+          s.shortBreakMin = clampInt(v.settings.shortBreakMin, 1, 120, 5);
+          s.longBreakMin = clampInt(v.settings.longBreakMin, 1, 120, 15);
+          s.roundsPerCycle = clampInt(v.settings.roundsPerCycle, 1, 12, 4);
+          s.autoStartBreak = v.settings.autoStartBreak !== false;
+          s.autoStartFocus = v.settings.autoStartFocus === true;
+          s.soundOn = v.settings.soundOn !== false;
+          s.vibrateOn = v.settings.vibrateOn !== false;
+          s.notifAsked = v.settings.notifAsked === true;
+        }
+        data.settings = s;
+        if (Array.isArray(v.sessions)) {
+          data.sessions = v.sessions.filter(function (x) {
+            return x && typeof x === 'object' && typeof x.startedAt === 'number' && x.kind === 'focus';
+          });
+        }
+        if (v.timer && typeof v.timer === 'object' && typeof v.timer.status === 'string') {
+          var t = idleTimer();
+          t.phase = (v.timer.phase === 'short' || v.timer.phase === 'long') ? v.timer.phase : 'focus';
+          t.status = ['idle', 'running', 'paused', 'done'].indexOf(v.timer.status) !== -1 ? v.timer.status : 'idle';
+          t.startedAt = typeof v.timer.startedAt === 'number' ? v.timer.startedAt : null;
+          t.plannedMin = clampInt(v.timer.plannedMin, 1, 120, phaseMinutes(s, t.phase));
+          t.endAt = typeof v.timer.endAt === 'number' ? v.timer.endAt : null;
+          t.remainingMs = typeof v.timer.remainingMs === 'number' ? Math.max(0, v.timer.remainingMs) : 0;
+          t.taskLabel = typeof v.timer.taskLabel === 'string' ? v.timer.taskLabel : '';
+          t.nextPhase = (v.timer.nextPhase === 'short' || v.timer.nextPhase === 'long' || v.timer.nextPhase === 'focus') ? v.timer.nextPhase : null;
+          data.timer = t;
+        }
+        data.cycleCompleted = clampInt(v.cycleCompleted, 0, 12, 0);
+      }
+    }
+  } catch (e) { data = { settings: defaultSettings(), sessions: [], timer: idleTimer(), cycleCompleted: 0 }; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+}
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function todayK() { return dayKey(new Date()); }
+function newId() { return 's' + Date.now().toString(36) + Math.floor(Math.random() * 100000).toString(36); }
+function fmtTimeOfDay(ms) {
+  var d = new Date(ms);
+  var h = d.getHours();
+  var ampm = h >= 12 ? 'PM' : 'AM';
+  var h12 = h % 12;
+  if (h12 === 0) h12 = 12;
+  return h12 + ':' + pad2(d.getMinutes()) + ' ' + ampm;
+}
+function fmtDayLabel(k) {
+  var d = parseDayKey(k);
+  if (k === todayK()) return 'Today';
+  if (k === addDaysKey(todayK(), -1)) return 'Yesterday';
+  return DAY_NAMES[d.getDay()] + ', ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function stats() { return computeStats(data.sessions, todayK()); }
+function plannedMsFor(t) { return (t.plannedMin || phaseMinutes(data.settings, t.phase)) * 60000; }
+function currentRemaining(now) {
+  var t = data.timer;
+  if (t.status === 'idle') return phaseMinutes(data.settings, t.phase) * 60000;
+  if (t.status === 'done') return 0;
+  return remainingMs(t, now);
+}
+
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toast._id);
+  toast._id = setTimeout(function () { t.classList.add('hidden'); }, 2800);
+}
+
+/* Sound and vibration, generated on the device with no audio files. */
+function unlockAudio() {
+  try {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+function chime() {
+  if (!data.settings.soundOn) return;
+  unlockAudio();
+  if (!audioCtx) return;
+  try {
+    var t0 = audioCtx.currentTime;
+    [[880, 0], [659.25, 0.22]].forEach(function (pair) {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = pair[0];
+      gain.gain.setValueAtTime(0.0001, t0 + pair[1]);
+      gain.gain.exponentialRampToValueAtTime(0.18, t0 + pair[1] + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + pair[1] + 0.5);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t0 + pair[1]);
+      osc.stop(t0 + pair[1] + 0.55);
+    });
+  } catch (e) {}
+}
+function buzz() {
+  if (!data.settings.vibrateOn) return;
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+}
+function notify(title, body) {
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(title, { body: body });
+    }
+  } catch (e) {}
+}
+function alertPhaseDone(finishedPhase) {
+  chime();
+  buzz();
+  if (finishedPhase === 'focus') {
+    notify('FocusPop', 'Focus round done. Time for a break.');
+  } else {
+    notify('FocusPop', 'Break done. Ready for the next focus round?');
+  }
+}
+
+/* Phase flow */
+function beginPhase(phase, now) {
+  var task = '';
+  if (phase === 'focus') {
+    task = document.getElementById('taskInput').value.trim().slice(0, 60);
+  }
+  data.timer = startTimer(phase, phaseMinutes(data.settings, phase), now, task);
+  awayInfo = null;
+  save();
+  renderAll();
+}
+function finishPhase(now, whileAway) {
+  var t = data.timer;
+  var finished = t.phase;
+  var endAt = typeof t.endAt === 'number' ? t.endAt : now;
+  if (finished === 'focus') {
+    data.sessions.push({
+      id: newId(), kind: 'focus', taskLabel: t.taskLabel || '',
+      startedAt: t.startedAt, plannedMin: t.plannedMin, endedAt: endAt,
+      completed: true, actualMin: t.plannedMin
+    });
+    data.cycleCompleted = Math.min(data.cycleCompleted + 1, data.settings.roundsPerCycle);
+    var next = nextPhaseAfter(data.cycleCompleted, data.settings.roundsPerCycle);
+    data.timer = { phase: finished, status: 'done', startedAt: t.startedAt, plannedMin: t.plannedMin, endAt: null, remainingMs: 0, taskLabel: t.taskLabel || '', nextPhase: next };
+  } else {
+    data.cycleCompleted = cycleAfterBreak(finished, data.cycleCompleted);
+    data.timer = { phase: finished, status: 'done', startedAt: t.startedAt, plannedMin: t.plannedMin, endAt: null, remainingMs: 0, taskLabel: '', nextPhase: 'focus' };
+  }
+  save();
+  if (whileAway) {
+    awayInfo = { phase: finished };
+    renderAll();
+    return;
+  }
+  alertPhaseDone(finished);
+  var auto = finished === 'focus' ? data.settings.autoStartBreak : data.settings.autoStartFocus;
+  if (auto) {
+    beginPhase(data.timer.nextPhase, now);
+    toast(finished === 'focus' ? 'Focus done. Your break has started.' : 'Break done. Your next focus round has started.');
+  } else {
+    renderAll();
+    toast(finished === 'focus' ? 'Focus done. Well done. Start your break when ready.' : 'Break done. Start the next focus round when ready.');
+  }
+}
+function stopFocusEarly(now) {
+  var t = data.timer;
+  var rem = remainingMs(t, now);
+  var elapsedMs = Math.max(0, plannedMsFor(t) - rem);
+  data.sessions.push({
+    id: newId(), kind: 'focus', taskLabel: t.taskLabel || '',
+    startedAt: t.startedAt, plannedMin: t.plannedMin, endedAt: now,
+    completed: false, actualMin: Math.round(elapsedMs / 60000)
+  });
+  data.timer = idleTimer();
+  awayInfo = null;
+  save();
+  renderAll();
+  toast('Round stopped. It is saved as stopped and does not count in your totals.');
+}
+function endBreakEarly(now) {
+  data.cycleCompleted = cycleAfterBreak(data.timer.phase, data.cycleCompleted);
+  data.timer = idleTimer();
+  awayInfo = null;
+  save();
+  renderAll();
+  toast('Break skipped. Skipping a break never counts as focus.');
+}
+function checkTimer(now) {
+  var t = data.timer;
+  if (t.status === 'running' && typeof t.endAt === 'number' && now >= t.endAt) {
+    finishPhase(now, false);
+  }
+}
+function checkAwayOnLoad(now) {
+  var t = data.timer;
+  if (t.status === 'running' && typeof t.endAt === 'number' && now >= t.endAt) {
+    finishPhase(now, true);
+  }
+}
+
+/* Rendering */
+function ringColour(phase) {
+  if (phase === 'short') return '#5B3EDB';
+  if (phase === 'long') return '#1B2A4A';
+  return '#0E7490';
+}
+function renderTimer(now) {
+  var t = data.timer;
+  var rem = currentRemaining(now);
+  var total = t.status === 'idle' ? phaseMinutes(data.settings, t.phase) * 60000 : plannedMsFor(t);
+  var frac = total > 0 ? rem / total : 0;
+  var ring = document.getElementById('ringFg');
+  ring.setAttribute('stroke-dasharray', String(RING_C));
+  ring.setAttribute('stroke-dashoffset', String(RING_C * (1 - frac)));
+  ring.setAttribute('stroke', ringColour(t.phase));
+  document.getElementById('timeText').textContent = fmtClock(rem);
+  var pill = document.getElementById('phaseLabel');
+  pill.textContent = phaseLabel(t.phase);
+  pill.className = 'phase-pill' + (t.phase === 'short' ? ' break' : (t.phase === 'long' ? ' long' : ''));
+  var status = document.getElementById('statusText');
+  var primary = document.getElementById('primaryBtn');
+  var stop = document.getElementById('stopBtn');
+  var skip = document.getElementById('skipBtn');
+  var task = document.getElementById('taskInput');
+  if (t.status === 'running') {
+    status.textContent = t.phase === 'focus' ? 'Focusing' : 'Resting';
+    primary.textContent = 'Pause';
+    stop.classList.remove('hidden');
+    skip.classList.toggle('hidden', t.phase === 'focus');
+    task.disabled = true;
+    document.title = fmtClock(rem) + ' ' + phaseLabel(t.phase) + ' - FocusPop';
+  } else if (t.status === 'paused') {
+    status.textContent = 'Paused';
+    primary.textContent = 'Resume';
+    stop.classList.remove('hidden');
+    skip.classList.toggle('hidden', t.phase === 'focus');
+    task.disabled = true;
+    document.title = 'Paused - FocusPop';
+  } else if (t.status === 'done') {
+    status.textContent = phaseLabel(t.phase) + ' done';
+    primary.textContent = t.nextPhase === 'focus' ? 'Start focus' : ('Start ' + phaseLabel(t.nextPhase).toLowerCase());
+    stop.classList.add('hidden');
+    skip.classList.add('hidden');
+    task.disabled = t.nextPhase !== 'focus';
+    document.title = 'FocusPop - Focus Timer';
+  } else {
+    status.textContent = 'Ready when you are';
+    primary.textContent = t.phase === 'focus' ? 'Start focus' : ('Start ' + phaseLabel(t.phase).toLowerCase());
+    stop.classList.add('hidden');
+    skip.classList.add('hidden');
+    task.disabled = false;
+    document.title = 'FocusPop - Focus Timer';
+  }
+  if (t.status === 'running' || t.status === 'paused') {
+    if (task.value !== (t.taskLabel || '')) task.value = t.taskLabel || '';
+  }
+  /* Round dots */
+  var rounds = data.settings.roundsPerCycle;
+  var doneCount = data.cycleCompleted;
+  var dots = '';
+  for (var i = 0; i < rounds; i++) {
+    var cls = 'round-dot';
+    if (i < doneCount) cls += ' done';
+    else if (i === doneCount && t.phase === 'focus' && (t.status === 'running' || t.status === 'paused')) cls += ' now';
+    dots += '<span class="' + cls + '"></span>';
+  }
+  document.getElementById('roundDots').innerHTML = dots;
+  var roundNow = Math.min(doneCount + 1, rounds);
+  document.getElementById('roundText').textContent = t.phase === 'focus'
+    ? ('Round ' + roundNow + ' of ' + rounds + ' in this cycle')
+    : (doneCount + ' of ' + rounds + ' rounds done in this cycle');
+  var st = stats();
+  document.getElementById('todayTotalLine').textContent = st.todayRounds === 0
+    ? 'No finished rounds yet today.'
+    : (st.todayRounds + (st.todayRounds === 1 ? ' round' : ' rounds') + ', ' + fmtMinutes(st.todayMinutes) + ' focused today');
+  /* Away banner */
+  var banner = document.getElementById('awayBanner');
+  if (awayInfo) {
+    banner.classList.remove('hidden');
+    document.getElementById('awayTitle').textContent = awayInfo.phase === 'focus' ? 'Focus done while you were away' : 'Break done while you were away';
+    document.getElementById('awayText').textContent = awayInfo.phase === 'focus'
+      ? 'Your focus round finished on time and it counts in today totals. Start your break when you are ready.'
+      : 'Your break finished on time. Start the next focus round when you are ready.';
+  } else {
+    banner.classList.add('hidden');
+  }
+  document.getElementById('emptyCard').classList.toggle('hidden', !(data.sessions.length === 0 && t.status === 'idle'));
+}
+function weekBarsHtml(st) {
+  var max = 0;
+  st.weekMinutes.forEach(function (w) { if (w.minutes > max) max = w.minutes; });
+  return st.weekMinutes.map(function (w) {
+    var d = parseDayKey(w.day);
+    var h = max > 0 ? Math.round((w.minutes / max) * 100) : 0;
+    var isToday = w.day === todayK();
+    return '<div class="week-col' + (isToday ? ' today' : '') + '" role="img" aria-label="' + esc(fmtDayLabel(w.day) + ': ' + fmtMinutes(w.minutes) + ' focused') + '">' +
+      '<span class="week-min">' + (w.minutes ? fmtMinutes(w.minutes) : '0m') + '</span>' +
+      '<span class="week-bar-track" aria-hidden="true"><span class="week-bar-fill" style="height:' + h + '%"></span></span>' +
+      '<span class="week-day">' + DAY_NAMES[d.getDay()] + '</span></div>';
+  }).join('');
+}
+function sessionItemHtml(s) {
+  var done = s.completed === true;
+  var mins = displayMinutes(s);
+  return '<li class="session-item">' +
+    '<div class="session-main">' +
+    '<p class="session-task">' + esc(s.taskLabel ? s.taskLabel : 'Focus round') + '</p>' +
+    '<p class="session-meta">' + esc(fmtTimeOfDay(s.startedAt)) + ' start, ' + s.plannedMin + ' min planned</p>' +
+    '<span class="sess-badge ' + (done ? 'sess-done' : 'sess-stopped') + '">' + (done ? 'Completed' : 'Stopped early') + '</span>' +
+    '</div>' +
+    '<span class="session-min">' + fmtMinutes(mins) + '</span></li>';
+}
+function todaySessions() {
+  var k = todayK();
+  return data.sessions.filter(function (s) { return sessionDayKey(s) === k; })
+    .sort(function (a, b) { return b.startedAt - a.startedAt; });
+}
+function renderStats() {
+  var st = stats();
+  document.getElementById('sideMinutes').textContent = fmtMinutes(st.todayMinutes);
+  document.getElementById('sideRounds').textContent = String(st.todayRounds);
+  document.getElementById('sideStreak').textContent = String(st.streak);
+  document.getElementById('sideBest').textContent = String(st.bestStreak);
+  document.getElementById('sideWeek').innerHTML = weekBarsHtml(st);
+  document.getElementById('sideWeekTotal').textContent = fmtMinutes(st.weekTotal) + ' focused in the last 7 days';
+  document.getElementById('statMinutes').textContent = fmtMinutes(st.todayMinutes);
+  document.getElementById('statRounds').textContent = String(st.todayRounds);
+  document.getElementById('statStreak').textContent = String(st.streak);
+  document.getElementById('statBest').textContent = String(st.bestStreak);
+  document.getElementById('weekBars').innerHTML = weekBarsHtml(st);
+  document.getElementById('weekTotal').textContent = 'Total focus this week: ' + fmtMinutes(st.weekTotal);
+  var list = todaySessions();
+  var side = document.getElementById('sideSessions');
+  var sideEmpty = document.getElementById('sideEmpty');
+  if (!list.length) { side.innerHTML = ''; sideEmpty.classList.remove('hidden'); }
+  else { sideEmpty.classList.add('hidden'); side.innerHTML = list.slice(0, 3).map(sessionItemHtml).join(''); }
+  var full = document.getElementById('sessionsList');
+  var fullEmpty = document.getElementById('sessionsEmpty');
+  if (!list.length) { full.innerHTML = ''; fullEmpty.classList.remove('hidden'); }
+  else { fullEmpty.classList.add('hidden'); full.innerHTML = list.map(sessionItemHtml).join(''); }
+}
+function notifStateText() {
+  if (!('Notification' in window)) return 'Notifications are not supported in this browser. The chime and vibration still work while the app is open.';
+  if (Notification.permission === 'granted') return 'Notifications are on. FocusPop will show one when a round ends while the app is open.';
+  if (Notification.permission === 'denied') return 'Notifications are blocked in your browser settings. The chime and vibration still work while the app is open.';
+  return 'Notifications are off. Turn them on for a nudge when a round ends.';
+}
+function renderSettings() {
+  var s = data.settings;
+  document.getElementById('focusInput').value = String(s.focusMin);
+  document.getElementById('shortInput').value = String(s.shortBreakMin);
+  document.getElementById('longInput').value = String(s.longBreakMin);
+  document.getElementById('roundsInput').value = String(s.roundsPerCycle);
+  document.getElementById('swAutoBreak').checked = s.autoStartBreak;
+  document.getElementById('swAutoFocus').checked = s.autoStartFocus;
+  document.getElementById('swSound').checked = s.soundOn;
+  document.getElementById('swVibrate').checked = s.vibrateOn;
+  document.querySelectorAll('[data-preset]').forEach(function (b) {
+    var parts = b.getAttribute('data-preset').split(',');
+    var sel = Number(parts[0]) === s.focusMin && Number(parts[1]) === s.shortBreakMin;
+    b.classList.toggle('sel', sel);
+    b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+  });
+  document.getElementById('notifState').textContent = notifStateText();
+  document.getElementById('notifBtn').classList.toggle('hidden', !('Notification' in window) || Notification.permission !== 'default');
+  var finished = data.sessions.filter(function (x) { return x.completed === true; }).length;
+  document.getElementById('dataLine').textContent = data.sessions.length === 0
+    ? 'No focus rounds saved yet. Your rounds, streaks and settings stay on this device only.'
+    : ('Saved on this device: ' + data.sessions.length + (data.sessions.length === 1 ? ' round' : ' rounds') + ' (' + finished + ' finished), plus your settings. Nothing leaves this device.');
+}
+function renderHeader() {
+  var now = new Date();
+  document.getElementById('todayLine').textContent = DAY_NAMES[now.getDay()] + ', ' + now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  shownDayKey = todayK();
+}
+function renderAll() {
+  renderHeader();
+  renderTimer(Date.now());
+  renderStats();
+  renderSettings();
+  syncTabs();
+}
+function setTab(next) {
+  tab = next;
+  syncTabs();
+  window.scrollTo(0, 0);
+}
+function syncTabs() {
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    var active = b.getAttribute('data-tab') === tab;
+    b.classList.toggle('active', active);
+    if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  document.getElementById('viewTimer').classList.toggle('hidden', tab !== 'timer');
+  document.getElementById('viewToday').classList.toggle('hidden', tab !== 'today');
+  document.getElementById('viewSettings').classList.toggle('hidden', tab !== 'settings');
+}
+
+/* Actions */
+function maybeOfferNotifications() {
+  if (data.settings.notifAsked) return;
+  if (!('Notification' in window)) return;
+  if (Notification.permission !== 'default') return;
+  document.getElementById('notifDialog').showModal();
+}
+document.getElementById('primaryBtn').addEventListener('click', function () {
+  var now = Date.now();
+  var t = data.timer;
+  unlockAudio();
+  if (t.status === 'running') {
+    data.timer = pauseTimer(t, now);
+    save();
+    renderAll();
+    toast('Paused. Your remaining time is kept exactly.');
+  } else if (t.status === 'paused') {
+    data.timer = resumeTimer(t, now);
+    save();
+    renderAll();
+  } else if (t.status === 'done') {
+    beginPhase(t.nextPhase || 'focus', now);
+    if ((t.nextPhase || 'focus') === 'focus') maybeOfferNotifications();
+  } else {
+    beginPhase(t.phase, now);
+    if (t.phase === 'focus') maybeOfferNotifications();
+  }
+});
+document.getElementById('stopBtn').addEventListener('click', function () {
+  var t = data.timer;
+  if (t.phase === 'focus') {
+    var rem = remainingMs(t, Date.now());
+    document.getElementById('stopText').textContent = 'You have ' + fmtClock(rem) + ' left in this round. Stopping saves it as stopped early, and stopped rounds do not count toward today totals or your streak.';
+    document.getElementById('stopDialog').showModal();
+  } else {
+    endBreakEarly(Date.now());
+  }
+});
+document.getElementById('skipBtn').addEventListener('click', function () { endBreakEarly(Date.now()); });
+document.getElementById('stopConfirmBtn').addEventListener('click', function () {
+  document.getElementById('stopDialog').close();
+  stopFocusEarly(Date.now());
+});
+document.getElementById('stopCancelBtn').addEventListener('click', function () { document.getElementById('stopDialog').close(); });
+document.getElementById('stopCloseBtn').addEventListener('click', function () { document.getElementById('stopDialog').close(); });
+document.getElementById('emptyPresetBtn').addEventListener('click', function () {
+  data.settings.focusMin = 25;
+  data.settings.shortBreakMin = 5;
+  save();
+  renderAll();
+  toast('25 / 5 preset is on. Tap Start focus when you are ready.');
+});
+document.getElementById('goTodayBtn').addEventListener('click', function () { setTab('today'); });
+document.querySelectorAll('[data-tab]').forEach(function (b) {
+  b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+});
+document.querySelectorAll('[data-preset]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var parts = b.getAttribute('data-preset').split(',');
+    data.settings.focusMin = Number(parts[0]);
+    data.settings.shortBreakMin = Number(parts[1]);
+    save();
+    renderAll();
+    toast('Preset set: ' + parts[0] + ' minutes focus, ' + parts[1] + ' minutes break.');
+  });
+});
+function applySetting(key, value) {
+  if (key === 'roundsPerCycle') data.settings.roundsPerCycle = clampInt(value, 1, 12, data.settings.roundsPerCycle);
+  else data.settings[key] = clampInt(value, 1, 120, data.settings[key]);
+  if (data.cycleCompleted > data.settings.roundsPerCycle) data.cycleCompleted = data.settings.roundsPerCycle;
+  save();
+  renderAll();
+}
+document.querySelectorAll('[data-setting]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var key = b.getAttribute('data-setting');
+    applySetting(key, data.settings[key] + Number(b.getAttribute('data-delta')));
+  });
+});
+[['focusInput', 'focusMin'], ['shortInput', 'shortBreakMin'], ['longInput', 'longBreakMin'], ['roundsInput', 'roundsPerCycle']].forEach(function (pair) {
+  document.getElementById(pair[0]).addEventListener('change', function () { applySetting(pair[1], this.value); });
+});
+[['swAutoBreak', 'autoStartBreak'], ['swAutoFocus', 'autoStartFocus'], ['swSound', 'soundOn'], ['swVibrate', 'vibrateOn']].forEach(function (pair) {
+  document.getElementById(pair[0]).addEventListener('change', function () {
+    data.settings[pair[1]] = this.checked;
+    save();
+    renderSettings();
+  });
+});
+function requestNotifications() {
+  data.settings.notifAsked = true;
+  save();
+  if (!('Notification' in window)) { renderSettings(); return; }
+  try {
+    var p = Notification.requestPermission();
+    if (p && typeof p.then === 'function') {
+      p.then(function () { renderSettings(); }).catch(function () { renderSettings(); });
+    } else {
+      renderSettings();
+    }
+  } catch (e) { renderSettings(); }
+}
+document.getElementById('notifBtn').addEventListener('click', requestNotifications);
+document.getElementById('notifAllowBtn').addEventListener('click', function () {
+  document.getElementById('notifDialog').close();
+  requestNotifications();
+});
+document.getElementById('notifLaterBtn').addEventListener('click', function () {
+  data.settings.notifAsked = true;
+  save();
+  document.getElementById('notifDialog').close();
+  renderSettings();
+});
+document.getElementById('notifCloseBtn').addEventListener('click', function () {
+  data.settings.notifAsked = true;
+  save();
+  document.getElementById('notifDialog').close();
+});
+document.getElementById('resetBtn').addEventListener('click', function () { document.getElementById('resetDialog').showModal(); });
+document.getElementById('resetCancelBtn').addEventListener('click', function () { document.getElementById('resetDialog').close(); });
+document.getElementById('resetCloseBtn').addEventListener('click', function () { document.getElementById('resetDialog').close(); });
+document.getElementById('resetConfirmBtn').addEventListener('click', function () {
+  document.getElementById('resetDialog').close();
+  data = { settings: defaultSettings(), sessions: [], timer: idleTimer(), cycleCompleted: 0 };
+  awayInfo = null;
+  document.getElementById('taskInput').value = '';
+  save();
+  renderAll();
+  toast('All data cleared. Your first focus round starts here.');
+});
+
+/* Ticking: remaining time always comes from endAt, never from counting ticks. */
+function tick() {
+  var now = Date.now();
+  checkTimer(now);
+  renderTimer(now);
+  if (shownDayKey && shownDayKey !== todayK()) renderAll();
+}
+tickId = setInterval(tick, 500);
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden) {
+    var now = Date.now();
+    checkTimer(now);
+    renderAll();
+  }
+});
+setInterval(function () {
+  if (shownDayKey && shownDayKey !== todayK()) renderAll();
+}, 60000);
+
+/* PWA: worker + install prompt */
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').classList.remove('hidden');
+});
+document.getElementById('installBtn').addEventListener('click', async function () {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBtn').classList.add('hidden');
+});
+function isStandalone() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+if (isStandalone()) document.getElementById('pwaBadge').classList.add('show');
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+
+load();
+checkAwayOnLoad(Date.now());
+renderAll();
+</script>
+</body>
+</html>
