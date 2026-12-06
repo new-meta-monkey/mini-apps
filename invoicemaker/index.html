@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>InvoiceMaker - Invoice Maker</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#3730A3" />
+  <meta name="description" content="InvoiceMaker is a simple invoice maker for small businesses and freelancers. Create clean printable invoices with GST tax splits, amount in words and payment tracking. All stored privately on your device." />
+  <meta name="keywords" content="invoice maker, gst invoice, billing app, invoice generator, small business billing, local first, free open source, browser-based PWA, no server" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://myapps.kovai.fyi/invoicemaker/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="InvoiceMaker - Invoice Maker" />
+  <meta property="og:description" content="InvoiceMaker is a simple invoice maker for small businesses and freelancers. Create clean printable invoices with GST tax splits, amount in words and payment tracking. All stored privately on your device." />
+  <meta property="og:url" content="https://myapps.kovai.fyi/invoicemaker/" />
+  <meta property="og:image" content="https://myapps.kovai.fyi/invoicemaker/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="InvoiceMaker - Invoice Maker" />
+  <meta name="twitter:description" content="InvoiceMaker is a simple invoice maker for small businesses and freelancers. Create clean printable invoices with GST tax splits, amount in words and payment tracking. All stored privately on your device." />
+  <script type="application/ld+json">
+  { "@context": "https://schema.org", "@type": "MobileApplication", "name": "InvoiceMaker", "applicationCategory": "BusinessApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/invoicemaker/", "description": "InvoiceMaker is a simple invoice maker for small businesses and freelancers. Create clean printable invoices with GST tax splits, amount in words and payment tracking. All stored privately on your device." }
+  </script>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="InvoiceMaker" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .hidden { display: none !important; }
+    :root {
+      --cream: #FFF9F0;
+      --navy: #1B2A4A;
+      --grape: #5B3EDB;
+      --grape-dark: #472FB4;
+      --grape-soft: #ECE7FD;
+      --accent: #3730A3;
+      --accent-dark: #312E81;
+      --accent-soft: #E0E7FF;
+      --green-dark: #166534;
+      --green-soft: #DCFCE7;
+      --amber-dark: #92400E;
+      --amber-soft: #FEF3C7;
+      --red: #B91C1C;
+      --red-soft: #FEE2E2;
+      --muted: #5A6B8A;
+      --line: #EDE4D3;
+      --card: #FFFFFF;
+      --target: 48px;
+    }
+    html { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3 { font-family: 'Fredoka', 'Nunito', system-ui, sans-serif; text-wrap: balance; }
+    p, li { text-wrap: pretty; }
+    button, input, select, textarea { font-family: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--grape); outline-offset: 2px; }
+    .page-pad { width: 100%; max-width: 640px; margin: 0 auto; padding: 24px 16px calc(110px + env(safe-area-inset-bottom, 0px)); }
+    .card { background: var(--card); border: 1px solid #F0E6D8; border-radius: 24px; box-shadow: 0 6px 24px rgba(27, 42, 74, 0.07); }
+    .muted { color: var(--muted); }
+    .btn { border: none; cursor: pointer; border-radius: 16px; font-weight: 800; min-height: var(--target); padding: 0 18px; transition: transform 180ms ease, opacity 180ms ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:active { background: var(--accent-dark); }
+    .btn-ghost { background: var(--card); border: 1px solid var(--line); color: var(--navy); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-dark); }
+    .btn-green { background: var(--green-dark); color: #fff; }
+    .btn-small { min-height: 44px; padding: 0 14px; font-size: 13px; border-radius: 12px; }
+    /* Header */
+    .topbar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-tile { width: 40px; height: 40px; border-radius: 14px; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand h1 { font-size: 24px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .badge { display: none; font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: #E4DEF9; color: #3D2A9E; }
+    .badge.show { display: inline-block; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .link-btn { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 12px; font-weight: 800; text-decoration: none; }
+    .install-btn { min-height: 44px; padding: 0 12px; border: none; border-radius: 12px; background: var(--grape); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+    /* Desktop nav */
+    .desktop-nav { display: none; align-items: center; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+    .seg { display: inline-flex; border-radius: 16px; background: #fff; border: 1px solid var(--line); padding: 4px; }
+    .desk-tab { min-height: 44px; padding: 0 20px; border: none; border-radius: 12px; background: transparent; color: var(--navy); font-size: 14px; font-weight: 800; cursor: pointer; }
+    .desk-tab.active { background: var(--accent); color: #fff; }
+    /* Totals strip */
+    .totals-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+    .total-tile { padding: 14px 12px; text-align: center; }
+    .total-tile .t-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .total-tile .t-value { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 19px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .total-tile .t-sub { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .total-tile.overdue-tile .t-value { color: var(--red); }
+    .total-tile.paid-tile .t-value { color: var(--green-dark); }
+    /* Nudge banner */
+    .nudge { margin-top: 14px; padding: 14px 16px; border-radius: 18px; background: var(--amber-soft); color: var(--amber-dark); display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .nudge p { font-size: 14px; font-weight: 700; line-height: 1.5; flex: 1; min-width: 200px; }
+    /* Search and chips */
+    .search-row { margin-top: 16px; display: flex; gap: 10px; align-items: center; }
+    .search-wrap { flex: 1; position: relative; }
+    .search-wrap svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+    .search-input { width: 100%; min-height: var(--target); border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 0 14px 0 42px; font-size: 15px; color: var(--navy); }
+    .chips { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--navy); font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    /* Invoice cards */
+    .inv-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .inv-card { padding: 16px; text-align: left; width: 100%; cursor: pointer; border: 1px solid #F0E6D8; font: inherit; color: inherit; }
+    .inv-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .inv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .inv-num { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 17px; font-weight: 600; }
+    .inv-client { font-size: 14px; font-weight: 800; margin-top: 2px; }
+    .inv-meta { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+    .inv-total { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pill { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .pill-draft { background: #E8EDF5; color: var(--navy); }
+    .pill-sent { background: var(--grape-soft); color: var(--grape-dark); }
+    .pill-overdue { background: var(--red-soft); color: var(--red); }
+    .pill-paid { background: var(--green-soft); color: var(--green-dark); }
+    /* Empty state */
+    .empty-card { padding: 28px 22px; text-align: center; margin-top: 18px; }
+    .empty-card h2 { font-size: 20px; font-weight: 600; }
+    .empty-card p { font-size: 14px; color: var(--muted); font-weight: 700; line-height: 1.6; margin-top: 8px; }
+    .steps { text-align: left; margin: 18px auto 0; max-width: 340px; display: flex; flex-direction: column; gap: 10px; }
+    .step { display: flex; gap: 12px; align-items: flex-start; }
+    .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-dark); font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .step p { margin: 0; color: var(--navy); }
+    .empty-actions { margin-top: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    /* Section heads */
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
+    .section-head h2 { font-size: 19px; font-weight: 600; }
+    .list-note { font-size: 13px; color: var(--muted); font-weight: 700; margin-top: 10px; text-align: center; }
+    /* Client cards */
+    .client-card { padding: 16px; width: 100%; text-align: left; cursor: pointer; border: 1px solid #F0E6D8; font: inherit; color: inherit; }
+    .client-name { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 16px; font-weight: 600; }
+    .client-meta { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 3px; line-height: 1.5; }
+    .client-stats { display: flex; gap: 16px; margin-top: 8px; font-size: 12px; font-weight: 800; color: var(--muted); flex-wrap: wrap; }
+    .client-stats strong { color: var(--navy); font-variant-numeric: tabular-nums; }
+    /* Forms */
+    .field { margin-top: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+    .field .hint { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 5px; line-height: 1.5; }
+    .text-input, .select-input, .date-input { width: 100%; min-height: var(--target); border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 0 14px; font-size: 15px; color: var(--navy); }
+    textarea.text-input { min-height: 84px; padding: 12px 14px; resize: vertical; line-height: 1.5; }
+    .text-input.invalid, .select-input.invalid, .date-input.invalid { border-color: var(--red); box-shadow: 0 0 0 2px var(--red-soft); }
+    .form-error { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--red-soft); color: var(--red); font-size: 13px; font-weight: 800; line-height: 1.55; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    /* Detail pane (editor and invoice view) */
+    .detail-pane { display: none; }
+    .detail-pane.open { display: block; position: fixed; inset: 0; z-index: 50; background: var(--cream); overflow-y: auto; padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px)); animation: sheetUp 220ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+    .detail-inner { max-width: 720px; margin: 0 auto; }
+    .detail-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .detail-head h2 { font-size: 20px; font-weight: 600; flex: 1; }
+    .icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .detail-placeholder { display: none; }
+    /* Editor */
+    .editor-card { padding: 20px; }
+    .ed-number { font-size: 13px; font-weight: 800; color: var(--muted); }
+    .ed-biz { font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+    .line-row { border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-top: 12px; background: #FFFCF6; }
+    .line-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .line-grid .field { margin-top: 10px; }
+    .line-name-field { grid-column: 1 / -1; }
+    .line-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .line-amount { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 14px; }
+    .line-amount span { color: var(--muted); font-size: 12px; }
+    .remove-btn { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--red); font-size: 13px; font-weight: 800; cursor: pointer; }
+    .add-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .totals-panel { margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 14px; }
+    .totals-panel h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+    .t-row { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .t-row .t-lab { color: var(--muted); }
+    .t-row.grand { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; font-size: 17px; font-weight: 800; }
+    .t-row.grand .t-lab { color: var(--navy); }
+    .t-words { font-size: 13px; font-style: italic; color: var(--muted); font-weight: 700; line-height: 1.6; margin-top: 8px; }
+    .editor-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .editor-actions .btn { flex: 1; min-width: 140px; }
+    /* Invoice document */
+    .doc-wrap { padding: 8px; }
+    .doc { background: #fff; border: 1px solid #E8E0CF; border-radius: 10px; padding: 26px 22px; color: #1B2A4A; box-shadow: 0 8px 30px rgba(27, 42, 74, 0.08); }
+    .doc-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--accent); padding-bottom: 14px; }
+    .doc-biz-name { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 21px; font-weight: 600; }
+    .doc-biz-lines { font-size: 12.5px; color: #44506B; line-height: 1.6; margin-top: 4px; font-weight: 600; }
+    .doc-title { text-align: right; }
+    .doc-title .doc-kind { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 19px; font-weight: 600; color: var(--accent-dark); text-transform: uppercase; letter-spacing: 0.03em; }
+    .doc-title .doc-num { font-size: 13px; font-weight: 800; margin-top: 4px; }
+    .doc-title .doc-dates { font-size: 12.5px; color: #44506B; font-weight: 600; line-height: 1.6; margin-top: 2px; }
+    .doc-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .doc-party h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #7887A5; font-weight: 800; font-family: 'Nunito', sans-serif; }
+    .doc-party .p-name { font-weight: 800; font-size: 15px; margin-top: 4px; }
+    .doc-party .p-lines { font-size: 12.5px; color: #44506B; line-height: 1.6; font-weight: 600; margin-top: 2px; }
+    .doc table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 13px; }
+    .doc th { text-align: left; background: var(--accent-soft); color: var(--accent-dark); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; padding: 8px; border: 1px solid #D9DFF5; }
+    .doc td { padding: 8px; border: 1px solid #E8E0CF; vertical-align: top; font-weight: 600; }
+    .doc .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .doc th.num { text-align: right; }
+    .doc-bottom { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+    .doc-totals { font-size: 13.5px; font-weight: 700; }
+    .doc-totals .t-row { padding: 4px 0; }
+    .doc-words { font-size: 12.5px; font-style: italic; color: #44506B; line-height: 1.6; font-weight: 600; }
+    .doc-words strong { font-style: normal; color: #1B2A4A; }
+    .doc-notes { font-size: 12.5px; color: #44506B; line-height: 1.6; font-weight: 600; margin-top: 12px; white-space: pre-wrap; }
+    .doc-footer { margin-top: 18px; border-top: 1px solid #E8E0CF; padding-top: 12px; font-size: 12.5px; color: #44506B; line-height: 1.6; font-weight: 600; white-space: pre-wrap; }
+    .doc-paid-stamp { display: inline-block; margin-top: 10px; padding: 4px 14px; border: 2px solid var(--green-dark); color: var(--green-dark); border-radius: 8px; font-weight: 800; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .view-actions { position: sticky; bottom: 0; margin-top: 16px; padding: 12px 0 calc(4px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, var(--cream) 22%); display: flex; gap: 8px; flex-wrap: wrap; }
+    .view-actions .btn { flex: 1; min-width: 104px; }
+    /* Settings */
+    .settings-card { padding: 20px; margin-top: 16px; }
+    .settings-card h3 { font-size: 16px; font-weight: 600; }
+    .settings-card > p { font-size: 13px; color: var(--muted); font-weight: 700; line-height: 1.55; margin-top: 5px; }
+    .item-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .item-row:last-child { border-bottom: none; }
+    .item-main { flex: 1; min-width: 0; }
+    .item-name { font-weight: 800; font-size: 14px; }
+    .item-meta { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .danger-zone { border-color: #F3D2D2; }
+    .foot-note { margin-top: 26px; text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.6; }
+    /* FAB */
+    .fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 45; min-height: 56px; padding: 0 20px; border: none; border-radius: 999px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 10px 28px rgba(55, 48, 163, 0.4); display: inline-flex; align-items: center; gap: 8px; }
+    /* Tab bar */
+    .tab-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--line); padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+    .tab-bar-inner { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 640px; margin: 0 auto; }
+    .tab-btn { min-height: 56px; border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+    .tab-btn.active { color: var(--accent-dark); }
+    /* Sheets */
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
+    dialog.sheet { border: none; padding: 0; background: transparent; max-width: none; }
+    dialog.sheet[open] { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-height: 92dvh; display: flex; align-items: flex-end; justify-content: center; }
+    dialog.sheet::backdrop { background: rgba(27, 42, 74, 0.45); }
+    .sheet-panel { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; background: var(--cream); border-radius: 24px 24px 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px)); animation: sheetUp 220ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+    .sheet-grab { width: 44px; height: 5px; border-radius: 999px; background: #D8CFBC; margin: 2px auto 14px; }
+    .sheet-panel h2 { font-size: 19px; font-weight: 600; }
+    .sheet-panel .sheet-sub { font-size: 13px; color: var(--muted); font-weight: 700; line-height: 1.55; margin-top: 5px; }
+    .sheet-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .sheet-actions .btn { flex: 1; min-width: 120px; }
+    .saved-pick { width: 100%; text-align: left; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; cursor: pointer; font: inherit; color: inherit; margin-top: 10px; min-height: 56px; }
+    @keyframes sheetUp { from { transform: translateY(24px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+    /* Toast */
+    .toast { position: fixed; left: 50%; bottom: 110px; z-index: 70; transform: translateX(-50%); max-width: 90vw; padding: 12px 16px; border-radius: 16px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 8px 24px rgba(27, 42, 74, 0.3); animation: toastIn 200ms ease; text-align: center; }
+    .toast.hidden { display: none; }
+    @keyframes toastIn { from { transform: translate(-50%, 16px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .sheet-panel, .detail-pane.open, .toast { animation: none; }
+      .btn { transition: none; }
+    }
+    /* Desktop: two-column app layout */
+    @media (min-width: 1024px) {
+      .page-pad { max-width: 1240px; padding: 32px 28px 48px; }
+      .tab-bar { display: none; }
+      .desktop-nav { display: flex; }
+      .fab { display: none; }
+      .toast { bottom: 32px; }
+      dialog.sheet[open] { inset: 0; align-items: center; padding: 24px; }
+      .sheet-panel { border-radius: 24px; }
+      .inv-layout { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 20px; }
+      .inv-layout .totals-strip { margin-top: 0; }
+      .detail-pane { display: block; position: sticky; top: 24px; }
+      .detail-pane.open { position: sticky; inset: auto; background: transparent; overflow: visible; padding: 0; animation: none; }
+      .detail-inner { max-width: none; }
+      .detail-placeholder { display: block; padding: 34px 26px; text-align: center; }
+      .detail-placeholder h2 { font-size: 19px; font-weight: 600; }
+      .detail-placeholder p { font-size: 14px; color: var(--muted); font-weight: 700; line-height: 1.6; margin-top: 8px; }
+      .detail-head .icon-btn { display: none; }
+      .view-actions { position: static; background: none; padding-bottom: 0; }
+      .doc-bottom { grid-template-columns: 1fr 300px; }
+      .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+      .settings-span { grid-column: 1 / -1; }
+      .clients-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+      .clients-grid .inv-list { display: contents; }
+    }
+    /* Print: only the invoice document */
+    #printArea { display: none; }
+    @media print {
+      body { background: #fff; }
+      .app-root, .tab-bar, .fab, .toast, dialog { display: none !important; }
+      #printArea { display: block; }
+      #printArea .doc { border: none; box-shadow: none; border-radius: 0; padding: 0; }
+      @page { margin: 14mm; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-root">
+  <div class="page-pad">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-tile" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        </span>
+        <div>
+          <h1>InvoiceMaker <span class="badge" id="installedBadge">Installed</span></h1>
+          <p>Simple invoices, saved on your device</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="install-btn hidden" id="installBtn" type="button">Install app</button>
+        <a class="link-btn" href="../">All apps</a>
+      </div>
+    </header>
+
+    <nav class="desktop-nav" aria-label="Main">
+      <div class="seg" role="tablist">
+        <button class="desk-tab active" type="button" data-tab="invoices" role="tab">Invoices</button>
+        <button class="desk-tab" type="button" data-tab="clients" role="tab">Clients</button>
+        <button class="desk-tab" type="button" data-tab="settings" role="tab">Settings</button>
+      </div>
+    </nav>
+
+    <!-- Invoices view -->
+    <main id="viewInvoices">
+      <div class="inv-layout">
+        <div class="inv-left">
+          <div class="totals-strip" aria-label="Invoice totals">
+            <div class="card total-tile">
+              <div class="t-label">Outstanding</div>
+              <div class="t-value" id="totalsOutstanding">₹0</div>
+              <div class="t-sub" id="totalsOutstandingSub">0 invoices</div>
+            </div>
+            <div class="card total-tile overdue-tile">
+              <div class="t-label">Overdue</div>
+              <div class="t-value" id="totalsOverdue">₹0</div>
+              <div class="t-sub" id="totalsOverdueSub">0 invoices</div>
+            </div>
+            <div class="card total-tile paid-tile">
+              <div class="t-label">Paid this month</div>
+              <div class="t-value" id="totalsPaidMonth">₹0</div>
+              <div class="t-sub" id="totalsPaidMonthSub">0 invoices</div>
+            </div>
+          </div>
+
+          <div class="nudge hidden" id="bizNudge">
+            <p>Add your business name in Settings so your invoices show who they are from.</p>
+            <button class="btn btn-small btn-primary" type="button" id="bizNudgeBtn">Open Settings</button>
+          </div>
+
+          <div class="section-head">
+            <h2>Your invoices</h2>
+            <button class="btn btn-small btn-primary" type="button" id="newInvoiceBtn">New invoice</button>
+          </div>
+
+          <div class="search-row">
+            <div class="search-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input class="search-input" id="searchInput" type="search" placeholder="Search number or client" aria-label="Search invoices by number or client" />
+            </div>
+          </div>
+
+          <div class="chips" id="filterChips" role="group" aria-label="Filter invoices">
+            <button class="chip active" type="button" data-filter="all">All</button>
+            <button class="chip" type="button" data-filter="draft">Draft</button>
+            <button class="chip" type="button" data-filter="sent">Sent</button>
+            <button class="chip" type="button" data-filter="overdue">Overdue</button>
+            <button class="chip" type="button" data-filter="paid">Paid</button>
+          </div>
+
+          <div class="card empty-card hidden" id="emptyState">
+            <h2>Your first invoice starts here</h2>
+            <p>No invoices yet. Three small steps and you are billing.</p>
+            <div class="steps">
+              <div class="step"><span class="step-num">1</span><p><strong>Add your business</strong> in Settings, so invoices carry your name.</p></div>
+              <div class="step"><span class="step-num">2</span><p><strong>Add a client</strong> you bill often.</p></div>
+              <div class="step"><span class="step-num">3</span><p><strong>Create an invoice</strong>, mark it sent, and print or save it as a PDF.</p></div>
+            </div>
+            <div class="empty-actions">
+              <button class="btn btn-primary" type="button" id="emptyNewBtn">Create invoice</button>
+              <button class="btn btn-ghost" type="button" id="emptySettingsBtn">Business settings</button>
+            </div>
+          </div>
+
+          <div class="inv-list" id="invoiceList"></div>
+          <p class="list-note hidden" id="noMatchNote">No invoices match this view. Try a different search or filter.</p>
+        </div>
+
+        <div class="detail-pane" id="detailPane">
+          <div class="detail-inner">
+            <div class="card detail-placeholder" id="detailPlaceholder">
+              <h2>Pick an invoice, or start a new one</h2>
+              <p>Your invoice opens here, ready to print. Use New invoice to bill a client in under a minute.</p>
+              <div class="empty-actions">
+                <button class="btn btn-primary" type="button" id="placeholderNewBtn">New invoice</button>
+              </div>
+            </div>
+
+            <!-- Editor -->
+            <section class="hidden" id="editorPanel" aria-label="Invoice editor">
+              <div class="detail-head">
+                <button class="icon-btn" type="button" id="edCloseBtn" aria-label="Close editor">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B2A4A" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+                <h2 id="editorTitle">New invoice</h2>
+              </div>
+              <div class="card editor-card">
+                <div class="ed-number" id="edNumberLabel">Draft</div>
+                <p class="ed-biz" id="edBizPreview"></p>
+
+                <div class="field">
+                  <label for="edClientSelect">Client</label>
+                  <select class="select-input" id="edClientSelect"></select>
+                  <p class="hint"><button class="btn btn-small btn-soft" type="button" id="edAddClientBtn" style="margin-top:8px">Add a new client</button></p>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="edIssueDate">Issue date</label>
+                    <input class="date-input" id="edIssueDate" type="date" />
+                  </div>
+                  <div class="field">
+                    <label for="edDueDate">Due date</label>
+                    <input class="date-input" id="edDueDate" type="date" />
+                  </div>
+                </div>
+
+                <h3 style="margin-top:20px;font-size:15px">Items</h3>
+                <div id="edLines"></div>
+                <div class="add-row">
+                  <button class="btn btn-small btn-ghost" type="button" id="edAddLineBtn">Add item</button>
+                  <button class="btn btn-small btn-soft" type="button" id="edAddSavedBtn">Add from saved items</button>
+                </div>
+
+                <div class="field">
+                  <label for="edInvDiscount">Invoice discount (%)</label>
+                  <input class="text-input" id="edInvDiscount" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="0" />
+                  <p class="hint">Optional. Applied before tax, shared across all lines.</p>
+                </div>
+
+                <div class="totals-panel" aria-label="Invoice totals">
+                  <h3>Totals</h3>
+                  <div class="t-row"><span class="t-lab">Subtotal</span><span id="tSubtotal">₹0.00</span></div>
+                  <div class="t-row hidden" id="tLineDiscountRow"><span class="t-lab">Item discounts</span><span id="tLineDiscount">-₹0.00</span></div>
+                  <div class="t-row hidden" id="tInvDiscountRow"><span class="t-lab">Invoice discount</span><span id="tInvDiscount">-₹0.00</span></div>
+                  <div class="t-row"><span class="t-lab">Taxable amount</span><span id="tTaxable">₹0.00</span></div>
+                  <div class="t-row hidden" id="tCgstRow"><span class="t-lab">CGST</span><span id="tCgst">₹0.00</span></div>
+                  <div class="t-row hidden" id="tSgstRow"><span class="t-lab">SGST</span><span id="tSgst">₹0.00</span></div>
+                  <div class="t-row hidden" id="tIgstRow"><span class="t-lab">IGST</span><span id="tIgst">₹0.00</span></div>
+                  <div class="t-row"><span class="t-lab">Round off</span><span id="tRoundOff">₹0.00</span></div>
+                  <div class="t-row grand"><span class="t-lab">Grand total</span><span id="tGrand">₹0.00</span></div>
+                  <p class="t-words" id="tWords"></p>
+                </div>
+
+                <div class="field">
+                  <label for="edNotes">Notes on this invoice</label>
+                  <textarea class="text-input" id="edNotes" placeholder="Optional note for this invoice"></textarea>
+                </div>
+
+                <div class="form-error hidden" id="edError" role="alert"></div>
+
+                <div class="editor-actions">
+                  <button class="btn btn-ghost" type="button" id="edSaveDraftBtn">Save draft</button>
+                  <button class="btn btn-primary" type="button" id="edMarkSentBtn">Mark sent</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Invoice view -->
+            <section class="hidden" id="viewPanel" aria-label="Invoice view">
+              <div class="detail-head">
+                <button class="icon-btn" type="button" id="viewCloseBtn" aria-label="Close invoice">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B2A4A" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+                <h2 id="viewTitle">Invoice</h2>
+                <span class="pill pill-draft" id="viewStatusPill">Draft</span>
+              </div>
+              <div class="doc-wrap"><div id="viewDoc"></div></div>
+              <div class="view-actions">
+                <button class="btn btn-primary" type="button" id="viewPrintBtn">Print</button>
+                <button class="btn btn-soft hidden" type="button" id="viewMarkSentBtn">Mark sent</button>
+                <button class="btn btn-green hidden" type="button" id="viewMarkPaidBtn">Mark paid</button>
+                <button class="btn btn-ghost hidden" type="button" id="viewEditBtn">Edit</button>
+                <button class="btn btn-ghost" type="button" id="viewDuplicateBtn">Duplicate</button>
+                <button class="btn btn-ghost hidden" type="button" id="viewDeleteBtn">Delete</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Clients view -->
+    <main id="viewClients" class="hidden">
+      <div class="section-head">
+        <h2>Clients</h2>
+        <button class="btn btn-small btn-primary" type="button" id="addClientBtn">Add client</button>
+      </div>
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6B8A" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input class="search-input" id="clientSearch" type="search" placeholder="Search clients" aria-label="Search clients" />
+        </div>
+      </div>
+      <div class="card empty-card hidden" id="clientsEmpty">
+        <h2>No clients yet</h2>
+        <p>Add the people and businesses you bill. Their state decides whether tax splits into CGST and SGST or stays as IGST.</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" type="button" id="clientsEmptyAddBtn">Add your first client</button>
+        </div>
+      </div>
+      <div class="clients-grid"><div class="inv-list" id="clientList"></div></div>
+      <p class="list-note hidden" id="clientsNoMatch">No clients match this search.</p>
+    </main>
+
+    <!-- Settings view -->
+    <main id="viewSettings" class="hidden">
+      <div class="section-head"><h2>Settings</h2></div>
+
+      <section class="card settings-card" aria-label="Business details">
+        <h3>Your business</h3>
+        <p>Shown at the top of every invoice. GSTIN is optional and is never invented for you.</p>
+        <div class="settings-grid">
+          <div class="field settings-span">
+            <label for="setBizName">Business name</label>
+            <input class="text-input" id="setBizName" type="text" placeholder="e.g. Kovai Design Studio" autocomplete="organization" />
+          </div>
+          <div class="field settings-span">
+            <label for="setBizAddress">Address</label>
+            <textarea class="text-input" id="setBizAddress" placeholder="Street, city, PIN code"></textarea>
+          </div>
+          <div class="field">
+            <label for="setBizPhone">Phone</label>
+            <input class="text-input" id="setBizPhone" type="tel" placeholder="Optional" autocomplete="tel" />
+          </div>
+          <div class="field">
+            <label for="setBizEmail">Email</label>
+            <input class="text-input" id="setBizEmail" type="email" placeholder="Optional" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="setBizGstin">GSTIN (optional)</label>
+            <input class="text-input" id="setBizGstin" type="text" placeholder="Leave blank if you do not have one" />
+          </div>
+          <div class="field">
+            <label for="setBizState">State</label>
+            <input class="text-input" id="setBizState" type="text" list="stateList" placeholder="e.g. Tamil Nadu" />
+            <p class="hint">Used with the client state to split tax into CGST and SGST, or IGST.</p>
+          </div>
+          <div class="field settings-span">
+            <label for="setFooterNote">Footer note</label>
+            <textarea class="text-input" id="setFooterNote" placeholder="Payment terms, bank details, or a thank-you line"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card settings-card" aria-label="Invoice defaults">
+        <h3>Invoice defaults</h3>
+        <p>Applied to new invoices. You can change any of these on a single invoice while editing it.</p>
+        <div class="settings-grid">
+          <div class="field">
+            <label for="setCurrency">Currency</label>
+            <select class="select-input" id="setCurrency">
+              <option value="₹">₹ Rupee</option>
+              <option value="$">$ Dollar</option>
+              <option value="€">€ Euro</option>
+              <option value="£">£ Pound</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="setDefaultTax">Default tax (%)</label>
+            <input class="text-input" id="setDefaultTax" type="number" min="0" max="100" step="any" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="setDefaultDueDays">Payment due in (days)</label>
+            <input class="text-input" id="setDefaultDueDays" type="number" min="0" step="1" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label for="setPrefix">Invoice number prefix</label>
+            <input class="text-input" id="setPrefix" type="text" placeholder="INV-" />
+          </div>
+          <div class="field">
+            <label for="setNextNumber">Next invoice number</label>
+            <input class="text-input" id="setNextNumber" type="number" min="1" step="1" inputmode="numeric" />
+            <p class="hint" id="nextNumberHint"></p>
+          </div>
+        </div>
+        <div class="form-error hidden" id="settingsError" role="alert"></div>
+        <div class="sheet-actions">
+          <button class="btn btn-primary" type="button" id="saveSettingsBtn">Save settings</button>
+        </div>
+      </section>
+
+      <section class="card settings-card" aria-label="Saved items">
+        <h3>Saved items</h3>
+        <p>Services and products you bill often. Add them to an invoice in one tap.</p>
+        <div id="itemsList"></div>
+        <p class="list-note hidden" id="itemsEmpty">No saved items yet.</p>
+        <div class="sheet-actions">
+          <button class="btn btn-soft" type="button" id="addItemBtn">Add saved item</button>
+        </div>
+      </section>
+
+      <section class="card settings-card" aria-label="Export and reset">
+        <h3>Your data</h3>
+        <p>Everything lives on this device. Export a CSV for your records or your accountant.</p>
+        <div class="sheet-actions">
+          <button class="btn btn-ghost" type="button" id="exportCsvBtn">Export invoices as CSV</button>
+        </div>
+      </section>
+
+      <section class="card settings-card danger-zone" aria-label="Reset data">
+        <h3>Start over</h3>
+        <p>Deletes your business details, clients, saved items and every invoice on this device. This cannot be undone.</p>
+        <div class="sheet-actions">
+          <button class="btn btn-danger" type="button" id="resetBtn">Reset all data</button>
+        </div>
+      </section>
+    </main>
+
+    <p class="foot-note">InvoiceMaker works offline after the first load. Your invoices, clients and settings stay on this device. Nothing is uploaded.</p>
+  </div>
+</div>
+
+<button class="fab" id="fabBtn" type="button">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  New invoice
+</button>
+
+<nav class="tab-bar" aria-label="Main">
+  <div class="tab-bar-inner">
+    <button class="tab-btn active" type="button" data-tab="invoices">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+      Invoices
+    </button>
+    <button class="tab-btn" type="button" data-tab="clients">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Clients
+    </button>
+    <button class="tab-btn" type="button" data-tab="settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </button>
+  </div>
+</nav>
+
+<datalist id="stateList">
+  <option value="Andhra Pradesh"></option><option value="Arunachal Pradesh"></option><option value="Assam"></option><option value="Bihar"></option><option value="Chhattisgarh"></option><option value="Goa"></option><option value="Gujarat"></option><option value="Haryana"></option><option value="Himachal Pradesh"></option><option value="Jharkhand"></option><option value="Karnataka"></option><option value="Kerala"></option><option value="Madhya Pradesh"></option><option value="Maharashtra"></option><option value="Manipur"></option><option value="Meghalaya"></option><option value="Mizoram"></option><option value="Nagaland"></option><option value="Odisha"></option><option value="Punjab"></option><option value="Rajasthan"></option><option value="Sikkim"></option><option value="Tamil Nadu"></option><option value="Telangana"></option><option value="Tripura"></option><option value="Uttar Pradesh"></option><option value="Uttarakhand"></option><option value="West Bengal"></option><option value="Delhi"></option><option value="Jammu and Kashmir"></option><option value="Puducherry"></option>
+</datalist>
+
+<!-- Client sheet -->
+<dialog class="sheet" id="clientDialog" closedby="any" aria-labelledby="clientDialogTitle">
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2 id="clientDialogTitle">Add client</h2>
+    <p class="sheet-sub">The client state decides the tax split: same state as your business means CGST and SGST, a different state means IGST.</p>
+    <div class="field">
+      <label for="clName">Client name</label>
+      <input class="text-input" id="clName" type="text" placeholder="Person or business name" />
+    </div>
+    <div class="field">
+      <label for="clAddress">Address</label>
+      <textarea class="text-input" id="clAddress" placeholder="Street, city, PIN code"></textarea>
+    </div>
+    <div class="form-grid-2">
+      <div class="field">
+        <label for="clPhone">Phone</label>
+        <input class="text-input" id="clPhone" type="tel" placeholder="Optional" />
+      </div>
+      <div class="field">
+        <label for="clEmail">Email</label>
+        <input class="text-input" id="clEmail" type="email" placeholder="Optional" />
+      </div>
+      <div class="field">
+        <label for="clGstin">GSTIN (optional)</label>
+        <input class="text-input" id="clGstin" type="text" placeholder="Leave blank if none" />
+      </div>
+      <div class="field">
+        <label for="clState">State</label>
+        <input class="text-input" id="clState" type="text" list="stateList" placeholder="e.g. Tamil Nadu" />
+      </div>
+    </div>
+    <div class="form-error hidden" id="clError" role="alert"></div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" id="clCancelBtn">Cancel</button>
+      <button class="btn btn-danger hidden" type="button" id="clDeleteBtn">Delete</button>
+      <button class="btn btn-primary" type="button" id="clSaveBtn">Save client</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Saved item sheet -->
+<dialog class="sheet" id="itemDialog" closedby="any" aria-labelledby="itemDialogTitle">
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2 id="itemDialogTitle">Add saved item</h2>
+    <p class="sheet-sub">Saved items fill an invoice line in one tap. You can still change quantity, rate and tax on the invoice.</p>
+    <div class="field">
+      <label for="itName">Item name</label>
+      <input class="text-input" id="itName" type="text" placeholder="e.g. Website design" />
+    </div>
+    <div class="form-grid-2">
+      <div class="field">
+        <label for="itRate">Default rate</label>
+        <input class="text-input" id="itRate" type="number" min="0" step="any" inputmode="decimal" placeholder="0" />
+      </div>
+      <div class="field">
+        <label for="itTax">Tax (%)</label>
+        <input class="text-input" id="itTax" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="18" />
+      </div>
+      <div class="field">
+        <label for="itUnit">Unit</label>
+        <input class="text-input" id="itUnit" type="text" placeholder="pc, hr, kg" />
+      </div>
+    </div>
+    <div class="form-error hidden" id="itError" role="alert"></div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" id="itCancelBtn">Cancel</button>
+      <button class="btn btn-primary" type="button" id="itSaveBtn">Save item</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Saved items picker -->
+<dialog class="sheet" id="savedItemsDialog" closedby="any" aria-labelledby="savedItemsTitle">
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2 id="savedItemsTitle">Add from saved items</h2>
+    <p class="sheet-sub">Tap an item to add it as a new line on this invoice.</p>
+    <div id="savedItemsList"></div>
+    <p class="list-note hidden" id="savedItemsEmpty">No saved items yet. Add them in Settings, or type a line directly.</p>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" id="savedItemsCloseBtn">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Confirm sheet -->
+<dialog class="sheet" id="confirmDialog" closedby="any" aria-labelledby="confirmTitle">
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <p class="sheet-sub" id="confirmBody"></p>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" id="confirmCancelBtn">Cancel</button>
+      <button class="btn btn-danger" type="button" id="confirmYesBtn">Yes, continue</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast hidden" role="status"></div>
+<div id="printArea" aria-hidden="true"></div>
+
+<script>
+'use strict';
+/* InvoiceMaker pure logic. Everything before the UI marker is free of
+   DOM and storage access so Node tests can load it directly.
+   Money rule: all amounts are integer paise (minor units) internally.
+   Rupee values from inputs are converted once, then every total is
+   integer arithmetic, so totals never drift on floats. */
+
+/* --- Dates: local YYYY-MM-DD keys, never UTC-shifted --- */
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function dateKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayKey() { return dateKey(new Date()); }
+function isValidKey(k) { return /^\d{4}-\d{2}-\d{2}$/.test(String(k || '')); }
+function parseKey(k) {
+  var p = String(k).split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function addDaysKey(k, n) {
+  var d = parseKey(k);
+  d.setDate(d.getDate() + n);
+  return dateKey(d);
+}
+function daysBetween(a, b) {
+  var pa = String(a).split('-'), pb = String(b).split('-');
+  var ua = Date.UTC(Number(pa[0]), Number(pa[1]) - 1, Number(pa[2]));
+  var ub = Date.UTC(Number(pb[0]), Number(pb[1]) - 1, Number(pb[2]));
+  return Math.round((ub - ua) / 86400000);
+}
+var MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtDate(k) {
+  if (!isValidKey(k)) return '';
+  var p = String(k).split('-');
+  return Number(p[2]) + ' ' + MONTHS_SHORT[Number(p[1]) - 1] + ' ' + p[0];
+}
+
+/* --- Money formatting: Indian digit grouping (lakh, crore) --- */
+function groupIN(intStr) {
+  var s = String(intStr);
+  var neg = '';
+  if (s.charAt(0) === '-') { neg = '-'; s = s.slice(1); }
+  if (s.length <= 3) return neg + s;
+  var last3 = s.slice(-3);
+  var rest = s.slice(0, -3);
+  var parts = [];
+  while (rest.length > 2) { parts.unshift(rest.slice(-2)); rest = rest.slice(0, -2); }
+  if (rest) parts.unshift(rest);
+  return neg + parts.join(',') + ',' + last3;
+}
+function formatMoney(paise, symbol) {
+  var sym = symbol || '₹';
+  var p = Math.round(Number(paise) || 0);
+  var sign = p < 0 ? '-' : '';
+  var abs = Math.abs(p);
+  var rupees = Math.floor(abs / 100);
+  var rem = abs % 100;
+  return sign + sym + groupIN(String(rupees)) + '.' + pad2(rem);
+}
+function formatSignedMoney(paise, symbol) {
+  var p = Math.round(Number(paise) || 0);
+  if (p > 0) return '+' + formatMoney(p, symbol);
+  return formatMoney(p, symbol);
+}
+function moneyPlain(paise) {
+  var p = Math.round(Number(paise) || 0);
+  var sign = p < 0 ? '-' : '';
+  var abs = Math.abs(p);
+  return sign + Math.floor(abs / 100) + '.' + pad2(abs % 100);
+}
+function toPaise(rupees) { return Math.round((Number(rupees) || 0) * 100); }
+function clampPct(x) {
+  var n = Number(x);
+  if (!isFinite(n) || n < 0) return 0;
+  if (n > 100) return 100;
+  return n;
+}
+
+/* --- Amount in words, Indian system (thousand, lakh, crore) --- */
+var ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+var TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function wordsBelow100(n) {
+  if (n < 20) return ONES[n];
+  var t = Math.floor(n / 10), o = n % 10;
+  return TENS[t] + (o ? ' ' + ONES[o] : '');
+}
+function wordsIndian(n) {
+  if (n === 0) return 'zero';
+  var parts = [];
+  if (n >= 10000000) {
+    parts.push(wordsIndian(Math.floor(n / 10000000)) + ' crore');
+    n = n % 10000000;
+  }
+  if (n >= 100000) {
+    parts.push(wordsBelow100(Math.floor(n / 100000)) + ' lakh');
+    n = n % 100000;
+  }
+  if (n >= 1000) {
+    parts.push(wordsBelow100(Math.floor(n / 1000)) + ' thousand');
+    n = n % 1000;
+  }
+  if (n >= 100) {
+    parts.push(ONES[Math.floor(n / 100)] + ' hundred');
+    n = n % 100;
+  }
+  if (n > 0) parts.push(wordsBelow100(n));
+  return parts.join(' ');
+}
+function amountInWords(paise) {
+  var p = Math.round(Math.abs(Number(paise) || 0));
+  var rupees = Math.floor(p / 100);
+  var ps = p % 100;
+  var text;
+  if (rupees === 0 && ps === 0) {
+    text = 'zero rupees';
+  } else if (rupees === 0) {
+    text = wordsBelow100(ps) + ' paise';
+  } else {
+    text = wordsIndian(rupees) + (rupees === 1 ? ' rupee' : ' rupees');
+    if (ps > 0) text += ' and ' + wordsBelow100(ps) + ' paise';
+  }
+  text += ' only';
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/* --- Tax split rule --- */
+function normState(s) { return String(s || '').trim().toLowerCase(); }
+function isSameState(businessState, clientState) {
+  var a = normState(businessState), b = normState(clientState);
+  if (!a || !b) return true;
+  return a === b;
+}
+
+/* --- Invoice totals, all in paise ---
+   Line amount = qty x rate. Line discount comes off before tax.
+   The invoice-level discount is worked out on the total after line
+   discounts, then shared across lines in proportion to each line
+   taxable share (rounding remainder lands on the largest line, so
+   the shares always add up exactly), and tax is charged on what is
+   left. Same-state tax splits into CGST + SGST halves that always
+   add back to the full tax; other-state tax is a single IGST.
+   The grand total rounds to the nearest rupee and the difference
+   is returned as roundOffP so the UI can show it, never hide it. */
+function computeInvoiceTotals(lineItems, invoiceDiscountPct, sameState) {
+  var items = Array.isArray(lineItems) ? lineItems : [];
+  var invPct = clampPct(invoiceDiscountPct);
+  var lines = [];
+  var subtotalP = 0, lineDiscountP = 0, afterLineTotalP = 0;
+  items.forEach(function (li) {
+    var qty = Number(li && li.qty) || 0;
+    if (qty < 0) qty = 0;
+    var rateP = toPaise(li && li.rate);
+    if (rateP < 0) rateP = 0;
+    var discPct = clampPct(li && li.discountPct);
+    var taxPct = clampPct(li && li.taxPct);
+    var amountP = Math.round(qty * rateP);
+    var discP = Math.round(amountP * discPct / 100);
+    var afterP = amountP - discP;
+    lines.push({
+      name: String((li && li.name) || ''), qty: qty, rateP: rateP,
+      discountPct: discPct, taxPct: taxPct,
+      amountP: amountP, discountP: discP, afterP: afterP,
+      invoiceDiscountP: 0, taxableP: afterP, taxP: 0, cgstP: 0, sgstP: 0, igstP: 0
+    });
+    subtotalP += amountP;
+    lineDiscountP += discP;
+    afterLineTotalP += afterP;
+  });
+  var invoiceDiscountP = Math.round(afterLineTotalP * invPct / 100);
+  if (invoiceDiscountP > 0 && afterLineTotalP > 0) {
+    var assigned = 0, biggest = 0;
+    lines.forEach(function (ln, i) {
+      ln.invoiceDiscountP = Math.round(invoiceDiscountP * ln.afterP / afterLineTotalP);
+      assigned += ln.invoiceDiscountP;
+      if (ln.afterP > lines[biggest].afterP) biggest = i;
+    });
+    lines[biggest].invoiceDiscountP += (invoiceDiscountP - assigned);
+  }
+  var taxableP = 0, taxP = 0, cgstP = 0, sgstP = 0, igstP = 0;
+  var taxByRate = {};
+  var taxRateOrder = [];
+  lines.forEach(function (ln) {
+    ln.taxableP = ln.afterP - ln.invoiceDiscountP;
+    ln.taxP = Math.round(ln.taxableP * ln.taxPct / 100);
+    if (sameState) {
+      ln.cgstP = Math.round(ln.taxP / 2);
+      ln.sgstP = ln.taxP - ln.cgstP;
+      ln.igstP = 0;
+    } else {
+      ln.cgstP = 0; ln.sgstP = 0; ln.igstP = ln.taxP;
+    }
+    taxableP += ln.taxableP;
+    taxP += ln.taxP;
+    cgstP += ln.cgstP;
+    sgstP += ln.sgstP;
+    igstP += ln.igstP;
+    var key = String(ln.taxPct);
+    if (!taxByRate[key]) {
+      taxByRate[key] = { taxPct: ln.taxPct, taxableP: 0, taxP: 0, cgstP: 0, sgstP: 0, igstP: 0 };
+      taxRateOrder.push(key);
+    }
+    var bucket = taxByRate[key];
+    bucket.taxableP += ln.taxableP;
+    bucket.taxP += ln.taxP;
+    bucket.cgstP += ln.cgstP;
+    bucket.sgstP += ln.sgstP;
+    bucket.igstP += ln.igstP;
+  });
+  var preRoundP = taxableP + taxP;
+  var totalP = Math.round(preRoundP / 100) * 100;
+  var roundOffP = totalP - preRoundP;
+  return {
+    lines: lines,
+    subtotalP: subtotalP,
+    lineDiscountP: lineDiscountP,
+    invoiceDiscountP: invoiceDiscountP,
+    discountP: lineDiscountP + invoiceDiscountP,
+    taxableP: taxableP,
+    taxP: taxP,
+    cgstP: cgstP,
+    sgstP: sgstP,
+    igstP: igstP,
+    taxByRate: taxRateOrder.map(function (k) { return taxByRate[k]; }),
+    preRoundP: preRoundP,
+    roundOffP: roundOffP,
+    totalP: totalP,
+    words: amountInWords(totalP)
+  };
+}
+function invoiceTotalsFor(inv, business, client) {
+  var same = isSameState(business && business.state, client && client.state);
+  return computeInvoiceTotals(inv && inv.lineItems, inv && inv.invoiceDiscountPct, same);
+}
+
+/* --- Status, overdue, numbering --- */
+function isOverdue(inv, todayK) {
+  return !!inv && inv.status === 'sent' && isValidKey(inv.dueDate) && inv.dueDate < todayK;
+}
+function displayStatus(inv, todayK) {
+  if (isOverdue(inv, todayK)) return 'overdue';
+  return (inv && inv.status) || 'draft';
+}
+function formatInvoiceNumber(prefix, seq) {
+  var s = String(Math.max(1, Math.floor(Number(seq) || 1)));
+  while (s.length < 4) s = '0' + s;
+  return String(prefix || '') + s;
+}
+function maxExistingSeq(invoices, prefix) {
+  var max = 0;
+  var p = String(prefix || '');
+  (invoices || []).forEach(function (inv) {
+    var num = inv && inv.number;
+    if (!num || typeof num !== 'string') return;
+    if (p && num.indexOf(p) !== 0) return;
+    var rest = p ? num.slice(p.length) : num;
+    if (/^\d+$/.test(rest)) {
+      var v = parseInt(rest, 10);
+      if (v > max) max = v;
+    }
+  });
+  return max;
+}
+function nextNumberReuses(invoices, prefix, nextNumber) {
+  var max = maxExistingSeq(invoices, prefix);
+  return max > 0 && Math.floor(Number(nextNumber) || 0) <= max;
+}
+/* Leaving draft for the first time assigns the next number and moves
+   the counter. An invoice that already has a number keeps it and the
+   counter does not move, so re-saving can never burn a number. */
+function markSentTransition(inv, business) {
+  var biz = business || {};
+  var nextInv = {};
+  Object.keys(inv || {}).forEach(function (k) { nextInv[k] = inv[k]; });
+  var nextBiz = {};
+  Object.keys(biz).forEach(function (k) { nextBiz[k] = biz[k]; });
+  nextInv.status = 'sent';
+  if (!nextInv.number) {
+    nextInv.number = formatInvoiceNumber(biz.prefix, biz.nextNumber);
+    nextBiz.nextNumber = (Math.floor(Number(biz.nextNumber) || 1)) + 1;
+  }
+  return { invoice: nextInv, business: nextBiz };
+}
+function duplicateInvoice(inv, newId, todayK, defaultDueDays, nowMs) {
+  var due = addDaysKey(todayK, Math.max(0, Math.floor(Number(defaultDueDays) || 0)));
+  return {
+    id: newId,
+    number: null,
+    clientId: (inv && inv.clientId) || '',
+    issueDate: todayK,
+    dueDate: due,
+    status: 'draft',
+    lineItems: ((inv && inv.lineItems) || []).map(function (li) {
+      return { name: li.name, qty: li.qty, rate: li.rate, taxPct: li.taxPct, discountPct: li.discountPct || 0 };
+    }),
+    invoiceDiscountPct: (inv && inv.invoiceDiscountPct) || 0,
+    notes: (inv && inv.notes) || '',
+    paidDate: null,
+    createdAt: nowMs,
+    updatedAt: nowMs
+  };
+}
+
+/* --- Validation --- */
+function validateInvoice(draft) {
+  var messages = [];
+  var clientError = false, lineError = false;
+  if (!draft || !draft.clientId) {
+    clientError = true;
+    messages.push('Choose a client for this invoice, or add a new client.');
+  }
+  var lines = (draft && draft.lineItems) || [];
+  var validCount = 0;
+  var nameMissing = false, qtyBad = false;
+  lines.forEach(function (li) {
+    var name = String((li && li.name) || '').trim();
+    var qty = Number(li && li.qty) || 0;
+    var rate = Number(li && li.rate) || 0;
+    if (!name && (qty > 0 || rate > 0)) nameMissing = true;
+    if (name && qty <= 0) qtyBad = true;
+    if (name && qty > 0 && rate >= 0) validCount++;
+  });
+  if (validCount === 0) {
+    lineError = true;
+    messages.push('Add at least one item with a name, a quantity above zero and a rate.');
+  } else if (nameMissing) {
+    lineError = true;
+    messages.push('Give every item line a name, or remove the blank line.');
+  } else if (qtyBad) {
+    lineError = true;
+    messages.push('Every item needs a quantity above zero.');
+  }
+  return { ok: messages.length === 0, clientError: clientError, lineError: lineError, messages: messages };
+}
+
+/* --- Home totals and client stats --- */
+function computeHomeTotals(invoices, business, clientsById, todayK) {
+  var out = {
+    outstandingP: 0, outstandingCount: 0,
+    overdueP: 0, overdueCount: 0,
+    paidThisMonthP: 0, paidThisMonthCount: 0
+  };
+  var month = String(todayK).slice(0, 7);
+  (invoices || []).forEach(function (inv) {
+    var client = clientsById ? clientsById[inv.clientId] : null;
+    var total = invoiceTotalsFor(inv, business, client).totalP;
+    if (inv.status === 'sent') {
+      out.outstandingP += total;
+      out.outstandingCount++;
+      if (isOverdue(inv, todayK)) {
+        out.overdueP += total;
+        out.overdueCount++;
+      }
+    } else if (inv.status === 'paid' && isValidKey(inv.paidDate) && String(inv.paidDate).slice(0, 7) === month) {
+      out.paidThisMonthP += total;
+      out.paidThisMonthCount++;
+    }
+  });
+  return out;
+}
+function computeClientStats(clientId, invoices, business, clientsById) {
+  var count = 0, outstandingP = 0;
+  (invoices || []).forEach(function (inv) {
+    if (inv.clientId !== clientId) return;
+    count++;
+    if (inv.status === 'sent') {
+      var client = clientsById ? clientsById[inv.clientId] : null;
+      outstandingP += invoiceTotalsFor(inv, business, client).totalP;
+    }
+  });
+  return { invoiceCount: count, outstandingP: outstandingP };
+}
+function filterInvoices(invoices, filter, search, clientsById, todayK) {
+  var q = String(search || '').trim().toLowerCase();
+  return (invoices || []).filter(function (inv) {
+    var st = displayStatus(inv, todayK);
+    if (filter && filter !== 'all' && st !== filter) return false;
+    if (q) {
+      var client = clientsById ? clientsById[inv.clientId] : null;
+      var hay = ((inv.number || 'draft') + ' ' + ((client && client.name) || '')).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+function sortInvoices(invoices) {
+  return (invoices || []).slice().sort(function (a, b) {
+    if (a.issueDate !== b.issueDate) return a.issueDate < b.issueDate ? 1 : -1;
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+}
+
+/* --- CSV export --- */
+function csvEscape(s) {
+  var v = String(s == null ? '' : s);
+  if (/[",\n]/.test(v)) return '"' + v.replace(/"/g, '""') + '"';
+  return v;
+}
+function statusLabel(inv, todayK) {
+  var st = displayStatus(inv, todayK);
+  return st.charAt(0).toUpperCase() + st.slice(1);
+}
+function buildCsv(invoices, clientsById, business, todayK) {
+  var rows = [['Number', 'Client', 'Issue date', 'Due date', 'Status', 'Subtotal', 'Discount', 'Tax', 'Total', 'Paid date']];
+  var sorted = (invoices || []).slice().sort(function (a, b) {
+    if (a.issueDate !== b.issueDate) return a.issueDate < b.issueDate ? -1 : 1;
+    return (a.createdAt || 0) - (b.createdAt || 0);
+  });
+  sorted.forEach(function (inv) {
+    var client = clientsById ? clientsById[inv.clientId] : null;
+    var t = invoiceTotalsFor(inv, business, client);
+    rows.push([
+      inv.number || 'Draft',
+      (client && client.name) || '',
+      inv.issueDate || '',
+      inv.dueDate || '',
+      statusLabel(inv, todayK),
+      moneyPlain(t.subtotalP),
+      moneyPlain(t.discountP),
+      moneyPlain(t.taxP),
+      moneyPlain(t.totalP),
+      inv.paidDate || ''
+    ]);
+  });
+  return rows.map(function (r) { return r.map(csvEscape).join(','); }).join('\n') + '\n';
+}
+
+/* --- Defaults --- */
+function defaultBusiness() {
+  return {
+    name: '', address: '', phone: '', email: '', gstin: '', state: '',
+    currency: '₹', prefix: 'INV-', nextNumber: 1,
+    defaultTaxPct: 18, defaultDueDays: 15, footerNote: ''
+  };
+}
+function defaultState() {
+  return { business: defaultBusiness(), clients: [], items: [], invoices: [] };
+}
+
+/* --- UI --- */
+var STORE_KEY = 'kovai_invoicemaker_v1';
+var state = loadState();
+var ui = {
+  tab: 'invoices',
+  filter: 'all',
+  search: '',
+  clientSearch: '',
+  selectedId: null,
+  editing: null,
+  editingClientId: null,
+  editingItemId: null,
+  clientSheetReturnToEditor: false,
+  confirmAction: null
+};
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function uid() { return 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function sym() { return state.business.currency || '₹'; }
+function money(p) { return formatMoney(p, sym()); }
+function clientsById() {
+  var map = {};
+  state.clients.forEach(function (c) { map[c.id] = c; });
+  return map;
+}
+function findInvoice(id) {
+  for (var i = 0; i < state.invoices.length; i++) if (state.invoices[i].id === id) return state.invoices[i];
+  return null;
+}
+function findClient(id) {
+  for (var i = 0; i < state.clients.length; i++) if (state.clients[i].id === id) return state.clients[i];
+  return null;
+}
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultState();
+    var parsed = JSON.parse(raw);
+    var s = defaultState();
+    if (parsed && typeof parsed === 'object') {
+      if (parsed.business && typeof parsed.business === 'object') {
+        Object.keys(s.business).forEach(function (k) {
+          if (parsed.business[k] !== undefined) s.business[k] = parsed.business[k];
+        });
+      }
+      if (Array.isArray(parsed.clients)) s.clients = parsed.clients;
+      if (Array.isArray(parsed.items)) s.items = parsed.items;
+      if (Array.isArray(parsed.invoices)) s.invoices = parsed.invoices;
+    }
+    return s;
+  } catch (e) {
+    return defaultState();
+  }
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked: keep running in memory */ }
+}
+function toast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toast._id);
+  toast._id = setTimeout(function () { t.classList.add('hidden'); }, 3000);
+}
+
+/* --- Tabs --- */
+function setTab(tab) {
+  ui.tab = tab;
+  $('viewInvoices').classList.toggle('hidden', tab !== 'invoices');
+  $('viewClients').classList.toggle('hidden', tab !== 'clients');
+  $('viewSettings').classList.toggle('hidden', tab !== 'settings');
+  $('fabBtn').classList.toggle('hidden', tab !== 'invoices');
+  document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+  document.querySelectorAll('.desk-tab').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+  if (tab === 'settings') fillSettingsForm();
+  window.scrollTo(0, 0);
+}
+
+/* --- Invoices home --- */
+function pillHtml(inv, todayK) {
+  var st = displayStatus(inv, todayK);
+  var label = st.charAt(0).toUpperCase() + st.slice(1);
+  return '<span class="pill pill-' + st + '">' + label + '</span>';
+}
+function renderHome() {
+  var todayK = todayKey();
+  var byId = clientsById();
+  var totals = computeHomeTotals(state.invoices, state.business, byId, todayK);
+  $('totalsOutstanding').textContent = money(totals.outstandingP);
+  $('totalsOutstandingSub').textContent = totals.outstandingCount + (totals.outstandingCount === 1 ? ' invoice' : ' invoices');
+  $('totalsOverdue').textContent = money(totals.overdueP);
+  $('totalsOverdueSub').textContent = totals.overdueCount + (totals.overdueCount === 1 ? ' invoice' : ' invoices');
+  $('totalsPaidMonth').textContent = money(totals.paidThisMonthP);
+  $('totalsPaidMonthSub').textContent = totals.paidThisMonthCount + (totals.paidThisMonthCount === 1 ? ' invoice' : ' invoices');
+  $('bizNudge').classList.toggle('hidden', !!String(state.business.name || '').trim());
+
+  var hasAny = state.invoices.length > 0;
+  $('emptyState').classList.toggle('hidden', hasAny);
+  var list = sortInvoices(filterInvoices(state.invoices, ui.filter, ui.search, byId, todayK));
+  $('noMatchNote').classList.toggle('hidden', !(hasAny && list.length === 0));
+
+  var counts = { all: state.invoices.length, draft: 0, sent: 0, overdue: 0, paid: 0 };
+  state.invoices.forEach(function (inv) { counts[displayStatus(inv, todayK)]++; });
+  document.querySelectorAll('#filterChips .chip').forEach(function (chip) {
+    var f = chip.getAttribute('data-filter');
+    var label = f.charAt(0).toUpperCase() + f.slice(1);
+    chip.textContent = label + (counts[f] ? ' (' + counts[f] + ')' : '');
+    chip.classList.toggle('active', ui.filter === f);
+  });
+
+  var html = '';
+  list.forEach(function (inv) {
+    var client = byId[inv.clientId];
+    var t = invoiceTotalsFor(inv, state.business, client);
+    var dueLine = inv.status === 'paid'
+      ? 'Paid ' + fmtDate(inv.paidDate)
+      : (isOverdue(inv, todayK) ? 'Overdue since ' + fmtDate(inv.dueDate) : 'Due ' + fmtDate(inv.dueDate));
+    html += '<button type="button" class="card inv-card' + (ui.selectedId === inv.id ? ' selected' : '') + '" data-open-invoice="' + esc(inv.id) + '">'
+      + '<span class="inv-top"><span><span class="inv-num">' + esc(inv.number || 'Draft') + '</span>'
+      + '<span class="inv-client" style="display:block">' + esc(client ? client.name : 'Client removed') + '</span>'
+      + '<span class="inv-meta" style="display:block">' + esc(fmtDate(inv.issueDate)) + ' · ' + esc(dueLine) + '</span></span>'
+      + '<span style="text-align:right"><span class="inv-total" style="display:block">' + esc(money(t.totalP)) + '</span>'
+      + '<span style="display:block;margin-top:6px">' + pillHtml(inv, todayK) + '</span></span></span>'
+      + '</button>';
+  });
+  $('invoiceList').innerHTML = html;
+}
+
+/* --- Clients --- */
+function renderClients() {
+  var byId = clientsById();
+  var q = ui.clientSearch.trim().toLowerCase();
+  var list = state.clients.filter(function (c) {
+    if (!q) return true;
+    return (c.name + ' ' + (c.state || '')).toLowerCase().indexOf(q) !== -1;
+  }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+  $('clientsEmpty').classList.toggle('hidden', state.clients.length > 0);
+  $('clientsNoMatch').classList.toggle('hidden', !(state.clients.length > 0 && list.length === 0));
+  var html = '';
+  list.forEach(function (c) {
+    var stats = computeClientStats(c.id, state.invoices, state.business, byId);
+    var meta = [c.state, c.phone, c.email].filter(function (x) { return String(x || '').trim(); }).join(' · ');
+    html += '<button type="button" class="card client-card" data-open-client="' + esc(c.id) + '">'
+      + '<span class="client-name" style="display:block">' + esc(c.name) + '</span>'
+      + (meta ? '<span class="client-meta" style="display:block">' + esc(meta) + '</span>' : '')
+      + '<span class="client-stats"><span>Invoices <strong>' + stats.invoiceCount + '</strong></span>'
+      + '<span>Outstanding <strong>' + esc(money(stats.outstandingP)) + '</strong></span></span>'
+      + '</button>';
+  });
+  $('clientList').innerHTML = html;
+}
+
+/* --- Settings --- */
+function fillSettingsForm() {
+  var b = state.business;
+  $('setBizName').value = b.name || '';
+  $('setBizAddress').value = b.address || '';
+  $('setBizPhone').value = b.phone || '';
+  $('setBizEmail').value = b.email || '';
+  $('setBizGstin').value = b.gstin || '';
+  $('setBizState').value = b.state || '';
+  $('setFooterNote').value = b.footerNote || '';
+  $('setCurrency').value = b.currency || '₹';
+  $('setDefaultTax').value = b.defaultTaxPct;
+  $('setDefaultDueDays').value = b.defaultDueDays;
+  $('setPrefix').value = b.prefix || '';
+  $('setNextNumber').value = b.nextNumber;
+  $('settingsError').classList.add('hidden');
+  updateNextNumberHint();
+  renderItems();
+}
+function updateNextNumberHint() {
+  var prefix = $('setPrefix').value;
+  var max = maxExistingSeq(state.invoices, prefix);
+  var hint = $('nextNumberHint');
+  if (max > 0) {
+    hint.textContent = 'Highest number used with this prefix: ' + formatInvoiceNumber(prefix, max) + '. The next number must be above ' + max + ' so numbers are never reused.';
+  } else {
+    hint.textContent = 'The next sent invoice gets ' + formatInvoiceNumber(prefix, Math.max(1, Math.floor(Number($('setNextNumber').value) || 1))) + '. Drafts never use a number.';
+  }
+}
+function saveSettings() {
+  var errBox = $('settingsError');
+  var prefix = $('setPrefix').value;
+  var nextNumber = Math.floor(Number($('setNextNumber').value));
+  var defaultTax = Number($('setDefaultTax').value);
+  var dueDays = Math.floor(Number($('setDefaultDueDays').value));
+  var problems = [];
+  if (!isFinite(nextNumber) || nextNumber < 1) problems.push('Next invoice number must be 1 or more.');
+  else if (nextNumberReuses(state.invoices, prefix, nextNumber)) {
+    problems.push('That next number would reuse ' + formatInvoiceNumber(prefix, nextNumber) + ', which is already on a sent invoice. Pick a number above ' + maxExistingSeq(state.invoices, prefix) + '.');
+  }
+  if (!isFinite(defaultTax) || defaultTax < 0 || defaultTax > 100) problems.push('Default tax must be between 0 and 100.');
+  if (!isFinite(dueDays) || dueDays < 0) problems.push('Payment due days must be 0 or more.');
+  if (problems.length) {
+    errBox.textContent = problems.join(' ');
+    errBox.classList.remove('hidden');
+    $('setNextNumber').classList.toggle('invalid', problems[0].indexOf('number') !== -1);
+    return;
+  }
+  $('setNextNumber').classList.remove('invalid');
+  errBox.classList.add('hidden');
+  state.business = {
+    name: $('setBizName').value.trim(),
+    address: $('setBizAddress').value.trim(),
+    phone: $('setBizPhone').value.trim(),
+    email: $('setBizEmail').value.trim(),
+    gstin: $('setBizGstin').value.trim(),
+    state: $('setBizState').value.trim(),
+    currency: $('setCurrency').value,
+    prefix: prefix,
+    nextNumber: nextNumber,
+    defaultTaxPct: defaultTax,
+    defaultDueDays: dueDays,
+    footerNote: $('setFooterNote').value.trim()
+  };
+  saveState();
+  renderHome();
+  renderClients();
+  toast('Settings saved.');
+}
+
+/* --- Saved items (settings list) --- */
+function renderItems() {
+  var html = '';
+  state.items.forEach(function (it) {
+    var meta = money(toPaise(it.defaultRate)) + (it.unit ? ' per ' + it.unit : '') + ' · Tax ' + (Number(it.taxPct) || 0) + '%';
+    html += '<div class="item-row"><div class="item-main"><div class="item-name">' + esc(it.name) + '</div>'
+      + '<div class="item-meta">' + esc(meta) + '</div></div>'
+      + '<button class="btn btn-small btn-ghost" type="button" data-edit-item="' + esc(it.id) + '">Edit</button>'
+      + '<button class="btn btn-small btn-ghost" type="button" data-delete-item="' + esc(it.id) + '">Delete</button></div>';
+  });
+  $('itemsList').innerHTML = html;
+  $('itemsEmpty').classList.toggle('hidden', state.items.length > 0);
+}
+
+/* --- Client sheet --- */
+function openClientSheet(clientId, returnToEditor) {
+  ui.editingClientId = clientId || null;
+  ui.clientSheetReturnToEditor = !!returnToEditor;
+  var c = clientId ? findClient(clientId) : null;
+  $('clientDialogTitle').textContent = c ? 'Edit client' : 'Add client';
+  $('clName').value = c ? c.name : '';
+  $('clAddress').value = c ? (c.address || '') : '';
+  $('clPhone').value = c ? (c.phone || '') : '';
+  $('clEmail').value = c ? (c.email || '') : '';
+  $('clGstin').value = c ? (c.gstin || '') : '';
+  $('clState').value = c ? (c.state || '') : '';
+  $('clError').classList.add('hidden');
+  $('clName').classList.remove('invalid');
+  $('clDeleteBtn').classList.toggle('hidden', !c);
+  $('clientDialog').showModal();
+}
+function saveClient() {
+  var name = $('clName').value.trim();
+  var errBox = $('clError');
+  if (!name) {
+    errBox.textContent = 'Give the client a name so invoices can be addressed to them.';
+    errBox.classList.remove('hidden');
+    $('clName').classList.add('invalid');
+    $('clName').focus();
+    return;
+  }
+  $('clName').classList.remove('invalid');
+  var data = {
+    name: name,
+    address: $('clAddress').value.trim(),
+    phone: $('clPhone').value.trim(),
+    email: $('clEmail').value.trim(),
+    gstin: $('clGstin').value.trim(),
+    state: $('clState').value.trim()
+  };
+  var savedId;
+  if (ui.editingClientId) {
+    var existing = findClient(ui.editingClientId);
+    if (existing) Object.keys(data).forEach(function (k) { existing[k] = data[k]; });
+    savedId = ui.editingClientId;
+    toast('Client updated.');
+  } else {
+    savedId = uid();
+    data.id = savedId;
+    state.clients.push(data);
+    toast('Client added.');
+  }
+  saveState();
+  $('clientDialog').close();
+  renderClients();
+  if (ui.clientSheetReturnToEditor && ui.editing) {
+    fillClientSelect(savedId);
+    updateEditorTotals();
+  }
+  if (ui.selectedId) renderView(ui.selectedId);
+}
+function deleteClient() {
+  var c = findClient(ui.editingClientId);
+  if (!c) return;
+  var used = state.invoices.some(function (inv) { return inv.clientId === c.id; });
+  var errBox = $('clError');
+  if (used) {
+    errBox.textContent = c.name + ' already has invoices, so the client cannot be deleted. Invoices must keep the client they were sent to. You can edit the details instead.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  state.clients = state.clients.filter(function (x) { return x.id !== c.id; });
+  saveState();
+  $('clientDialog').close();
+  renderClients();
+  toast('Client deleted.');
+}
+
+/* --- Saved item sheet --- */
+function openItemSheet(itemId) {
+  ui.editingItemId = itemId || null;
+  var it = null;
+  state.items.forEach(function (x) { if (x.id === itemId) it = x; });
+  $('itemDialogTitle').textContent = it ? 'Edit saved item' : 'Add saved item';
+  $('itName').value = it ? it.name : '';
+  $('itRate').value = it ? it.defaultRate : '';
+  $('itTax').value = it ? it.taxPct : state.business.defaultTaxPct;
+  $('itUnit').value = it ? (it.unit || '') : '';
+  $('itError').classList.add('hidden');
+  $('itName').classList.remove('invalid');
+  $('itemDialog').showModal();
+}
+function saveItem() {
+  var name = $('itName').value.trim();
+  var errBox = $('itError');
+  if (!name) {
+    errBox.textContent = 'Give the saved item a name.';
+    errBox.classList.remove('hidden');
+    $('itName').classList.add('invalid');
+    $('itName').focus();
+    return;
+  }
+  var rate = Number($('itRate').value);
+  var tax = Number($('itTax').value);
+  if (!isFinite(rate) || rate < 0) {
+    errBox.textContent = 'Default rate must be 0 or more.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  if (!isFinite(tax) || tax < 0 || tax > 100) {
+    errBox.textContent = 'Tax must be between 0 and 100.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  var data = { name: name, defaultRate: rate, taxPct: tax, unit: $('itUnit').value.trim() };
+  if (ui.editingItemId) {
+    state.items.forEach(function (x) { if (x.id === ui.editingItemId) Object.keys(data).forEach(function (k) { x[k] = data[k]; }); });
+    toast('Saved item updated.');
+  } else {
+    data.id = uid();
+    state.items.push(data);
+    toast('Saved item added.');
+  }
+  saveState();
+  $('itemDialog').close();
+  renderItems();
+}
+
+/* --- Confirm sheet --- */
+function openConfirm(title, body, yesLabel, action) {
+  $('confirmTitle').textContent = title;
+  $('confirmBody').textContent = body;
+  var yes = $('confirmYesBtn');
+  if (action) {
+    yes.textContent = yesLabel || 'Yes, continue';
+    yes.classList.remove('hidden');
+    $('confirmCancelBtn').textContent = 'Cancel';
+  } else {
+    yes.classList.add('hidden');
+    $('confirmCancelBtn').textContent = 'Got it';
+  }
+  ui.confirmAction = action || null;
+  $('confirmDialog').showModal();
+}
+
+/* --- Detail pane --- */
+function showDetail(which) {
+  $('detailPlaceholder').classList.toggle('hidden', which !== 'placeholder');
+  $('editorPanel').classList.toggle('hidden', which !== 'editor');
+  $('viewPanel').classList.toggle('hidden', which !== 'view');
+  $('detailPane').classList.toggle('open', which !== 'placeholder');
+  if (which !== 'placeholder') $('detailPane').scrollTop = 0;
+}
+function closeDetail() {
+  ui.selectedId = null;
+  ui.editing = null;
+  showDetail('placeholder');
+  renderHome();
+}
+
+/* --- Editor --- */
+function blankLine() {
+  return { name: '', qty: 1, rate: '', taxPct: state.business.defaultTaxPct, discountPct: 0 };
+}
+function openEditor(invoiceId) {
+  var inv = invoiceId ? findInvoice(invoiceId) : null;
+  var todayK = todayKey();
+  if (inv) {
+    ui.editing = {
+      id: inv.id,
+      number: inv.number,
+      status: inv.status,
+      clientId: inv.clientId,
+      issueDate: inv.issueDate,
+      dueDate: inv.dueDate,
+      lineItems: inv.lineItems.map(function (li) {
+        return { name: li.name, qty: li.qty, rate: li.rate, taxPct: li.taxPct, discountPct: li.discountPct || 0 };
+      }),
+      invoiceDiscountPct: inv.invoiceDiscountPct || 0,
+      notes: inv.notes || ''
+    };
+    ui.selectedId = inv.id;
+  } else {
+    ui.editing = {
+      id: null,
+      number: null,
+      status: 'draft',
+      clientId: '',
+      issueDate: todayK,
+      dueDate: addDaysKey(todayK, state.business.defaultDueDays),
+      lineItems: [blankLine()],
+      invoiceDiscountPct: 0,
+      notes: ''
+    };
+    ui.selectedId = null;
+  }
+  $('editorTitle').textContent = inv ? (inv.number ? 'Edit invoice ' + inv.number : 'Edit draft') : 'New invoice';
+  $('edNumberLabel').textContent = ui.editing.number ? 'Invoice ' + ui.editing.number : 'Draft, no number yet. A number is given when you mark it sent.';
+  var bizName = String(state.business.name || '').trim();
+  $('edBizPreview').textContent = bizName
+    ? 'From ' + bizName + (state.business.state ? ', ' + state.business.state : '')
+    : 'From Your business name. Add your business details in Settings so the invoice shows them.';
+  fillClientSelect(ui.editing.clientId);
+  $('edIssueDate').value = ui.editing.issueDate;
+  $('edDueDate').value = ui.editing.dueDate;
+  $('edInvDiscount').value = ui.editing.invoiceDiscountPct || '';
+  $('edNotes').value = ui.editing.notes;
+  $('edError').classList.add('hidden');
+  $('edSaveDraftBtn').textContent = ui.editing.status === 'sent' ? 'Save changes' : 'Save draft';
+  $('edMarkSentBtn').classList.toggle('hidden', ui.editing.status === 'sent');
+  renderEditorLines();
+  updateEditorTotals();
+  showDetail('editor');
+  renderHome();
+}
+function fillClientSelect(selectedId) {
+  var sel = $('edClientSelect');
+  var html = '<option value="">Choose a client</option>';
+  state.clients.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); }).forEach(function (c) {
+    html += '<option value="' + esc(c.id) + '"' + (c.id === selectedId ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+  });
+  sel.innerHTML = html;
+  sel.value = selectedId || '';
+}
+function lineRowHtml(li, idx) {
+  return '<div class="line-row" data-line-row="' + idx + '">'
+    + '<div class="line-grid">'
+    + '<div class="field line-name-field"><label for="liName' + idx + '">Item name</label>'
+    + '<input class="text-input li-name" id="liName' + idx + '" type="text" placeholder="e.g. Website design" value="' + esc(li.name) + '" /></div>'
+    + '<div class="field"><label for="liQty' + idx + '">Qty</label>'
+    + '<input class="text-input li-qty" id="liQty' + idx + '" type="number" min="0" step="any" inputmode="decimal" value="' + esc(li.qty) + '" /></div>'
+    + '<div class="field"><label for="liRate' + idx + '">Rate (' + esc(sym()) + ')</label>'
+    + '<input class="text-input li-rate" id="liRate' + idx + '" type="number" min="0" step="any" inputmode="decimal" placeholder="0" value="' + esc(li.rate) + '" /></div>'
+    + '<div class="field"><label for="liTax' + idx + '">Tax (%)</label>'
+    + '<input class="text-input li-tax" id="liTax' + idx + '" type="number" min="0" max="100" step="any" inputmode="decimal" value="' + esc(li.taxPct) + '" /></div>'
+    + '<div class="field"><label for="liDisc' + idx + '">Discount (%)</label>'
+    + '<input class="text-input li-disc" id="liDisc' + idx + '" type="number" min="0" max="100" step="any" inputmode="decimal" value="' + esc(li.discountPct || 0) + '" /></div>'
+    + '</div>'
+    + '<div class="line-foot"><span class="line-amount"><span>Line total </span><span class="li-amount">₹0.00</span></span>'
+    + '<button class="remove-btn" type="button" data-remove-line="' + idx + '">Remove</button></div>'
+    + '</div>';
+}
+function renderEditorLines() {
+  $('edLines').innerHTML = ui.editing.lineItems.map(lineRowHtml).join('');
+}
+function readEditorDraft() {
+  var rows = document.querySelectorAll('#edLines .line-row');
+  var lines = [];
+  rows.forEach(function (row) {
+    lines.push({
+      name: row.querySelector('.li-name').value,
+      qty: row.querySelector('.li-qty').value,
+      rate: row.querySelector('.li-rate').value,
+      taxPct: row.querySelector('.li-tax').value,
+      discountPct: row.querySelector('.li-disc').value
+    });
+  });
+  return {
+    clientId: $('edClientSelect').value,
+    issueDate: $('edIssueDate').value,
+    dueDate: $('edDueDate').value,
+    lineItems: lines,
+    invoiceDiscountPct: $('edInvDiscount').value,
+    notes: $('edNotes').value
+  };
+}
+function updateEditorTotals() {
+  if (!ui.editing) return;
+  var draft = readEditorDraft();
+  var client = findClient(draft.clientId);
+  var same = isSameState(state.business.state, client ? client.state : '');
+  var t = computeInvoiceTotals(draft.lineItems, draft.invoiceDiscountPct, same);
+  var rows = document.querySelectorAll('#edLines .line-row');
+  rows.forEach(function (row, i) {
+    var cell = row.querySelector('.li-amount');
+    if (cell && t.lines[i]) cell.textContent = money(t.lines[i].taxableP + t.lines[i].taxP);
+  });
+  $('tSubtotal').textContent = money(t.subtotalP);
+  $('tLineDiscountRow').classList.toggle('hidden', t.lineDiscountP <= 0);
+  $('tLineDiscount').textContent = '-' + money(t.lineDiscountP);
+  $('tInvDiscountRow').classList.toggle('hidden', t.invoiceDiscountP <= 0);
+  $('tInvDiscount').textContent = '-' + money(t.invoiceDiscountP);
+  $('tTaxable').textContent = money(t.taxableP);
+  $('tCgstRow').classList.toggle('hidden', !(same && t.taxP > 0));
+  $('tSgstRow').classList.toggle('hidden', !(same && t.taxP > 0));
+  $('tIgstRow').classList.toggle('hidden', !(!same && t.taxP > 0));
+  $('tCgst').textContent = money(t.cgstP);
+  $('tSgst').textContent = money(t.sgstP);
+  $('tIgst').textContent = money(t.igstP);
+  $('tRoundOff').textContent = formatSignedMoney(t.roundOffP, sym());
+  $('tGrand').textContent = money(t.totalP);
+  $('tWords').textContent = t.totalP > 0 ? t.words : '';
+}
+function saveEditor(mode) {
+  var draft = readEditorDraft();
+  var check = validateInvoice(draft);
+  var errBox = $('edError');
+  $('edClientSelect').classList.toggle('invalid', check.clientError);
+  if (!check.ok) {
+    errBox.textContent = check.messages.join(' ');
+    errBox.classList.remove('hidden');
+    if (check.clientError) $('edClientSelect').focus();
+    return;
+  }
+  errBox.classList.add('hidden');
+  var cleanLines = draft.lineItems
+    .filter(function (li) { return String(li.name).trim(); })
+    .map(function (li) {
+      return {
+        name: String(li.name).trim(),
+        qty: Number(li.qty) || 0,
+        rate: Number(li.rate) || 0,
+        taxPct: clampPct(li.taxPct),
+        discountPct: clampPct(li.discountPct)
+      };
+    });
+  var now = Date.now();
+  var inv;
+  if (ui.editing.id) {
+    inv = findInvoice(ui.editing.id);
+    inv.clientId = draft.clientId;
+    inv.issueDate = isValidKey(draft.issueDate) ? draft.issueDate : todayKey();
+    inv.dueDate = isValidKey(draft.dueDate) ? draft.dueDate : inv.issueDate;
+    inv.lineItems = cleanLines;
+    inv.invoiceDiscountPct = clampPct(draft.invoiceDiscountPct);
+    inv.notes = draft.notes.trim();
+    inv.updatedAt = now;
+  } else {
+    inv = {
+      id: uid(),
+      number: null,
+      clientId: draft.clientId,
+      issueDate: isValidKey(draft.issueDate) ? draft.issueDate : todayKey(),
+      dueDate: isValidKey(draft.dueDate) ? draft.dueDate : todayKey(),
+      status: 'draft',
+      lineItems: cleanLines,
+      invoiceDiscountPct: clampPct(draft.invoiceDiscountPct),
+      notes: draft.notes.trim(),
+      paidDate: null,
+      createdAt: now,
+      updatedAt: now
+    };
+    state.invoices.push(inv);
+  }
+  if (mode === 'sent') {
+    var moved = markSentTransition(inv, state.business);
+    inv.status = moved.invoice.status;
+    inv.number = moved.invoice.number;
+    state.business = moved.business;
+    inv.updatedAt = Date.now();
+    saveState();
+    toast('Invoice ' + inv.number + ' marked sent.');
+  } else {
+    saveState();
+    toast(inv.status === 'sent' ? 'Invoice ' + inv.number + ' updated.' : 'Draft saved.');
+  }
+  ui.editing = null;
+  ui.selectedId = inv.id;
+  renderHome();
+  renderClients();
+  renderView(inv.id);
+}
+
+/* --- Invoice document --- */
+function partyLines(p, isBusiness) {
+  var lines = [];
+  if (p && p.address) lines.push(esc(p.address).replace(/\n/g, '<br />'));
+  var contact = [p && p.phone, p && p.email].filter(function (x) { return String(x || '').trim(); }).join(' · ');
+  if (contact) lines.push(esc(contact));
+  if (p && p.state) lines.push('State: ' + esc(p.state));
+  if (p && p.gstin) lines.push('GSTIN: ' + esc(p.gstin));
+  if (!lines.length && isBusiness) lines.push('Add your details in Settings');
+  return lines.join('<br />');
+}
+function buildDocHtml(inv) {
+  var client = findClient(inv.clientId);
+  var biz = state.business;
+  var t = invoiceTotalsFor(inv, biz, client);
+  var same = isSameState(biz.state, client ? client.state : '');
+  var kind = String(biz.gstin || '').trim() ? 'Tax Invoice' : 'Invoice';
+  var bizName = String(biz.name || '').trim() || 'Your business name';
+  var rows = '';
+  t.lines.forEach(function (ln, i) {
+    rows += '<tr><td>' + (i + 1) + '</td><td>' + esc(ln.name)
+      + (ln.discountPct > 0 ? '<br /><span style="color:#7887A5;font-size:11px">Discount ' + esc(ln.discountPct) + '%</span>' : '')
+      + '</td><td class="num">' + esc(ln.qty) + '</td><td class="num">' + esc(money(ln.rateP)) + '</td>'
+      + '<td class="num">' + esc(ln.taxPct) + '%</td><td class="num">' + esc(money(ln.taxableP + ln.taxP)) + '</td></tr>';
+  });
+  var taxRows = '';
+  if (t.taxP > 0) {
+    t.taxByRate.forEach(function (b) {
+      if (b.taxPct <= 0) return;
+      if (same) {
+        taxRows += '<div class="t-row"><span class="t-lab">CGST ' + esc(b.taxPct / 2) + '% on ' + esc(money(b.taxableP)) + '</span><span>' + esc(money(b.cgstP)) + '</span></div>'
+          + '<div class="t-row"><span class="t-lab">SGST ' + esc(b.taxPct / 2) + '% on ' + esc(money(b.taxableP)) + '</span><span>' + esc(money(b.sgstP)) + '</span></div>';
+      } else {
+        taxRows += '<div class="t-row"><span class="t-lab">IGST ' + esc(b.taxPct) + '% on ' + esc(money(b.taxableP)) + '</span><span>' + esc(money(b.igstP)) + '</span></div>';
+      }
+    });
+  }
+  var balance = inv.status === 'paid' ? 0 : t.totalP;
+  var html = '<div class="doc">'
+    + '<div class="doc-head"><div><div class="doc-biz-name">' + esc(bizName) + '</div>'
+    + '<div class="doc-biz-lines">' + partyLines(biz, true) + '</div></div>'
+    + '<div class="doc-title"><div class="doc-kind">' + kind + '</div>'
+    + '<div class="doc-num">' + esc(inv.number || 'Draft') + '</div>'
+    + '<div class="doc-dates">Issued ' + esc(fmtDate(inv.issueDate)) + '<br />Due ' + esc(fmtDate(inv.dueDate)) + '</div></div></div>'
+    + '<div class="doc-parties"><div class="doc-party"><h3>Billed to</h3><div class="p-name">' + esc(client ? client.name : 'Client removed') + '</div>'
+    + '<div class="p-lines">' + partyLines(client, false) + '</div></div>'
+    + '<div class="doc-party"><h3>Status</h3><div class="p-name">' + esc(statusLabel(inv, todayKey())) + '</div>'
+    + '<div class="p-lines">' + (inv.status === 'paid' ? 'Paid on ' + esc(fmtDate(inv.paidDate)) : 'Balance due ' + esc(money(balance))) + '</div>'
+    + (inv.status === 'paid' ? '<span class="doc-paid-stamp">Paid</span>' : '')
+    + '</div></div>'
+    + '<table><thead><tr><th>#</th><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Tax</th><th class="num">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>'
+    + '<div class="doc-bottom"><div>'
+    + '<p class="doc-words"><strong>Amount in words:</strong> ' + esc(t.words) + '</p>'
+    + (inv.notes ? '<p class="doc-notes"><strong>Notes:</strong> ' + esc(inv.notes) + '</p>' : '')
+    + '</div><div class="doc-totals">'
+    + '<div class="t-row"><span class="t-lab">Subtotal</span><span>' + esc(money(t.subtotalP)) + '</span></div>'
+    + (t.lineDiscountP > 0 ? '<div class="t-row"><span class="t-lab">Item discounts</span><span>-' + esc(money(t.lineDiscountP)) + '</span></div>' : '')
+    + (t.invoiceDiscountP > 0 ? '<div class="t-row"><span class="t-lab">Invoice discount ' + esc(clampPct(inv.invoiceDiscountPct)) + '%</span><span>-' + esc(money(t.invoiceDiscountP)) + '</span></div>' : '')
+    + '<div class="t-row"><span class="t-lab">Taxable amount</span><span>' + esc(money(t.taxableP)) + '</span></div>'
+    + taxRows
+    + '<div class="t-row"><span class="t-lab">Round off</span><span>' + esc(formatSignedMoney(t.roundOffP, sym())) + '</span></div>'
+    + '<div class="t-row grand"><span class="t-lab">Grand total</span><span>' + esc(money(t.totalP)) + '</span></div>'
+    + '<div class="t-row"><span class="t-lab">Balance due</span><span>' + esc(money(balance)) + '</span></div>'
+    + '</div></div>'
+    + (biz.footerNote ? '<div class="doc-footer">' + esc(biz.footerNote) + '</div>' : '')
+    + '</div>';
+  return html;
+}
+function renderView(invoiceId) {
+  var inv = findInvoice(invoiceId);
+  if (!inv) { closeDetail(); return; }
+  ui.selectedId = inv.id;
+  var todayK = todayKey();
+  $('viewTitle').textContent = inv.number ? 'Invoice ' + inv.number : 'Draft invoice';
+  var st = displayStatus(inv, todayK);
+  var pill = $('viewStatusPill');
+  pill.className = 'pill pill-' + st;
+  pill.textContent = st.charAt(0).toUpperCase() + st.slice(1);
+  var docHtml = buildDocHtml(inv);
+  $('viewDoc').innerHTML = docHtml;
+  $('printArea').innerHTML = docHtml;
+  $('viewMarkSentBtn').classList.toggle('hidden', inv.status !== 'draft');
+  $('viewMarkPaidBtn').classList.toggle('hidden', inv.status !== 'sent');
+  $('viewEditBtn').classList.toggle('hidden', inv.status === 'paid');
+  $('viewDeleteBtn').classList.toggle('hidden', inv.status === 'paid');
+  showDetail('view');
+  renderHome();
+}
+
+/* --- Invoice actions --- */
+function markSent(id) {
+  var inv = findInvoice(id);
+  if (!inv || inv.status !== 'draft') return;
+  var moved = markSentTransition(inv, state.business);
+  inv.status = moved.invoice.status;
+  inv.number = moved.invoice.number;
+  inv.updatedAt = Date.now();
+  state.business = moved.business;
+  saveState();
+  renderHome();
+  renderClients();
+  renderView(id);
+  toast('Invoice ' + inv.number + ' marked sent.');
+}
+function markPaid(id) {
+  var inv = findInvoice(id);
+  if (!inv || inv.status !== 'sent') return;
+  inv.status = 'paid';
+  inv.paidDate = todayKey();
+  inv.updatedAt = Date.now();
+  saveState();
+  renderHome();
+  renderClients();
+  renderView(id);
+  toast('Invoice ' + inv.number + ' marked paid. Nice work.');
+}
+function duplicate(id) {
+  var inv = findInvoice(id);
+  if (!inv) return;
+  var copy = duplicateInvoice(inv, uid(), todayKey(), state.business.defaultDueDays, Date.now());
+  state.invoices.push(copy);
+  saveState();
+  renderHome();
+  renderClients();
+  toast('Copied as a new draft. Check the dates, then mark it sent when ready.');
+  openEditor(copy.id);
+}
+function deleteInvoice(id) {
+  var inv = findInvoice(id);
+  if (!inv) return;
+  if (inv.number) {
+    openConfirm('This invoice cannot be deleted',
+      'Invoice ' + inv.number + ' already has a number, so it cannot be deleted. Numbered invoices stay in your records so numbers are never reused. You can mark it paid, or leave it sent.',
+      null, null);
+    return;
+  }
+  openConfirm('Delete this draft?', 'This draft has no number yet, so deleting it is safe. This cannot be undone.', 'Delete draft', function () {
+    state.invoices = state.invoices.filter(function (x) { return x.id !== id; });
+    saveState();
+    closeDetail();
+    renderClients();
+    toast('Draft deleted.');
+  });
+}
+
+/* --- CSV export --- */
+function exportCsv() {
+  if (!state.invoices.length) {
+    toast('No invoices to export yet. Create one first.');
+    return;
+  }
+  var csv = buildCsv(state.invoices, clientsById(), state.business, todayKey());
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'invoicemaker-invoices.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  toast('CSV downloaded with ' + state.invoices.length + ' invoices.');
+}
+
+/* --- Saved items picker --- */
+function openSavedPicker() {
+  var html = '';
+  state.items.forEach(function (it) {
+    var meta = money(toPaise(it.defaultRate)) + (it.unit ? ' per ' + it.unit : '') + ' · Tax ' + (Number(it.taxPct) || 0) + '%';
+    html += '<button type="button" class="saved-pick" data-pick-item="' + esc(it.id) + '"><span class="item-name" style="display:block">' + esc(it.name) + '</span><span class="item-meta" style="display:block">' + esc(meta) + '</span></button>';
+  });
+  $('savedItemsList').innerHTML = html;
+  $('savedItemsEmpty').classList.toggle('hidden', state.items.length > 0);
+  $('savedItemsDialog').showModal();
+}
+
+/* --- Wiring --- */
+document.querySelectorAll('.tab-btn, .desk-tab').forEach(function (b) {
+  b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+});
+$('searchInput').addEventListener('input', function () { ui.search = this.value; renderHome(); });
+$('filterChips').addEventListener('click', function (e) {
+  var chip = e.target.closest('[data-filter]');
+  if (!chip) return;
+  ui.filter = chip.getAttribute('data-filter');
+  renderHome();
+});
+$('invoiceList').addEventListener('click', function (e) {
+  var card = e.target.closest('[data-open-invoice]');
+  if (card) renderView(card.getAttribute('data-open-invoice'));
+});
+function startNewInvoice() { setTab('invoices'); openEditor(null); }
+$('newInvoiceBtn').addEventListener('click', startNewInvoice);
+$('fabBtn').addEventListener('click', startNewInvoice);
+$('emptyNewBtn').addEventListener('click', startNewInvoice);
+$('placeholderNewBtn').addEventListener('click', startNewInvoice);
+$('emptySettingsBtn').addEventListener('click', function () { setTab('settings'); });
+$('bizNudgeBtn').addEventListener('click', function () { setTab('settings'); });
+
+$('edCloseBtn').addEventListener('click', closeDetail);
+$('viewCloseBtn').addEventListener('click', closeDetail);
+$('edAddLineBtn').addEventListener('click', function () {
+  ui.editing.lineItems = readEditorDraft().lineItems;
+  ui.editing.lineItems.push(blankLine());
+  renderEditorLines();
+  updateEditorTotals();
+});
+$('edAddSavedBtn').addEventListener('click', openSavedPicker);
+$('savedItemsCloseBtn').addEventListener('click', function () { $('savedItemsDialog').close(); });
+$('savedItemsList').addEventListener('click', function (e) {
+  var pick = e.target.closest('[data-pick-item]');
+  if (!pick) return;
+  var it = null;
+  state.items.forEach(function (x) { if (x.id === pick.getAttribute('data-pick-item')) it = x; });
+  if (!it) return;
+  ui.editing.lineItems = readEditorDraft().lineItems;
+  var onlyBlank = ui.editing.lineItems.length === 1 && !String(ui.editing.lineItems[0].name).trim();
+  var line = { name: it.name, qty: 1, rate: it.defaultRate, taxPct: it.taxPct, discountPct: 0 };
+  if (onlyBlank) ui.editing.lineItems[0] = line;
+  else ui.editing.lineItems.push(line);
+  $('savedItemsDialog').close();
+  renderEditorLines();
+  updateEditorTotals();
+});
+$('edLines').addEventListener('input', updateEditorTotals);
+$('edLines').addEventListener('click', function (e) {
+  var rm = e.target.closest('[data-remove-line]');
+  if (!rm) return;
+  ui.editing.lineItems = readEditorDraft().lineItems;
+  ui.editing.lineItems.splice(Number(rm.getAttribute('data-remove-line')), 1);
+  if (!ui.editing.lineItems.length) ui.editing.lineItems.push(blankLine());
+  renderEditorLines();
+  updateEditorTotals();
+});
+$('edClientSelect').addEventListener('change', function () {
+  this.classList.remove('invalid');
+  updateEditorTotals();
+});
+$('edInvDiscount').addEventListener('input', updateEditorTotals);
+$('edAddClientBtn').addEventListener('click', function () { openClientSheet(null, true); });
+$('edSaveDraftBtn').addEventListener('click', function () { saveEditor('draft'); });
+$('edMarkSentBtn').addEventListener('click', function () { saveEditor('sent'); });
+
+$('viewPrintBtn').addEventListener('click', function () {
+  if (ui.selectedId) {
+    var inv = findInvoice(ui.selectedId);
+    if (inv) $('printArea').innerHTML = buildDocHtml(inv);
+  }
+  window.print();
+});
+$('viewMarkSentBtn').addEventListener('click', function () { markSent(ui.selectedId); });
+$('viewMarkPaidBtn').addEventListener('click', function () { markPaid(ui.selectedId); });
+$('viewEditBtn').addEventListener('click', function () { openEditor(ui.selectedId); });
+$('viewDuplicateBtn').addEventListener('click', function () { duplicate(ui.selectedId); });
+$('viewDeleteBtn').addEventListener('click', function () { deleteInvoice(ui.selectedId); });
+
+$('addClientBtn').addEventListener('click', function () { openClientSheet(null, false); });
+$('clientsEmptyAddBtn').addEventListener('click', function () { openClientSheet(null, false); });
+$('clientSearch').addEventListener('input', function () { ui.clientSearch = this.value; renderClients(); });
+$('clientList').addEventListener('click', function (e) {
+  var card = e.target.closest('[data-open-client]');
+  if (card) openClientSheet(card.getAttribute('data-open-client'), false);
+});
+$('clSaveBtn').addEventListener('click', saveClient);
+$('clCancelBtn').addEventListener('click', function () { $('clientDialog').close(); });
+$('clDeleteBtn').addEventListener('click', deleteClient);
+
+$('addItemBtn').addEventListener('click', function () { openItemSheet(null); });
+$('itSaveBtn').addEventListener('click', saveItem);
+$('itCancelBtn').addEventListener('click', function () { $('itemDialog').close(); });
+$('itemsList').addEventListener('click', function (e) {
+  var edit = e.target.closest('[data-edit-item]');
+  var del = e.target.closest('[data-delete-item]');
+  if (edit) openItemSheet(edit.getAttribute('data-edit-item'));
+  if (del) {
+    var id = del.getAttribute('data-delete-item');
+    var it = null;
+    state.items.forEach(function (x) { if (x.id === id) it = x; });
+    openConfirm('Delete saved item?', 'Remove ' + (it ? it.name : 'this item') + ' from your saved items? Invoices that already use it keep their lines.', 'Delete item', function () {
+      state.items = state.items.filter(function (x) { return x.id !== id; });
+      saveState();
+      renderItems();
+      toast('Saved item deleted.');
+    });
+  }
+});
+
+$('saveSettingsBtn').addEventListener('click', saveSettings);
+$('setPrefix').addEventListener('input', updateNextNumberHint);
+$('setNextNumber').addEventListener('input', updateNextNumberHint);
+$('exportCsvBtn').addEventListener('click', exportCsv);
+$('resetBtn').addEventListener('click', function () {
+  openConfirm('Reset all data?', 'This deletes your business details, clients, saved items and every invoice on this device. This cannot be undone.', 'Reset everything', function () {
+    state = defaultState();
+    saveState();
+    closeDetail();
+    renderHome();
+    renderClients();
+    fillSettingsForm();
+    toast('All data cleared. Your first invoice starts here.');
+  });
+});
+$('confirmCancelBtn').addEventListener('click', function () { $('confirmDialog').close(); });
+$('confirmYesBtn').addEventListener('click', function () {
+  var action = ui.confirmAction;
+  $('confirmDialog').close();
+  if (action) action();
+});
+document.querySelectorAll('dialog.sheet').forEach(function (d) {
+  d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+});
+
+/* --- Install prompt and service worker --- */
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  $('installBtn').classList.remove('hidden');
+});
+$('installBtn').addEventListener('click', function () {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function () {
+    deferredPrompt = null;
+    $('installBtn').classList.add('hidden');
+  });
+});
+window.addEventListener('appinstalled', function () {
+  $('installedBadge').classList.add('show');
+  $('installBtn').classList.add('hidden');
+});
+if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+  $('installedBadge').classList.add('show');
+}
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+
+/* --- First render --- */
+renderHome();
+renderClients();
+fillSettingsForm();
+</script>
+</body>
+</html>
