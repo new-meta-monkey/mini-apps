@@ -50,6 +50,7 @@
         { "@type": "MobileApplication", "name": "BillBuddy", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/billbuddy/" },
         { "@type": "MobileApplication", "name": "FocusPop", "applicationCategory": "ProductivityApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/focuspop/" },
         { "@type": "MobileApplication", "name": "InvoiceMaker", "applicationCategory": "BusinessApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/invoicemaker/" },
+        { "@type": "MobileApplication", "name": "SavingsCalc", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/savingscalc/" },
         { "@type": "MobileApplication", "name": "ShopPulse", "applicationCategory": "BusinessApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/shop-pulse/" },
         { "@type": "MobileApplication", "name": "ChitManager", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/chit-manager/" },
         { "@type": "MobileApplication", "name": "Family Doc Vault", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/family-doc-vault/" },
@@ -540,6 +541,7 @@
       <p><strong>BillBuddy</strong> - Money. Bills and subscriptions tracker. See what is overdue, what is due this week and what each bill costs over a year, with mark paid, payment history and CSV export. <a href="./billbuddy/">Open BillBuddy</a></p>
       <p><strong>FocusPop</strong> - Focus &amp; Everyday. Focus timer for working in rounds: 25 minutes on, 5 minutes rest, with streaks and a week view. <a href="./focuspop/">Open FocusPop</a></p>
       <p><strong>InvoiceMaker</strong> - Money. Invoice maker for small businesses and freelancers. Create clean printable invoices with GST tax splits, amount in words and payment tracking. <a href="./invoicemaker/">Open InvoiceMaker</a></p>
+      <p><strong>SavingsCalc</strong> - Money. Savings calculators in one place: daily compound simulator with top-ups and weekend skip, FD, RD, PPF and compound interest, with day, month and year views, charts and CSV export. <a href="./savingscalc/">Open SavingsCalc</a></p>
       <p><strong>ChitManager</strong> — Money. Run chit groups end to end — members, monthly draws, payments and ledger. <a href="./chit-manager/">Open ChitManager</a></p>
       <p><strong>Family Doc Vault</strong> — Focus &amp; Everyday. Encrypted family document wallet — Aadhaar, PAN, passport and more, safe on your phone. <a href="./family-doc-vault/">Open Family Doc Vault</a></p>
       <p><strong>PolyPrism 3D</strong> — Fun. Colorful geometric physics game — launch rainbow marbles, bounce off trampolines, split through crystal prisms, and pop all the blocks. <a href="./polyprism-3d/">Open PolyPrism 3D</a></p>
@@ -684,6 +686,18 @@ var APPS = [
     features: ['GST invoices with CGST/SGST and IGST splits', 'Print-ready invoices with amount in words', 'Outstanding, overdue and paid tracking with CSV export'],
     folder: './invoicemaker/',
     zip: './downloads/invoicemaker.zip'
+  },
+  {
+    id: 'savingscalc',
+    name: 'SavingsCalc',
+    cat: 'money',
+    accent: '#166534',
+    icon: './savingscalc/icon-192.png',
+    tagline: 'Savings calculators in one place. Daily compound simulator, FD, RD, PPF and compound interest, with charts and exports.',
+    desc: 'SavingsCalc puts five savings calculators in one offline app. Simulate daily compounding with top-ups, step-ups, withdrawals and weekend skip, then view the result day by day, month by month or year by year. Work out FD and RD maturity values, plan a PPF over 15 years or more, and run classic compound interest with regular additions. Every result comes with charts, a full table, CSV and chart-image downloads, and saved scenarios you can compare. No account, no cloud, everything stays on your phone.',
+    features: ['Daily simulator with top-ups and weekend skip', 'FD, RD, PPF and compound calculators', 'Day, month and year views with CSV export'],
+    folder: './savingscalc/',
+    zip: './downloads/savingscalc.zip'
   },
   {
     id: 'shop-pulse',
@@ -1088,7 +1102,8 @@ var BACKUP_SPEC = {
   'riddlebox': ['kovai_riddlebox_v1'],
   'billbuddy': ['kovai_billbuddy_v1'],
   'focuspop': ['kovai_focuspop_v1'],
-  'invoicemaker': ['kovai_invoicemaker_v1']
+  'invoicemaker': ['kovai_invoicemaker_v1'],
+  'savingscalc': ['kovai_savingscalc_v1']
 };
 
 function collectAppData(appId) {

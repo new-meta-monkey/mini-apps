@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SavingsCalc - Savings Calculators</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#5B3EDB" />
+  <meta name="description" content="SavingsCalc is a set of savings calculators that run on your device: a daily compound simulator with top-ups and weekend skip, FD, RD, PPF and compound interest calculators, with day, month and year views, charts and CSV export. All stored privately on your device." />
+  <meta name="keywords" content="savings calculator, fd calculator, rd calculator, ppf calculator, compound interest calculator, daily compound simulator, local first, free open source, browser-based PWA, no server" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://myapps.kovai.fyi/savingscalc/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SavingsCalc - Savings Calculators" />
+  <meta property="og:description" content="SavingsCalc is a set of savings calculators that run on your device: a daily compound simulator with top-ups and weekend skip, FD, RD, PPF and compound interest calculators, with day, month and year views, charts and CSV export. All stored privately on your device." />
+  <meta property="og:url" content="https://myapps.kovai.fyi/savingscalc/" />
+  <meta property="og:image" content="https://myapps.kovai.fyi/savingscalc/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="SavingsCalc - Savings Calculators" />
+  <meta name="twitter:description" content="SavingsCalc is a set of savings calculators that run on your device: a daily compound simulator with top-ups and weekend skip, FD, RD, PPF and compound interest calculators, with day, month and year views, charts and CSV export. All stored privately on your device." />
+  <script type="application/ld+json">
+  { "@context": "https://schema.org", "@type": "MobileApplication", "name": "SavingsCalc", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/savingscalc/", "description": "SavingsCalc is a set of savings calculators that run on your device: a daily compound simulator with top-ups and weekend skip, FD, RD, PPF and compound interest calculators, with day, month and year views, charts and CSV export. All stored privately on your device." }
+  </script>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SavingsCalc" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .hidden { display: none !important; }
+    :root {
+      --cream: #FFF9F0;
+      --navy: #1B2A4A;
+      --grape: #5B3EDB;
+      --grape-dark: #472FB4;
+      --grape-soft: #ECE7FD;
+      --accent: #166534;
+      --accent-dark: #14532D;
+      --accent-soft: #DCFCE7;
+      --gold: #B45309;
+      --gold-soft: #FEF3C7;
+      --red: #B91C1C;
+      --red-soft: #FEE2E2;
+      --muted: #5A6B8A;
+      --line: #EDE4D3;
+      --card: #FFFFFF;
+      --target: 48px;
+    }
+    html { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3 { font-family: 'Fredoka', 'Nunito', system-ui, sans-serif; text-wrap: balance; }
+    p, li { text-wrap: pretty; }
+    button, input, select, textarea { font-family: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--grape); outline-offset: 2px; }
+    .page-pad { width: 100%; max-width: 680px; margin: 0 auto; padding: 24px 16px calc(110px + env(safe-area-inset-bottom, 0px)); }
+    .card { background: var(--card); border: 1px solid #F0E6D8; border-radius: 24px; box-shadow: 0 6px 24px rgba(27, 42, 74, 0.07); }
+    .muted { color: var(--muted); }
+    .btn { border: none; cursor: pointer; border-radius: 16px; font-weight: 800; min-height: var(--target); padding: 0 18px; transition: transform 180ms ease, opacity 180ms ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:active { background: var(--accent-dark); }
+    .btn-ghost { background: var(--card); border: 1px solid var(--line); color: var(--navy); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-dark); }
+    .btn-grape { background: var(--grape); color: #fff; }
+    .btn-small { min-height: 44px; padding: 0 14px; font-size: 14px; border-radius: 14px; }
+    .btn[disabled] { opacity: 0.45; cursor: default; }
+
+    /* Header */
+    .app-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .app-head .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo-mark { width: 48px; height: 48px; border-radius: 14px; background: var(--grape); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .app-head h1 { font-size: 24px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .app-head p { font-size: 13px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .badge { display: none; font-size: 11px; font-weight: 800; background: var(--accent-soft); color: var(--accent-dark); padding: 3px 9px; border-radius: 999px; font-family: 'Nunito', sans-serif; }
+    .badge.show { display: inline-flex; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .install-btn { min-height: 44px; padding: 0 14px; border: none; border-radius: 14px; background: var(--grape); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .link-btn { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--navy); font-weight: 800; font-size: 14px; text-decoration: none; }
+
+    /* Desktop nav */
+    .desktop-nav { display: none; margin-top: 18px; }
+    .seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 4px; gap: 4px; }
+    .desk-tab { min-height: 44px; padding: 0 18px; border: none; border-radius: 12px; background: transparent; color: var(--muted); font-weight: 800; font-size: 14px; cursor: pointer; }
+    .desk-tab.active { background: var(--accent-soft); color: var(--accent-dark); }
+
+    /* Mode nav */
+    .mode-nav { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; margin: 18px -2px 0; scrollbar-width: none; }
+    .mode-nav::-webkit-scrollbar { display: none; }
+    .mode-btn { flex: 0 0 auto; min-height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--navy); font-weight: 800; font-size: 14px; cursor: pointer; }
+    .mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Forms */
+    .form-card { padding: 20px; margin-top: 8px; }
+    .form-card h2 { font-size: 19px; font-weight: 600; }
+    .form-sub { font-size: 13px; color: var(--muted); font-weight: 700; line-height: 1.55; margin-top: 4px; }
+    .field { margin-top: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 7px; }
+    .field .hint { font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.5; margin-top: 6px; }
+    .text-input, .select-input, .date-input { width: 100%; min-height: var(--target); border: 1px solid var(--line); border-radius: 14px; background: #FFFDF8; padding: 0 14px; font-size: 16px; font-weight: 700; color: var(--navy); }
+    .select-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235A6B8A' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-grid-2 .field { margin-top: 16px; }
+    .group-title { font-size: 14px; font-weight: 800; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+    details.advanced { margin-top: 20px; border: 1px solid var(--line); border-radius: 16px; padding: 4px 16px 16px; background: #FFFDF8; }
+    details.advanced summary { min-height: 48px; display: flex; align-items: center; font-weight: 800; font-size: 14px; cursor: pointer; color: var(--navy); }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .switch-row .sw-label { font-size: 14px; font-weight: 800; }
+    .switch-row .sw-sub { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 2px; line-height: 1.45; }
+    .switch { position: relative; display: inline-flex; flex-shrink: 0; }
+    .switch input { position: absolute; opacity: 0; width: 52px; height: 32px; margin: 0; cursor: pointer; }
+    .switch .track { width: 52px; height: 32px; border-radius: 999px; background: #D8CFBC; transition: background 180ms ease; display: inline-flex; align-items: center; padding: 3px; }
+    .switch .knob { width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(27,42,74,0.25); transition: transform 180ms ease; }
+    .switch input:checked + .track { background: var(--accent); }
+    .switch input:checked + .track .knob { transform: translateX(20px); }
+    .switch input:focus-visible + .track { outline: 3px solid var(--grape); outline-offset: 2px; }
+    .weekday-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .wd-chip { min-width: 48px; min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--navy); font-weight: 800; font-size: 13px; cursor: pointer; }
+    .wd-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .form-error { margin-top: 14px; background: var(--red-soft); color: var(--red); font-weight: 800; font-size: 13px; padding: 12px 14px; border-radius: 14px; line-height: 1.5; }
+
+    /* Results */
+    .results-card { padding: 20px; margin-top: 16px; }
+    .res-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .res-head h2 { font-size: 19px; font-weight: 600; }
+    .save-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .save-row .text-input { width: 200px; }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .tile { background: #FFFDF8; border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+    .tile.hero { grid-column: 1 / -1; background: var(--accent-soft); border-color: #BBE7C6; }
+    .tile .t-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .tile.hero .t-label { color: var(--accent-dark); }
+    .tile .t-value { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 20px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .tile.hero .t-value { font-size: 28px; color: var(--accent-dark); }
+    .tile .t-sub { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 3px; line-height: 1.45; }
+    .res-note { margin-top: 12px; background: var(--gold-soft); color: var(--gold); font-weight: 800; font-size: 13px; padding: 12px 14px; border-radius: 14px; line-height: 1.5; }
+    .gran-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+    .gran-seg { display: inline-flex; background: #FFFDF8; border: 1px solid var(--line); border-radius: 14px; padding: 3px; gap: 3px; }
+    .gran-btn { min-height: 44px; padding: 0 16px; border: none; border-radius: 11px; background: transparent; color: var(--muted); font-weight: 800; font-size: 14px; cursor: pointer; }
+    .gran-btn.active { background: var(--grape); color: #fff; }
+    .skip-toggle { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; cursor: pointer; min-height: 44px; }
+    .chart-block { margin-top: 20px; }
+    .chart-block h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+    .chart-box { background: #FFFDF8; border: 1px solid var(--line); border-radius: 18px; padding: 10px 6px 4px; }
+    .chart-box svg { width: 100%; height: auto; display: block; }
+    .table-wrap { overflow-x: auto; margin-top: 18px; border: 1px solid var(--line); border-radius: 18px; }
+    .res-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; }
+    .res-table th { position: sticky; top: 0; background: var(--grape-soft); color: var(--navy); font-size: 12px; font-weight: 800; text-align: left; padding: 12px 14px; white-space: nowrap; }
+    .res-table td { padding: 11px 14px; border-top: 1px solid #F3EBDB; font-weight: 700; white-space: nowrap; }
+    .res-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .res-table th.num { text-align: right; }
+    .res-table tr.skipped-row td { color: var(--muted); background: #FBF6EC; }
+    .row-badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; margin-left: 7px; vertical-align: 1px; }
+    .badge-skipped { background: #EDE4D3; color: var(--muted); }
+    .badge-capped { background: var(--gold-soft); color: var(--gold); }
+    .pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .pager span { font-size: 13px; font-weight: 800; color: var(--muted); }
+    .export-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .export-row .btn { flex: 1 1 auto; }
+    .honesty { margin-top: 16px; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.6; background: #FFFDF8; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+
+    /* Saved */
+    .view-head { margin-top: 18px; }
+    .view-head h2 { font-size: 20px; font-weight: 600; }
+    .view-head p { font-size: 13px; color: var(--muted); font-weight: 700; margin-top: 4px; line-height: 1.55; }
+    .saved-card { padding: 16px; margin-top: 12px; }
+    .saved-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .saved-name { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: 16px; font-weight: 600; }
+    .saved-meta { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+    .saved-totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .saved-totals .st { background: #FFFDF8; border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+    .saved-totals .st .t-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .saved-totals .st .t-value { font-weight: 800; font-size: 14px; margin-top: 3px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .saved-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .empty-card { padding: 26px 20px; margin-top: 14px; text-align: center; }
+    .empty-card h3 { font-size: 17px; font-weight: 600; }
+    .empty-card p { font-size: 13px; color: var(--muted); font-weight: 700; line-height: 1.6; margin-top: 6px; }
+    .compare-card { padding: 20px; margin-top: 16px; }
+    .compare-card h3 { font-size: 16px; font-weight: 600; }
+    .cmp-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+    .cmp-table th, .cmp-table td { padding: 11px 10px; border-top: 1px solid #F3EBDB; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cmp-table th:first-child, .cmp-table td:first-child { text-align: left; }
+    .cmp-table th { background: var(--grape-soft); font-size: 12px; font-weight: 800; border-top: none; }
+    .cmp-table td.diff-pos { color: var(--accent-dark); }
+    .cmp-table td.diff-neg { color: var(--red); }
+
+    /* Settings */
+    .settings-card { padding: 20px; margin-top: 14px; }
+    .settings-card h3 { font-size: 16px; font-weight: 600; }
+    .danger-zone { border-color: #F3D2D2; }
+    .foot-note { margin-top: 26px; text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; line-height: 1.6; }
+    .foot-note a { color: var(--grape-dark); }
+
+    /* Tab bar */
+    .tab-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--line); padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+    .tab-bar-inner { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 640px; margin: 0 auto; }
+    .tab-btn { min-height: 56px; border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+    .tab-btn.active { color: var(--accent-dark); }
+
+    /* Sheets */
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
+    dialog.sheet { border: none; padding: 0; background: transparent; max-width: none; }
+    dialog.sheet[open] { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-height: 92dvh; display: flex; align-items: flex-end; justify-content: center; }
+    dialog.sheet::backdrop { background: rgba(27, 42, 74, 0.45); }
+    .sheet-panel { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; background: var(--cream); border-radius: 24px 24px 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px)); animation: sheetUp 220ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+    .sheet-grab { width: 44px; height: 5px; border-radius: 999px; background: #D8CFBC; margin: 2px auto 14px; }
+    .sheet-panel h2 { font-size: 19px; font-weight: 600; }
+    .sheet-panel .sheet-sub { font-size: 13px; color: var(--muted); font-weight: 700; line-height: 1.55; margin-top: 5px; }
+    .sheet-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .sheet-actions .btn { flex: 1; min-width: 120px; }
+    @keyframes sheetUp { from { transform: translateY(24px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Toast */
+    .toast { position: fixed; left: 50%; bottom: 110px; z-index: 70; transform: translateX(-50%); max-width: 90vw; padding: 12px 16px; border-radius: 16px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 800; box-shadow: 0 8px 24px rgba(27, 42, 74, 0.3); animation: toastIn 200ms ease; text-align: center; }
+    .toast.hidden { display: none; }
+    @keyframes toastIn { from { transform: translate(-50%, 16px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .sheet-panel, .toast { animation: none; }
+      .btn { transition: none; }
+    }
+
+    /* Desktop: two-column app layout */
+    @media (min-width: 1024px) {
+      .page-pad { max-width: 1280px; padding: 32px 28px 48px; }
+      .tab-bar { display: none; }
+      .desktop-nav { display: flex; }
+      .toast { bottom: 32px; }
+      dialog.sheet[open] { inset: 0; align-items: center; padding: 24px; }
+      .sheet-panel { border-radius: 24px; }
+      .calc-layout { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 20px; }
+      .calc-left { position: sticky; top: 24px; }
+      .mode-nav { flex-direction: column; overflow: visible; margin: 0 0 14px; padding: 0; }
+      .mode-btn { text-align: left; border-radius: 16px; }
+      .form-card { margin-top: 0; }
+      .results-card { margin-top: 0; }
+      .tiles { grid-template-columns: repeat(4, 1fr); }
+      .tile.hero { grid-column: span 2; }
+      .saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+      .saved-grid .saved-card { margin-top: 0; }
+      .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+      .settings-grid .settings-card { margin-top: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-pad">
+  <header class="app-head">
+    <div class="brand">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="13" width="3.4" height="7" rx="1" fill="#fff"/><rect x="8.3" y="9.5" width="3.4" height="10.5" rx="1" fill="#fff"/><rect x="13.6" y="6" width="3.4" height="14" rx="1" fill="#fff"/><path d="M4 11.5 9.5 8l3.5 2.2L19 4.5" stroke="#F5C542" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 4.2h3.4v3.4" stroke="#F5C542" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <div>
+        <h1>SavingsCalc <span class="badge" id="installedBadge">Installed</span></h1>
+        <p>Savings calculators that stay on your phone</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="install-btn hidden" id="installBtn" type="button">Install app</button>
+      <a class="link-btn" href="../">All apps</a>
+    </div>
+  </header>
+
+  <nav class="desktop-nav" aria-label="Main">
+    <div class="seg" role="tablist">
+      <button class="desk-tab active" type="button" data-view="calc" role="tab">Calculator</button>
+      <button class="desk-tab" type="button" data-view="saved" role="tab">Saved</button>
+      <button class="desk-tab" type="button" data-view="settings" role="tab">Settings</button>
+    </div>
+  </nav>
+
+  <!-- Calculator view -->
+  <main id="viewCalc">
+    <div class="calc-layout">
+      <div class="calc-left">
+        <nav class="mode-nav" aria-label="Calculator type">
+          <button class="mode-btn active" type="button" data-mode="daily">Daily Simulator</button>
+          <button class="mode-btn" type="button" data-mode="fd">FD</button>
+          <button class="mode-btn" type="button" data-mode="rd">RD</button>
+          <button class="mode-btn" type="button" data-mode="ppf">PPF</button>
+          <button class="mode-btn" type="button" data-mode="compound">Compound</button>
+        </nav>
+
+        <!-- Daily Simulator form -->
+        <section class="card form-card" id="formDaily" aria-label="Daily compound simulator inputs">
+          <h2>Daily Compound Simulator</h2>
+          <p class="form-sub">Grow a starting amount with interest added every day. Add top-ups, skip weekends, and see the result day by day, month by month or year by year.</p>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="dInitial">Initial investment</label>
+              <input class="text-input" id="dInitial" type="number" min="0" step="any" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="dStart">Start date</label>
+              <input class="date-input" id="dStart" type="date" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="dRate">Interest rate (%)</label>
+              <input class="text-input" id="dRate" type="number" min="0" step="any" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="dRatePeriod">Rate is per</label>
+              <select class="select-input" id="dRatePeriod">
+                <option value="day">Day</option>
+                <option value="month">Month</option>
+                <option value="year">Year</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint" id="dRateHint"></p>
+
+          <div id="dDurWrap">
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="dDurValue">Duration</label>
+                <input class="text-input" id="dDurValue" type="number" min="1" step="1" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="dDurUnit">Duration unit</label>
+                <select class="select-input" id="dDurUnit">
+                  <option value="days">Days</option>
+                  <option value="months">Months</option>
+                  <option value="years">Years</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="field hidden" id="dEndWrap">
+            <label for="dEndDate">End date</label>
+            <input class="date-input" id="dEndDate" type="date" />
+          </div>
+          <div class="switch-row">
+            <div>
+              <div class="sw-label">Use an end date instead</div>
+              <div class="sw-sub">Pick the exact last day of the simulation.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="dUseEnd" /><span class="track"><span class="knob"></span></span></label>
+          </div>
+
+          <h3 class="group-title">Top-ups</h3>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="dTopAmount">Top-up amount</label>
+              <input class="text-input" id="dTopAmount" type="number" min="0" step="any" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="dTopFreq">Top-up frequency</label>
+              <select class="select-input" id="dTopFreq">
+                <option value="none">No top-ups</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="quarterly">Quarterly</option>
+                <option value="yearly">Yearly</option>
+                <option value="ndays">Every N days</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field hidden" id="dTopNWrap">
+              <label for="dTopN">Every how many days</label>
+              <input class="text-input" id="dTopN" type="number" min="1" step="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="dTopOffset">First top-up after (days)</label>
+              <input class="text-input" id="dTopOffset" type="number" min="0" step="1" inputmode="numeric" />
+              <p class="hint">0 means the first top-up is one full period after the start date.</p>
+            </div>
+          </div>
+
+          <details class="advanced" id="dAdv">
+            <summary>Advanced options</summary>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="dStepUp">Top-up step-up (% per year)</label>
+                <input class="text-input" id="dStepUp" type="number" min="0" step="any" inputmode="decimal" />
+                <p class="hint">Your top-up grows by this percent every year.</p>
+              </div>
+              <div class="field">
+                <label for="dTopEnd">Top-ups end on (optional)</label>
+                <input class="date-input" id="dTopEnd" type="date" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="dTiming">Top-up timing</label>
+              <select class="select-input" id="dTiming">
+                <option value="start">Start of day (earns interest that day)</option>
+                <option value="end">End of day (earns interest from next day)</option>
+              </select>
+              <p class="hint">Interest for a day is worked out on the balance at the start of that day.</p>
+            </div>
+
+            <div class="switch-row">
+              <div>
+                <div class="sw-label">Skip some days</div>
+                <div class="sw-sub">Skipped days earn no interest. A top-up or withdrawal due on a skipped day moves to the next working day.</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="dSkipToggle" /><span class="track"><span class="knob"></span></span></label>
+            </div>
+            <div id="dSkipWrap">
+              <div class="weekday-chips" id="dSkipDays" role="group" aria-label="Days to skip">
+                <button class="wd-chip" type="button" data-wd="1" aria-pressed="false">Mon</button>
+                <button class="wd-chip" type="button" data-wd="2" aria-pressed="false">Tue</button>
+                <button class="wd-chip" type="button" data-wd="3" aria-pressed="false">Wed</button>
+                <button class="wd-chip" type="button" data-wd="4" aria-pressed="false">Thu</button>
+                <button class="wd-chip" type="button" data-wd="5" aria-pressed="false">Fri</button>
+                <button class="wd-chip" type="button" data-wd="6" aria-pressed="false">Sat</button>
+                <button class="wd-chip" type="button" data-wd="0" aria-pressed="false">Sun</button>
+              </div>
+            </div>
+
+            <div class="switch-row">
+              <div>
+                <div class="sw-label">Withdrawals</div>
+                <div class="sw-sub">Take money out on a schedule. A withdrawal never takes the balance below zero.</div>
+              </div>
+              <label class="switch"><input type="checkbox" id="dWdToggle" /><span class="track"><span class="knob"></span></span></label>
+            </div>
+            <div id="dWdWrap" class="hidden">
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="dWdAmount">Withdrawal amount</label>
+                  <input class="text-input" id="dWdAmount" type="number" min="0" step="any" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label for="dWdFreq">Withdrawal frequency</label>
+                  <select class="select-input" id="dWdFreq">
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="yearly">Yearly</option>
+                    <option value="ndays">Every N days</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="field hidden" id="dWdNWrap">
+                  <label for="dWdN">Every how many days</label>
+                  <input class="text-input" id="dWdN" type="number" min="1" step="1" inputmode="numeric" />
+                </div>
+                <div class="field">
+                  <label for="dWdOffset">First withdrawal after (days)</label>
+                  <input class="text-input" id="dWdOffset" type="number" min="0" step="1" inputmode="numeric" />
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- FD form -->
+        <section class="card form-card hidden" id="formFd" aria-label="Fixed deposit inputs">
+          <h2>FD Calculator</h2>
+          <p class="form-sub">A fixed deposit grows a lump sum at a fixed rate. Indian banks usually compound quarterly.</p>
+          <div class="field">
+            <label for="fPrincipal">Deposit amount</label>
+            <input class="text-input" id="fPrincipal" type="number" min="0" step="any" inputmode="decimal" />
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="fRate">Interest rate (% per year)</label>
+              <input class="text-input" id="fRate" type="number" min="0" step="any" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="fFreq">Compounding</label>
+              <select class="select-input" id="fFreq">
+                <option value="4">Quarterly</option>
+                <option value="12">Monthly</option>
+                <option value="2">Half-yearly</option>
+                <option value="1">Yearly</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="fTenureValue">Tenure</label>
+              <input class="text-input" id="fTenureValue" type="number" min="1" step="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="fTenureUnit">Tenure unit</label>
+              <select class="select-input" id="fTenureUnit">
+                <option value="years">Years</option>
+                <option value="months">Months</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- RD form -->
+        <section class="card form-card hidden" id="formRd" aria-label="Recurring deposit inputs">
+          <h2>RD Calculator</h2>
+          <p class="form-sub">A recurring deposit saves a fixed amount every month. Interest is worked out the way Indian banks quote RD maturity values.</p>
+          <div class="field">
+            <label for="rMonthly">Monthly deposit</label>
+            <input class="text-input" id="rMonthly" type="number" min="0" step="any" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="rRate">Interest rate (% per year)</label>
+            <input class="text-input" id="rRate" type="number" min="0" step="any" inputmode="decimal" />
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="rTenureValue">Tenure</label>
+              <input class="text-input" id="rTenureValue" type="number" min="1" step="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="rTenureUnit">Tenure unit</label>
+              <select class="select-input" id="rTenureUnit">
+                <option value="months">Months</option>
+                <option value="years">Years</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- PPF form -->
+        <section class="card form-card hidden" id="formPpf" aria-label="Public provident fund inputs">
+          <h2>PPF Calculator</h2>
+          <p class="form-sub">The Public Provident Fund runs for 15 years and can be extended in blocks of 5 years. Interest is credited once a year.</p>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="pDeposit">Deposit amount</label>
+              <input class="text-input" id="pDeposit" type="number" min="0" step="any" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="pFreq">Deposit frequency</label>
+              <select class="select-input" id="pFreq">
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pRate">Interest rate (% per year)</label>
+            <input class="text-input" id="pRate" type="number" min="0" step="any" inputmode="decimal" />
+            <p class="hint">The government sets the PPF rate and can change it. Edit this if the rate changes.</p>
+          </div>
+          <div class="field">
+            <label for="pExt">Extension after 15 years</label>
+            <select class="select-input" id="pExt">
+              <option value="0">No extension (15 years)</option>
+              <option value="5">Extend 5 years (20 years)</option>
+              <option value="10">Extend 10 years (25 years)</option>
+              <option value="15">Extend 15 years (30 years)</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Compound form -->
+        <section class="card form-card hidden" id="formCompound" aria-label="Compound interest inputs">
+          <h2>Compound Interest</h2>
+          <p class="form-sub">The classic compound growth calculator. Add a regular amount to see how steady saving adds up.</p>
+          <div class="field">
+            <label for="cPrincipal">Starting amount</label>
+            <input class="text-input" id="cPrincipal" type="number" min="0" step="any" inputmode="decimal" />
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="cRate">Interest rate (% per year)</label>
+              <input class="text-input" id="cRate" type="number" min="0" step="any" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="cFreq">Compounding</label>
+              <select class="select-input" id="cFreq">
+                <option value="1">Yearly</option>
+                <option value="2">Half-yearly</option>
+                <option value="4">Quarterly</option>
+                <option value="12">Monthly</option>
+                <option value="365">Daily</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="cTimeValue">Time</label>
+              <input class="text-input" id="cTimeValue" type="number" min="1" step="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="cTimeUnit">Time unit</label>
+              <select class="select-input" id="cTimeUnit">
+                <option value="years">Years</option>
+                <option value="months">Months</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="cAddAmount">Regular addition</label>
+              <input class="text-input" id="cAddAmount" type="number" min="0" step="any" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="cAddFreq">Addition frequency</label>
+              <select class="select-input" id="cAddFreq">
+                <option value="none">No additions</option>
+                <option value="monthly">Monthly</option>
+                <option value="quarterly">Quarterly</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="calc-right">
+        <section class="card results-card" aria-label="Results">
+          <div class="res-head">
+            <h2 id="resTitle">Your result</h2>
+            <div class="save-row">
+              <input class="text-input" id="saveName" type="text" placeholder="Scenario name" aria-label="Scenario name" maxlength="60" />
+              <button class="btn btn-primary btn-small" id="saveBtn" type="button">Save scenario</button>
+            </div>
+          </div>
+          <div class="form-error hidden" id="calcError" role="alert"></div>
+          <div class="tiles" id="resTiles"></div>
+          <p class="res-note hidden" id="resNote" role="status"></p>
+
+          <div class="gran-row">
+            <div class="gran-seg" id="granSeg" role="group" aria-label="Table view">
+              <button class="gran-btn" type="button" data-gran="day">Day</button>
+              <button class="gran-btn" type="button" data-gran="month">Month</button>
+              <button class="gran-btn" type="button" data-gran="year">Year</button>
+            </div>
+            <label class="skip-toggle hidden" id="showSkippedWrap">
+              <span class="switch"><input type="checkbox" id="showSkippedToggle" /><span class="track"><span class="knob"></span></span></span>
+              Show skipped days
+            </label>
+          </div>
+
+          <div class="chart-block">
+            <h3>Balance growth</h3>
+            <div class="chart-box" id="growthChart"></div>
+          </div>
+          <div class="chart-block">
+            <h3>Money you put in vs interest</h3>
+            <div class="chart-box" id="barsChart"></div>
+            <p class="hint" id="barsNote"></p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="res-table" id="resTable">
+              <thead id="resHead"></thead>
+              <tbody id="resBody"></tbody>
+            </table>
+          </div>
+          <div class="pager" id="pager">
+            <button class="btn btn-ghost btn-small" id="pagePrev" type="button">Previous</button>
+            <span id="pageInfo">Page 1 of 1</span>
+            <button class="btn btn-ghost btn-small" id="pageNext" type="button">Next</button>
+          </div>
+
+          <div class="export-row">
+            <button class="btn btn-soft" id="exportCsvBtn" type="button">Download CSV</button>
+            <button class="btn btn-soft" id="exportPngBtn" type="button">Download chart image</button>
+            <button class="btn btn-ghost" id="copyBtn" type="button">Copy summary</button>
+            <button class="btn btn-ghost" id="shareBtn" type="button">Share</button>
+          </div>
+          <p class="honesty" id="honestyNote"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Saved view -->
+  <main id="viewSaved" class="hidden">
+    <div class="view-head">
+      <h2>Saved scenarios</h2>
+      <p>Scenarios keep every setting, so you can reopen a plan, adjust it, or compare two plans side by side.</p>
+    </div>
+    <div class="card empty-card hidden" id="savedEmpty">
+      <h3>No saved scenarios yet</h3>
+      <p>Set up a calculation, give it a name, and tap Save scenario. It will appear here, stored only on this device.</p>
+    </div>
+    <div class="saved-grid" id="savedList"></div>
+
+    <section class="card compare-card" aria-label="Compare scenarios">
+      <h3>Compare two scenarios</h3>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="cmpA">First scenario</label>
+          <select class="select-input" id="cmpA"></select>
+        </div>
+        <div class="field">
+          <label for="cmpB">Second scenario</label>
+          <select class="select-input" id="cmpB"></select>
+        </div>
+      </div>
+      <div id="cmpResult"></div>
+    </section>
+  </main>
+
+  <!-- Settings view -->
+  <main id="viewSettings" class="hidden">
+    <div class="view-head">
+      <h2>Settings</h2>
+      <p>Choices here apply to every calculator and stay on this device.</p>
+    </div>
+    <div class="settings-grid">
+      <section class="card settings-card" aria-label="Display settings">
+        <h3>Display</h3>
+        <div class="field">
+          <label for="setCurrency">Currency</label>
+          <select class="select-input" id="setCurrency">
+            <option value="INR">Rupee (₹)</option>
+            <option value="USD">Dollar ($)</option>
+            <option value="EUR">Euro (€)</option>
+            <option value="GBP">Pound (£)</option>
+          </select>
+          <p class="hint">Amounts use Indian digit grouping, for example 1,23,456.78.</p>
+        </div>
+        <div class="switch-row">
+          <div>
+            <div class="sw-label">Show skipped days by default</div>
+            <div class="sw-sub">In the Daily Simulator day view, include skipped days in the table.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="setShowSkipped" /><span class="track"><span class="knob"></span></span></label>
+        </div>
+      </section>
+
+      <section class="card settings-card" aria-label="About SavingsCalc">
+        <h3>About</h3>
+        <p class="form-sub">SavingsCalc runs fully on your device. There is no account and no server, and it works offline after the first load.</p>
+        <p class="form-sub" style="margin-top:10px">Every result is an estimate based on the rates you enter. Real FD, RD and PPF returns depend on bank and government rates at the time, so treat the numbers as planning help, not a promise.</p>
+      </section>
+
+      <section class="card settings-card danger-zone" aria-label="Danger zone">
+        <h3>Your data</h3>
+        <p class="form-sub">Saved scenarios and settings live only in this browser on this device.</p>
+        <div class="sheet-actions">
+          <button class="btn btn-danger" id="resetBtn" type="button">Delete all saved scenarios</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <p class="foot-note">SavingsCalc runs fully on your device. No account, no server.<br /><a href="../">All apps</a></p>
+</div>
+
+<nav class="tab-bar" aria-label="Main">
+  <div class="tab-bar-inner">
+    <button class="tab-btn active" type="button" data-view="calc">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7"/><circle cx="8.5" cy="12" r="0.6" fill="currentColor"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/><circle cx="15.5" cy="12" r="0.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="0.6" fill="currentColor"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="0.6" fill="currentColor"/></svg>
+      Calculator
+    </button>
+    <button class="tab-btn" type="button" data-view="saved">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg>
+      Saved
+    </button>
+    <button class="tab-btn" type="button" data-view="settings">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+      Settings
+    </button>
+  </div>
+</nav>
+
+<dialog class="sheet" id="renameDialog" closedby="any" aria-labelledby="renameTitle">
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2 id="renameTitle">Rename scenario</h2>
+    <div class="field">
+      <label for="renameInput">Scenario name</label>
+      <input class="text-input" id="renameInput" type="text" maxlength="60" />
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="renameCancelBtn" type="button">Cancel</button>
+      <button class="btn btn-primary" id="renameSaveBtn" type="button">Save name</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="confirmDialog" closedby="any" aria-labelledby="confirmTitle">
+  <div class="sheet-panel">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <p class="sheet-sub" id="confirmText"></p>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" id="confirmNoBtn" type="button">Cancel</button>
+      <button class="btn btn-danger" id="confirmYesBtn" type="button">Yes, continue</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* SavingsCalc. Everything above the UI marker is pure logic with no DOM
+   access, so the Node tests can load it directly. */
+
+/* --- Dates: UTC day keys in YYYY-MM-DD form --- */
+var MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function keyFromParts(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
+function parseKey(key) { var p = String(key).split('-'); return { y: +p[0], m: +p[1], d: +p[2] }; }
+function isValidKey(key) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(key || ''))) return false;
+  var p = parseKey(key);
+  return p.m >= 1 && p.m <= 12 && p.d >= 1 && p.d <= daysInMonth(p.y, p.m);
+}
+function keyToMs(key) { var p = parseKey(key); return Date.UTC(p.y, p.m - 1, p.d); }
+function msToKey(ms) { var dt = new Date(ms); return keyFromParts(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()); }
+function addDaysKey(key, n) { return msToKey(keyToMs(key) + n * 86400000); }
+function daysBetweenKeys(a, b) { return Math.round((keyToMs(b) - keyToMs(a)) / 86400000); }
+function weekdayOfKey(key) { return new Date(keyToMs(key)).getUTCDay(); }
+function daysInMonth(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+function addMonthsKey(key, n) {
+  var p = parseKey(key);
+  var total = (p.y * 12 + (p.m - 1)) + n;
+  var y = Math.floor(total / 12), m = (total % 12) + 1;
+  var d = Math.min(p.d, daysInMonth(y, m));
+  return keyFromParts(y, m, d);
+}
+function monthLabel(key) { var p = parseKey(key); return MONTH_NAMES[p.m - 1] + ' ' + p.y; }
+function fmtDateShort(key) { var p = parseKey(key); return pad2(p.d) + ' ' + MONTH_NAMES[p.m - 1] + ' ' + p.y; }
+function fullYearsBetween(startKey, key) {
+  /* Whole anniversaries strictly before key, so a step-up first applies
+     to the top-up after the anniversary, not the one on it. */
+  var s = parseKey(startKey), k = parseKey(key);
+  var years = k.y - s.y;
+  if (k.m < s.m || (k.m === s.m && k.d <= s.d)) years -= 1;
+  return Math.max(0, years);
+}
+
+/* --- Money: integer paise, Indian grouping --- */
+var CURRENCIES = { INR: '₹', USD: '$', EUR: '€', GBP: '£' };
+
+function toPaise(rupees) { var n = Number(rupees); if (!isFinite(n)) return 0; return Math.round(n * 100); }
+function groupIN(intStr) {
+  var s = String(intStr), neg = false;
+  if (s.charAt(0) === '-') { neg = true; s = s.slice(1); }
+  if (s.length <= 3) return (neg ? '-' : '') + s;
+  var last3 = s.slice(-3), rest = s.slice(0, -3), parts = [];
+  while (rest.length > 2) { parts.unshift(rest.slice(-2)); rest = rest.slice(0, -2); }
+  if (rest) parts.unshift(rest);
+  return (neg ? '-' : '') + parts.join(',') + ',' + last3;
+}
+function formatMoney(paise, symbol) {
+  var p = Math.round(Number(paise) || 0);
+  var neg = p < 0; p = Math.abs(p);
+  var rupees = Math.floor(p / 100), rem = p % 100;
+  return (neg ? '-' : '') + symbol + groupIN(String(rupees)) + '.' + pad2(rem);
+}
+function formatMoneyPlain(paise) { return (Math.round(Number(paise) || 0) / 100).toFixed(2); }
+function compactMoney(paise, symbol) {
+  var v = (Number(paise) || 0) / 100;
+  var neg = v < 0; v = Math.abs(v);
+  function trim(x) { return x.toFixed(1).replace(/\.0$/, ''); }
+  var out;
+  if (symbol === '₹') {
+    if (v >= 1e7) out = trim(v / 1e7) + ' Cr';
+    else if (v >= 1e5) out = trim(v / 1e5) + ' L';
+    else if (v >= 1e3) out = trim(v / 1e3) + 'k';
+    else out = String(Math.round(v));
+  } else {
+    if (v >= 1e9) out = trim(v / 1e9) + 'B';
+    else if (v >= 1e6) out = trim(v / 1e6) + 'M';
+    else if (v >= 1e3) out = trim(v / 1e3) + 'k';
+    else out = String(Math.round(v));
+  }
+  return (neg ? '-' : '') + symbol + out;
+}
+function formatPct(rate, digits) {
+  if (!isFinite(rate)) return '0%';
+  var d = (digits === undefined ? 2 : digits);
+  var s = (rate * 100).toFixed(d);
+  if (s.indexOf('.') !== -1) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  return s + '%';
+}
+
+/* --- Rate conversion --- */
+function dailyRateFrom(valuePct, period) {
+  var v = Number(valuePct) || 0;
+  if (period === 'day') return v / 100;
+  if (period === 'month') return Math.pow(1 + v / 100, 12 / 365) - 1;
+  return Math.pow(1 + v / 100, 1 / 365) - 1;
+}
+function effectiveAnnualFromDaily(d) { return Math.pow(1 + d, 365) - 1; }
+function monthlyRateFromDaily(d) { return Math.pow(1 + d, 365 / 12) - 1; }
+
+/* --- Schedules for top-ups and withdrawals --- */
+function scheduleAmountPaise(basePaise, stepUpPct, yearsElapsed) {
+  if (!stepUpPct) return basePaise;
+  return Math.round(basePaise * Math.pow(1 + stepUpPct / 100, yearsElapsed));
+}
+function buildSchedule(startKey, durationDays, spec) {
+  var out = {};
+  if (!spec || !spec.freq || spec.freq === 'none' || !(spec.amountPaise > 0)) return out;
+  var offset = Math.max(0, Math.floor(spec.offsetDays || 0));
+  var endIdx = durationDays - 1;
+  if (spec.endKey && isValidKey(spec.endKey)) endIdx = Math.min(endIdx, daysBetweenKeys(startKey, spec.endKey));
+  function put(idx) {
+    if (idx < 0 || idx > endIdx) return;
+    var amt = scheduleAmountPaise(spec.amountPaise, spec.stepUpPct || 0, fullYearsBetween(startKey, addDaysKey(startKey, idx)));
+    out[idx] = (out[idx] || 0) + amt;
+  }
+  var i;
+  if (spec.freq === 'daily') { for (i = offset; i <= endIdx; i++) put(i); }
+  else if (spec.freq === 'weekly') { for (i = offset; i <= endIdx; i += 7) put(i); }
+  else if (spec.freq === 'ndays') { var n = Math.max(1, Math.floor(spec.nDays || 1)); for (i = offset; i <= endIdx; i += n) put(i); }
+  else {
+    var stepMonths = spec.freq === 'monthly' ? 1 : (spec.freq === 'quarterly' ? 3 : 12);
+    var base = addDaysKey(startKey, offset);
+    for (var k = 1; k <= 2000; k++) {
+      var idx = daysBetweenKeys(startKey, addMonthsKey(base, stepMonths * k));
+      if (idx > endIdx) break;
+      put(idx);
+    }
+  }
+  return out;
+}
+
+/* --- Daily Compound Simulator --- */
+var MAX_BALANCE_PAISE = 1e17;
+function simulateDaily(params) {
+  var startKey = params.startKey;
+  var durationDays = Math.max(1, Math.min(21960, Math.floor(params.durationDays || 1)));
+  var dailyRate = params.dailyRate || 0;
+  var skip = {};
+  (params.skipWeekdays || []).forEach(function (w) { skip[w] = true; });
+  var topSched = buildSchedule(startKey, durationDays, params.topup);
+  var wdSched = (params.withdrawal && params.withdrawal.enabled) ? buildSchedule(startKey, durationDays, params.withdrawal) : {};
+  var initialPaise = Math.max(0, Math.round(params.initialPaise || 0));
+  var balance = initialPaise;
+  var rows = [];
+  var pendingTop = 0, pendingWd = 0;
+  var totalTop = 0, totalWd = 0, totalInterest = 0, workingDays = 0, skippedDays = 0;
+  var truncated = false;
+  for (var d = 0; d < durationDays; d++) {
+    var key = addDaysKey(startKey, d);
+    var wd = weekdayOfKey(key);
+    if (topSched[d]) pendingTop += topSched[d];
+    if (wdSched[d]) pendingWd += wdSched[d];
+    if (skip[wd]) {
+      skippedDays++;
+      rows.push({ day: d + 1, dateKey: key, weekday: wd, skipped: true, topupPaise: 0, withdrawalPaise: 0, withdrawalCapped: false, interestPaise: 0, balancePaise: balance });
+      continue;
+    }
+    workingDays++;
+    var top = pendingTop; pendingTop = 0;
+    var wdReq = pendingWd; pendingWd = 0;
+    var interest;
+    if (params.topupTiming === 'end') {
+      interest = Math.round(balance * dailyRate);
+      balance += interest + top;
+    } else {
+      balance += top;
+      interest = Math.round(balance * dailyRate);
+      balance += interest;
+    }
+    var wdApplied = 0, capped = false;
+    if (wdReq > 0) {
+      wdApplied = Math.min(wdReq, balance);
+      capped = wdApplied < wdReq;
+      balance -= wdApplied;
+    }
+    totalTop += top; totalWd += wdApplied; totalInterest += interest;
+    rows.push({ day: d + 1, dateKey: key, weekday: wd, skipped: false, topupPaise: top, withdrawalPaise: wdApplied, withdrawalCapped: capped, interestPaise: interest, balancePaise: balance });
+    if (balance > MAX_BALANCE_PAISE) { truncated = true; break; }
+  }
+  var calendarDays = rows.length;
+  var effAnnual = effectiveAnnualFromDaily(dailyRate);
+  var countedAnnual = calendarDays > 0 ? Math.pow(1 + dailyRate, 365 * workingDays / calendarDays) - 1 : effAnnual;
+  return {
+    rows: rows,
+    startKey: startKey,
+    endKey: rows.length ? rows[rows.length - 1].dateKey : startKey,
+    truncated: truncated,
+    totals: {
+      initialPaise: initialPaise,
+      topupsPaise: totalTop,
+      investedPaise: initialPaise + totalTop,
+      withdrawnPaise: totalWd,
+      interestPaise: totalInterest,
+      finalPaise: balance,
+      workingDays: workingDays,
+      skippedDays: skippedDays,
+      calendarDays: calendarDays,
+      effectiveAnnual: effAnnual,
+      countedAnnual: countedAnnual
+    }
+  };
+}
+
+/* Month and year rows are exact sums of the day rows. */
+function aggregateRows(rows, granularity) {
+  var groups = [], byKey = {};
+  rows.forEach(function (r) {
+    var p = parseKey(r.dateKey);
+    var gk = granularity === 'month' ? (p.y + '-' + pad2(p.m)) : String(p.y);
+    var g = byKey[gk];
+    if (!g) {
+      g = { key: gk, label: granularity === 'month' ? monthLabel(r.dateKey) : String(p.y),
+            topupPaise: 0, withdrawalPaise: 0, interestPaise: 0, closingPaise: r.balancePaise, days: 0, skippedDays: 0 };
+      byKey[gk] = g; groups.push(g);
+    }
+    g.topupPaise += r.topupPaise;
+    g.withdrawalPaise += r.withdrawalPaise;
+    g.interestPaise += r.interestPaise;
+    g.closingPaise = r.balancePaise;
+    g.days += 1;
+    if (r.skipped) g.skippedDays += 1;
+  });
+  return groups;
+}
+
+/* --- FD --- */
+function fdBalanceAt(principalPaise, annualRatePct, freqPerYear, tYears) {
+  var r = (annualRatePct || 0) / 100;
+  return principalPaise * Math.pow(1 + r / freqPerYear, freqPerYear * tYears);
+}
+function calcFD(params) {
+  var P = Math.max(0, Math.round(params.principalPaise || 0));
+  var months = Math.max(1, Math.round(params.tenureMonths || 1));
+  var n = params.freqPerYear || 4;
+  var maturity = Math.round(fdBalanceAt(P, params.annualRatePct, n, months / 12));
+  var yearRows = [], prev = P;
+  var fullYears = Math.floor(months / 12), y;
+  for (y = 1; y <= fullYears; y++) {
+    var closing = Math.round(fdBalanceAt(P, params.annualRatePct, n, y));
+    yearRows.push({ label: 'Year ' + y, openingPaise: prev, interestPaise: closing - prev, closingPaise: closing });
+    prev = closing;
+  }
+  if (months % 12 !== 0) {
+    yearRows.push({ label: 'Year ' + (fullYears + 1) + ' (part)', openingPaise: prev, interestPaise: maturity - prev, closingPaise: maturity });
+  }
+  if (!yearRows.length) yearRows.push({ label: 'Maturity', openingPaise: P, interestPaise: maturity - P, closingPaise: maturity });
+  var points = [{ label: 'Start', balancePaise: P }];
+  for (var m = 1; m <= months; m++) points.push({ label: 'Month ' + m, balancePaise: Math.round(fdBalanceAt(P, params.annualRatePct, n, m / 12)) });
+  var effYield = Math.pow(1 + (params.annualRatePct || 0) / 100 / n, n) - 1;
+  return { maturityPaise: maturity, interestPaise: maturity - P, principalPaise: P, yearRows: yearRows, points: points, effectiveYield: effYield, tenureMonths: months };
+}
+
+/* --- RD: deposits at the start of each month, quarterly compounding --- */
+function calcRD(params) {
+  var P = Math.max(0, Math.round(params.monthlyPaise || 0));
+  var months = Math.max(1, Math.round(params.months || 1));
+  var i = (params.annualRatePct || 0) / 400;
+  var q = Math.pow(1 + i, 1 / 3);
+  var bal = 0, monthRows = [], prevClosing = 0, m;
+  for (m = 1; m <= months; m++) {
+    bal = q * (bal + P);
+    var closing = Math.round(bal);
+    monthRows.push({ label: 'Month ' + m, addedPaise: P, interestPaise: closing - prevClosing - P, closingPaise: closing });
+    prevClosing = closing;
+  }
+  var yearRows = [];
+  for (var y = 0; y * 12 < months; y++) {
+    var slice = monthRows.slice(y * 12, Math.min(months, (y + 1) * 12));
+    var dep = 0, intr = 0;
+    slice.forEach(function (r) { dep += r.addedPaise; intr += r.interestPaise; });
+    yearRows.push({ label: 'Year ' + (y + 1), addedPaise: dep, interestPaise: intr, closingPaise: slice[slice.length - 1].closingPaise });
+  }
+  var maturity = monthRows.length ? monthRows[monthRows.length - 1].closingPaise : 0;
+  var deposited = P * months;
+  return { maturityPaise: maturity, depositedPaise: deposited, interestPaise: maturity - deposited, monthRows: monthRows, yearRows: yearRows };
+}
+
+/* --- PPF: interest credited once a year --- */
+function calcPPF(params) {
+  var dep = Math.max(0, Math.round(params.depositPaise || 0));
+  var r = (params.annualRatePct || 0) / 100;
+  var years = Math.max(1, Math.round(params.years || 15));
+  var monthly = params.depositFreq === 'monthly';
+  var balance = 0, yearRows = [], deposited = 0;
+  for (var y = 1; y <= years; y++) {
+    var opening = balance, yearDeposit, interest;
+    if (monthly) {
+      yearDeposit = dep * 12;
+      var acc = 0;
+      for (var m = 1; m <= 12; m++) acc += (opening + dep * m) * r / 12;
+      interest = Math.round(acc);
+    } else {
+      yearDeposit = dep;
+      interest = Math.round((opening + dep) * r);
+    }
+    balance = opening + yearDeposit + interest;
+    deposited += yearDeposit;
+    yearRows.push({ label: 'Year ' + y, openingPaise: opening, addedPaise: yearDeposit, interestPaise: interest, closingPaise: balance });
+  }
+  return { maturityPaise: balance, depositedPaise: deposited, interestPaise: balance - deposited, yearRows: yearRows, years: years };
+}
+
+/* --- Compound interest with optional regular additions --- */
+function calcCompound(params) {
+  var P = Math.max(0, Math.round(params.principalPaise || 0));
+  var months = Math.max(1, Math.round(params.months || 1));
+  var n = params.freqPerYear || 1;
+  var r = (params.annualRatePct || 0) / 100;
+  var add = Math.max(0, Math.round(params.additionPaise || 0));
+  var addEvery = params.additionFreq === 'monthly' ? 1 : (params.additionFreq === 'quarterly' ? 3 : (params.additionFreq === 'yearly' ? 12 : 0));
+  var factor = Math.pow(1 + r / n, n / 12);
+  var bal = P, monthRows = [], prevClosing = P, invested = P, m;
+  for (m = 1; m <= months; m++) {
+    var addition = (addEvery && (m - 1) % addEvery === 0) ? add : 0;
+    bal = (bal + addition) * factor;
+    invested += addition;
+    var closing = Math.round(bal);
+    monthRows.push({ label: 'Month ' + m, addedPaise: addition, interestPaise: closing - prevClosing - addition, closingPaise: closing });
+    prevClosing = closing;
+  }
+  var yearRows = [], prevYearClosing = P;
+  for (var y = 0; y * 12 < months; y++) {
+    var slice = monthRows.slice(y * 12, Math.min(months, (y + 1) * 12));
+    var added = 0, intr = 0;
+    slice.forEach(function (row) { added += row.addedPaise; intr += row.interestPaise; });
+    var closingY = slice[slice.length - 1].closingPaise;
+    yearRows.push({ label: 'Year ' + (y + 1), openingPaise: prevYearClosing, addedPaise: added, interestPaise: intr, closingPaise: closingY });
+    prevYearClosing = closingY;
+  }
+  var finalPaise = monthRows.length ? monthRows[monthRows.length - 1].closingPaise : P;
+  return { finalPaise: finalPaise, investedPaise: invested, interestPaise: finalPaise - invested, monthRows: monthRows, yearRows: yearRows };
+}
+
+function computeResult(mode, calcParams) {
+  if (mode === 'daily') return simulateDaily(calcParams);
+  if (mode === 'fd') return calcFD(calcParams);
+  if (mode === 'rd') return calcRD(calcParams);
+  if (mode === 'ppf') return calcPPF(calcParams);
+  return calcCompound(calcParams);
+}
+
+/* --- Table views: columns shared by the table and the CSV export --- */
+function moneyCol(label, get) {
+  return { label: label, align: 'r',
+    text: function (row, symbol) { return formatMoney(get(row), symbol); },
+    csv: function (row) { return formatMoneyPlain(get(row)); } };
+}
+var DAY_COLUMNS = [
+  { label: 'Day', align: 'r', text: function (r) { return String(r.day); }, csv: function (r) { return String(r.day); } },
+  { label: 'Date', align: 'l', text: function (r) { return fmtDateShort(r.dateKey); }, csv: function (r) { return r.dateKey; },
+    badge: function (r) { return r.skipped ? 'Skipped' : ''; }, badgeClass: 'badge-skipped' },
+  moneyCol('Top-up', function (r) { return r.topupPaise; }),
+  { label: 'Withdrawal', align: 'r',
+    text: function (r, symbol) { return formatMoney(r.withdrawalPaise, symbol); },
+    csv: function (r) { return formatMoneyPlain(r.withdrawalPaise); },
+    badge: function (r) { return r.withdrawalCapped ? 'Capped' : ''; }, badgeClass: 'badge-capped' },
+  moneyCol('Interest', function (r) { return r.interestPaise; }),
+  moneyCol('Balance', function (r) { return r.balancePaise; })
+];
+var MONTH_COLUMNS = [
+  { label: 'Month', align: 'l', text: function (r) { return r.label; }, csv: function (r) { return r.label; } },
+  moneyCol('Top-ups', function (r) { return r.topupPaise; }),
+  moneyCol('Withdrawals', function (r) { return r.withdrawalPaise; }),
+  moneyCol('Interest', function (r) { return r.interestPaise; }),
+  moneyCol('Closing balance', function (r) { return r.closingPaise; })
+];
+var YEAR_COLUMNS = [
+  { label: 'Year', align: 'l', text: function (r) { return r.label; }, csv: function (r) { return r.label; } },
+  moneyCol('Invested', function (r) { return r.investedPaise; }),
+  moneyCol('Withdrawn', function (r) { return r.withdrawalPaise; }),
+  moneyCol('Interest', function (r) { return r.interestPaise; }),
+  moneyCol('Closing balance', function (r) { return r.closingPaise; })
+];
+var PERIOD_COLUMNS = [
+  { label: 'Period', align: 'l', text: function (r) { return r.label; }, csv: function (r) { return r.label; } },
+  moneyCol('Opening', function (r) { return r.openingPaise; }),
+  moneyCol('Deposit', function (r) { return r.addedPaise; }),
+  moneyCol('Interest', function (r) { return r.interestPaise; }),
+  moneyCol('Closing', function (r) { return r.closingPaise; })
+];
+var FD_COLUMNS = [
+  { label: 'Period', align: 'l', text: function (r) { return r.label; }, csv: function (r) { return r.label; } },
+  moneyCol('Opening', function (r) { return r.openingPaise; }),
+  moneyCol('Interest', function (r) { return r.interestPaise; }),
+  moneyCol('Closing', function (r) { return r.closingPaise; })
+];
+var MONTH_PERIOD_COLUMNS = [
+  { label: 'Period', align: 'l', text: function (r) { return r.label; }, csv: function (r) { return r.label; } },
+  moneyCol('Added', function (r) { return r.addedPaise; }),
+  moneyCol('Interest', function (r) { return r.interestPaise; }),
+  moneyCol('Balance', function (r) { return r.closingPaise; })
+];
+
+function simulatorView(result, view, showSkipped) {
+  if (view === 'day') {
+    var rows = result.rows.filter(function (r) { return showSkipped || !r.skipped; });
+    return { columns: DAY_COLUMNS, rows: rows };
+  }
+  var agg = aggregateRows(result.rows, view);
+  if (view === 'month') return { columns: MONTH_COLUMNS, rows: agg };
+  var yearRows = agg.map(function (g, idx) {
+    return { label: g.label, investedPaise: g.topupPaise + (idx === 0 ? result.totals.initialPaise : 0),
+             withdrawalPaise: g.withdrawalPaise, interestPaise: g.interestPaise, closingPaise: g.closingPaise };
+  });
+  return { columns: YEAR_COLUMNS, rows: yearRows };
+}
+function modeView(mode, result, view, showSkipped) {
+  if (mode === 'daily') return simulatorView(result, view, showSkipped);
+  if (mode === 'fd') return { columns: FD_COLUMNS, rows: result.yearRows };
+  if (mode === 'rd') return view === 'month' ? { columns: MONTH_PERIOD_COLUMNS, rows: result.monthRows } : { columns: MONTH_PERIOD_COLUMNS, rows: result.yearRows };
+  if (mode === 'ppf') return { columns: PERIOD_COLUMNS, rows: result.yearRows };
+  return view === 'month' ? { columns: MONTH_PERIOD_COLUMNS, rows: result.monthRows } : { columns: PERIOD_COLUMNS, rows: result.yearRows };
+}
+function availableViews(mode) {
+  if (mode === 'daily') return ['day', 'month', 'year'];
+  if (mode === 'rd' || mode === 'compound') return ['month', 'year'];
+  return ['year'];
+}
+
+/* --- Chart data --- */
+function simulatorPoints(result, view) {
+  var pts = [{ label: 'Start', balancePaise: result.totals.initialPaise }];
+  if (view === 'day') {
+    result.rows.forEach(function (r) { pts.push({ label: fmtDateShort(r.dateKey), balancePaise: r.balancePaise }); });
+  } else {
+    aggregateRows(result.rows, view).forEach(function (g) { pts.push({ label: g.label, balancePaise: g.closingPaise }); });
+  }
+  return pts;
+}
+function periodPoints(rows, initialPaise) {
+  var pts = [{ label: 'Start', balancePaise: initialPaise || 0 }];
+  rows.forEach(function (r) { pts.push({ label: r.label, balancePaise: r.closingPaise }); });
+  return pts;
+}
+function growthPoints(mode, result, view) {
+  if (mode === 'daily') return simulatorPoints(result, view);
+  if (mode === 'fd') return result.points;
+  if (mode === 'rd') return periodPoints(view === 'month' ? result.monthRows : result.yearRows, 0);
+  if (mode === 'ppf') return periodPoints(result.yearRows, 0);
+  return periodPoints(view === 'month' ? result.monthRows : result.yearRows, result.investedPaise - sumAdded(result.monthRows));
+}
+function sumAdded(rows) { var s = 0; rows.forEach(function (r) { s += r.addedPaise || 0; }); return s; }
+function simulatorBars(result, view) {
+  var agg = aggregateRows(result.rows, view === 'year' ? 'year' : 'month');
+  var cumTop = result.totals.initialPaise, cumWd = 0;
+  return agg.map(function (g) {
+    cumTop += g.topupPaise; cumWd += g.withdrawalPaise;
+    var investedSeg = Math.max(0, cumTop - cumWd);
+    var interestSeg = Math.max(0, g.closingPaise - investedSeg);
+    return { label: g.label, investedPaise: investedSeg, interestPaise: interestSeg };
+  });
+}
+function periodBars(rows, initialPaise) {
+  var cumAdded = initialPaise || 0, cumInt = 0;
+  return rows.map(function (r) {
+    cumAdded += r.addedPaise || 0; cumInt += r.interestPaise || 0;
+    return { label: r.label, investedPaise: cumAdded, interestPaise: cumInt };
+  });
+}
+function barsData(mode, result, view) {
+  if (mode === 'daily') return simulatorBars(result, view);
+  if (mode === 'fd') return periodBars(result.yearRows, result.principalPaise);
+  if (mode === 'rd') return periodBars(view === 'month' ? result.monthRows : result.yearRows, 0);
+  if (mode === 'ppf') return periodBars(result.yearRows, 0);
+  return periodBars(view === 'month' ? result.monthRows : result.yearRows, result.investedPaise - sumAdded(result.monthRows));
+}
+
+/* --- SVG charts (pure string builders, offline) --- */
+function downsample(points, max) {
+  if (points.length <= max) return points;
+  var out = [], step = (points.length - 1) / (max - 1);
+  for (var i = 0; i < max; i++) out.push(points[Math.round(i * step)]);
+  return out;
+}
+function niceCeil(v) {
+  if (!(v > 0)) return 1;
+  var p = Math.pow(10, Math.floor(Math.log10(v)));
+  var f = v / p;
+  var nf = f <= 1 ? 1 : (f <= 2 ? 2 : (f <= 2.5 ? 2.5 : (f <= 5 ? 5 : 10)));
+  return nf * p;
+}
+function svgText(x, y, str, anchor, fill, weight) {
+  return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-family="Nunito, sans-serif" font-size="11" font-weight="' + (weight || 700) + '" fill="' + fill + '" text-anchor="' + anchor + '">' + str + '</text>';
+}
+function buildGrowthChart(points, symbol) {
+  var W = 640, H = 300, padL = 66, padR = 12, padT = 14, padB = 36;
+  var pts = downsample(points, 160);
+  var maxV = 0;
+  pts.forEach(function (p) { if (p.balancePaise > maxV) maxV = p.balancePaise; });
+  var yMax = niceCeil(maxV / 100) * 100;
+  var iw = W - padL - padR, ih = H - padT - padB;
+  function X(i) { return padL + (pts.length <= 1 ? iw / 2 : iw * i / (pts.length - 1)); }
+  function Y(v) { return padT + ih - ih * (v / yMax); }
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Balance growth chart" xmlns="http://www.w3.org/2000/svg">';
+  s += '<title>Balance growth</title>';
+  var g;
+  for (g = 0; g <= 4; g++) {
+    var gv = yMax * g / 4, gy = Y(gv);
+    s += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="#EDE4D3" stroke-width="1"/>';
+    s += svgText(padL - 8, gy + 4, compactMoney(gv, symbol), 'end', '#5A6B8A');
+  }
+  var line = '', area = '';
+  pts.forEach(function (p, i) {
+    var x = X(i), y = Y(p.balancePaise);
+    line += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+    area += (i === 0 ? 'M' + x.toFixed(1) + ' ' + Y(0).toFixed(1) + ' L' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+  });
+  area += 'L' + X(pts.length - 1).toFixed(1) + ' ' + Y(0).toFixed(1) + ' Z';
+  s += '<path d="' + area + '" fill="#ECE7FD" stroke="none"/>';
+  s += '<path d="' + line + '" fill="none" stroke="#5B3EDB" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  var last = pts[pts.length - 1];
+  s += '<circle cx="' + X(pts.length - 1).toFixed(1) + '" cy="' + Y(last.balancePaise).toFixed(1) + '" r="4" fill="#5B3EDB"/>';
+  s += svgText(X(0), H - 12, pts[0].label, 'middle', '#5A6B8A');
+  if (pts.length > 2) s += svgText(X(Math.floor((pts.length - 1) / 2)), H - 12, pts[Math.floor((pts.length - 1) / 2)].label, 'middle', '#5A6B8A');
+  s += svgText(X(pts.length - 1), H - 12, last.label, 'middle', '#5A6B8A');
+  s += '</svg>';
+  return s;
+}
+function buildBarsChart(periods, symbol) {
+  var W = 640, H = 300, padL = 66, padR = 12, padT = 30, padB = 36;
+  var maxV = 0;
+  periods.forEach(function (p) { var t = p.investedPaise + p.interestPaise; if (t > maxV) maxV = t; });
+  var yMax = niceCeil(maxV / 100) * 100;
+  var iw = W - padL - padR, ih = H - padT - padB;
+  function Y(v) { return padT + ih - ih * (v / yMax); }
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Money put in versus interest chart" xmlns="http://www.w3.org/2000/svg">';
+  s += '<title>Money you put in vs interest</title>';
+  s += '<rect x="' + padL + '" y="6" width="12" height="12" rx="3" fill="#5B3EDB"/>';
+  s += svgText(padL + 18, 16, 'Money you put in', 'start', '#1B2A4A', 800);
+  s += '<rect x="' + (padL + 150) + '" y="6" width="12" height="12" rx="3" fill="#D97706"/>';
+  s += svgText(padL + 168, 16, 'Interest earned', 'start', '#1B2A4A', 800);
+  var g;
+  for (g = 0; g <= 4; g++) {
+    var gv = yMax * g / 4, gy = Y(gv);
+    s += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="#EDE4D3" stroke-width="1"/>';
+    s += svgText(padL - 8, gy + 4, compactMoney(gv, symbol), 'end', '#5A6B8A');
+  }
+  var n = Math.max(1, periods.length);
+  var slot = iw / n, bw = Math.max(2, Math.min(46, slot * 0.62));
+  var labelEvery = Math.ceil(n / 8);
+  periods.forEach(function (p, i) {
+    var cx = padL + slot * i + slot / 2;
+    var x = cx - bw / 2;
+    var yInv = Y(p.investedPaise), yTop = Y(p.investedPaise + p.interestPaise), yBase = Y(0);
+    s += '<rect x="' + x.toFixed(1) + '" y="' + yInv.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, yBase - yInv).toFixed(1) + '" fill="#5B3EDB"/>';
+    s += '<rect x="' + x.toFixed(1) + '" y="' + yTop.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, yInv - yTop).toFixed(1) + '" fill="#D97706"/>';
+    if (i % labelEvery === 0 || i === n - 1) s += svgText(cx, H - 12, p.label, 'middle', '#5A6B8A');
+  });
+  s += '</svg>';
+  return s;
+}
+
+/* --- Export builders --- */
+function csvEscape(v) {
+  var s = String(v);
+  if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function buildCsv(metaLines, columns, rows) {
+  var lines = [];
+  (metaLines || []).forEach(function (l) { lines.push('# ' + l); });
+  lines.push(columns.map(function (c) { return csvEscape(c.label); }).join(','));
+  rows.forEach(function (r) {
+    lines.push(columns.map(function (c) { return csvEscape(c.csv(r)); }).join(','));
+  });
+  return lines.join('\n') + '\n';
+}
+var ESTIMATE_NOTE = 'Estimates only. Rates are assumptions you entered, not guaranteed returns.';
+function buildSummaryText(title, inputLines, totalLines) {
+  return ['SavingsCalc: ' + title].concat(inputLines).concat(['']).concat(totalLines).concat(['', ESTIMATE_NOTE]).join('\n');
+}
+
+/* --- UI parameter shapes, defaults, conversion --- */
+var MODE_TITLES = { daily: 'Daily Compound Simulator', fd: 'FD Calculator', rd: 'RD Calculator', ppf: 'PPF Calculator', compound: 'Compound Interest' };
+var HONESTY = {
+  daily: 'This is a what-if tool. Any rate can be entered, and returns are not guaranteed. The effective yearly rate is shown so the scale of a daily rate is clear.',
+  fd: 'Estimate only. Your bank sets the actual FD rate and payout rules, so the maturity amount can differ.',
+  rd: 'Estimate only. Your bank sets the actual RD rate and interest rules, so the maturity amount can differ.',
+  ppf: 'Estimate only. The PPF rate is set by the government and can change, and interest rules can also change.',
+  compound: 'Estimate only. The rate you entered is an assumption, not a guaranteed return.'
+};
+function defaultUiParams(mode, todayKey) {
+  if (mode === 'daily') return { initial: 10000, startKey: todayKey, rateValue: 12, ratePeriod: 'year', durValue: 5, durUnit: 'years', useEnd: false, endKey: addMonthsKey(todayKey, 60), topAmount: 1000, topFreq: 'monthly', topN: 30, topOffset: 0, stepUp: 0, topEndKey: '', timing: 'start', skipOn: true, skipDays: [6, 0], wdOn: false, wdAmount: 500, wdFreq: 'monthly', wdN: 30, wdOffset: 0 };
+  if (mode === 'fd') return { principal: 100000, rate: 7, tenureValue: 1, tenureUnit: 'years', freq: 4 };
+  if (mode === 'rd') return { monthly: 5000, rate: 6.5, tenureValue: 12, tenureUnit: 'months' };
+  if (mode === 'ppf') return { deposit: 12500, freq: 'monthly', rate: 7.1, extYears: 0 };
+  return { principal: 10000, rate: 10, freq: 1, timeValue: 3, timeUnit: 'years', addAmount: 0, addFreq: 'none' };
+}
+function num(v, fallback) { var n = Number(v); return isFinite(n) ? n : (fallback || 0); }
+function clampNum(v, min, max, fallback) { var n = num(v, fallback); if (n < min) n = min; if (n > max) n = max; return n; }
+function sanitizeUiParams(mode, raw, todayKey) {
+  var d = defaultUiParams(mode, todayKey);
+  var p = {};
+  var k;
+  for (k in d) p[k] = (raw && raw[k] !== undefined) ? raw[k] : d[k];
+  if (mode === 'daily') {
+    p.initial = clampNum(p.initial, 0, 1e12, d.initial);
+    if (!isValidKey(p.startKey)) p.startKey = todayKey;
+    p.rateValue = clampNum(p.rateValue, 0, 100, d.rateValue);
+    if (['day', 'month', 'year'].indexOf(p.ratePeriod) === -1) p.ratePeriod = 'year';
+    p.durValue = clampNum(Math.floor(p.durValue), 1, 10000, d.durValue);
+    if (['days', 'months', 'years'].indexOf(p.durUnit) === -1) p.durUnit = 'years';
+    p.useEnd = !!p.useEnd;
+    if (!isValidKey(p.endKey)) p.endKey = addMonthsKey(p.startKey, 60);
+    p.topAmount = clampNum(p.topAmount, 0, 1e12, 0);
+    if (['none', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'ndays'].indexOf(p.topFreq) === -1) p.topFreq = 'none';
+    p.topN = clampNum(Math.floor(p.topN), 1, 10000, 30);
+    p.topOffset = clampNum(Math.floor(p.topOffset), 0, 10000, 0);
+    p.stepUp = clampNum(p.stepUp, 0, 100, 0);
+    if (p.topEndKey && !isValidKey(p.topEndKey)) p.topEndKey = '';
+    if (['start', 'end'].indexOf(p.timing) === -1) p.timing = 'start';
+    p.skipOn = !!p.skipOn;
+    if (!Array.isArray(p.skipDays)) p.skipDays = [6, 0];
+    p.skipDays = p.skipDays.filter(function (w) { return w >= 0 && w <= 6; });
+    p.wdOn = !!p.wdOn;
+    p.wdAmount = clampNum(p.wdAmount, 0, 1e12, 0);
+    if (['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'ndays'].indexOf(p.wdFreq) === -1) p.wdFreq = 'monthly';
+    p.wdN = clampNum(Math.floor(p.wdN), 1, 10000, 30);
+    p.wdOffset = clampNum(Math.floor(p.wdOffset), 0, 10000, 0);
+  } else if (mode === 'fd') {
+    p.principal = clampNum(p.principal, 0, 1e12, d.principal);
+    p.rate = clampNum(p.rate, 0, 100, d.rate);
+    p.tenureValue = clampNum(Math.floor(p.tenureValue), 1, 1200, d.tenureValue);
+    if (['months', 'years'].indexOf(p.tenureUnit) === -1) p.tenureUnit = 'years';
+    if ([1, 2, 4, 12].indexOf(+p.freq) === -1) p.freq = 4; else p.freq = +p.freq;
+  } else if (mode === 'rd') {
+    p.monthly = clampNum(p.monthly, 0, 1e12, d.monthly);
+    p.rate = clampNum(p.rate, 0, 100, d.rate);
+    p.tenureValue = clampNum(Math.floor(p.tenureValue), 1, 1200, d.tenureValue);
+    if (['months', 'years'].indexOf(p.tenureUnit) === -1) p.tenureUnit = 'months';
+  } else if (mode === 'ppf') {
+    p.deposit = clampNum(p.deposit, 0, 1e12, d.deposit);
+    if (['monthly', 'yearly'].indexOf(p.freq) === -1) p.freq = 'monthly';
+    p.rate = clampNum(p.rate, 0, 100, d.rate);
+    if ([0, 5, 10, 15].indexOf(+p.extYears) === -1) p.extYears = 0; else p.extYears = +p.extYears;
+  } else {
+    p.principal = clampNum(p.principal, 0, 1e12, d.principal);
+    p.rate = clampNum(p.rate, 0, 100, d.rate);
+    if ([1, 2, 4, 12, 365].indexOf(+p.freq) === -1) p.freq = 1; else p.freq = +p.freq;
+    p.timeValue = clampNum(Math.floor(p.timeValue), 1, 1200, d.timeValue);
+    if (['months', 'years'].indexOf(p.timeUnit) === -1) p.timeUnit = 'years';
+    p.addAmount = clampNum(p.addAmount, 0, 1e12, 0);
+    if (['none', 'monthly', 'quarterly', 'yearly'].indexOf(p.addFreq) === -1) p.addFreq = 'none';
+  }
+  return p;
+}
+function durationDaysFor(p) {
+  if (p.useEnd) return Math.max(1, daysBetweenKeys(p.startKey, p.endKey) + 1);
+  var v = Math.max(1, Math.floor(p.durValue || 1));
+  if (p.durUnit === 'days') return v;
+  var months = p.durUnit === 'years' ? v * 12 : v;
+  return Math.max(1, daysBetweenKeys(p.startKey, addMonthsKey(p.startKey, months)));
+}
+function toCalcParams(mode, p) {
+  if (mode === 'daily') {
+    return {
+      initialPaise: toPaise(p.initial),
+      startKey: p.startKey,
+      durationDays: Math.min(21960, durationDaysFor(p)),
+      dailyRate: dailyRateFrom(p.rateValue, p.ratePeriod),
+      topup: { amountPaise: toPaise(p.topAmount), freq: p.topFreq, nDays: p.topN, offsetDays: p.topOffset, stepUpPct: p.stepUp, endKey: p.topEndKey || '' },
+      withdrawal: { enabled: p.wdOn, amountPaise: toPaise(p.wdAmount), freq: p.wdFreq, nDays: p.wdN, offsetDays: p.wdOffset },
+      skipWeekdays: p.skipOn ? p.skipDays.slice() : [],
+      topupTiming: p.timing
+    };
+  }
+  if (mode === 'fd') return { principalPaise: toPaise(p.principal), annualRatePct: p.rate, tenureMonths: p.tenureUnit === 'years' ? p.tenureValue * 12 : p.tenureValue, freqPerYear: p.freq };
+  if (mode === 'rd') return { monthlyPaise: toPaise(p.monthly), annualRatePct: p.rate, months: p.tenureUnit === 'years' ? p.tenureValue * 12 : p.tenureValue };
+  if (mode === 'ppf') return { depositPaise: toPaise(p.deposit), depositFreq: p.freq, annualRatePct: p.rate, years: 15 + p.extYears };
+  return { principalPaise: toPaise(p.principal), annualRatePct: p.rate, freqPerYear: p.freq, months: p.timeUnit === 'years' ? p.timeValue * 12 : p.timeValue, additionPaise: toPaise(p.addAmount), additionFreq: p.addFreq };
+}
+function scenarioTotals(mode, uiParams, todayKey) {
+  var p = sanitizeUiParams(mode, uiParams, todayKey);
+  var r = computeResult(mode, toCalcParams(mode, p));
+  if (mode === 'daily') return { investedPaise: r.totals.investedPaise, interestPaise: r.totals.interestPaise, finalPaise: r.totals.finalPaise };
+  if (mode === 'fd') return { investedPaise: r.principalPaise, interestPaise: r.interestPaise, finalPaise: r.maturityPaise };
+  if (mode === 'rd') return { investedPaise: r.depositedPaise, interestPaise: r.interestPaise, finalPaise: r.maturityPaise };
+  if (mode === 'ppf') return { investedPaise: r.depositedPaise, interestPaise: r.interestPaise, finalPaise: r.maturityPaise };
+  return { investedPaise: r.investedPaise, interestPaise: r.interestPaise, finalPaise: r.finalPaise };
+}
+
+/* --- Human-readable input and total lines for summary and CSV --- */
+function freqLabel(freq, nDays) {
+  if (freq === 'none') return 'none';
+  if (freq === 'ndays') return 'every ' + nDays + ' days';
+  return freq;
+}
+function inputLinesFor(mode, p, symbol) {
+  var lines = [];
+  if (mode === 'daily') {
+    lines.push('Initial investment: ' + formatMoney(toPaise(p.initial), symbol));
+    lines.push('Start date: ' + fmtDateShort(p.startKey));
+    lines.push('Rate: ' + p.rateValue + '% per ' + p.ratePeriod + ' (' + formatPct(effectiveAnnualFromDaily(dailyRateFrom(p.rateValue, p.ratePeriod))) + ' effective per year)');
+    lines.push(p.useEnd ? ('End date: ' + fmtDateShort(p.endKey)) : ('Duration: ' + p.durValue + ' ' + p.durUnit));
+    lines.push('Top-up: ' + formatMoney(toPaise(p.topAmount), symbol) + ', ' + freqLabel(p.topFreq, p.topN) + (p.topOffset ? (', first after ' + p.topOffset + ' days') : '') + (p.stepUp ? (', step-up ' + p.stepUp + '% per year') : '') + (p.topEndKey ? (', ends ' + fmtDateShort(p.topEndKey)) : ''));
+    lines.push('Top-up timing: ' + (p.timing === 'end' ? 'end of day' : 'start of day'));
+    lines.push('Skipped days: ' + (p.skipOn && p.skipDays.length ? p.skipDays.map(function (w) { return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][w]; }).join(', ') : 'none'));
+    lines.push('Withdrawals: ' + (p.wdOn ? (formatMoney(toPaise(p.wdAmount), symbol) + ', ' + freqLabel(p.wdFreq, p.wdN)) : 'none'));
+  } else if (mode === 'fd') {
+    lines.push('Deposit: ' + formatMoney(toPaise(p.principal), symbol));
+    lines.push('Rate: ' + p.rate + '% per year');
+    lines.push('Tenure: ' + p.tenureValue + ' ' + p.tenureUnit);
+    lines.push('Compounding: ' + ({ 1: 'yearly', 2: 'half-yearly', 4: 'quarterly', 12: 'monthly' }[p.freq] || 'quarterly'));
+  } else if (mode === 'rd') {
+    lines.push('Monthly deposit: ' + formatMoney(toPaise(p.monthly), symbol));
+    lines.push('Rate: ' + p.rate + '% per year');
+    lines.push('Tenure: ' + p.tenureValue + ' ' + p.tenureUnit);
+  } else if (mode === 'ppf') {
+    lines.push('Deposit: ' + formatMoney(toPaise(p.deposit), symbol) + ' ' + p.freq);
+    lines.push('Rate: ' + p.rate + '% per year');
+    lines.push('Term: ' + (15 + p.extYears) + ' years');
+  } else {
+    lines.push('Starting amount: ' + formatMoney(toPaise(p.principal), symbol));
+    lines.push('Rate: ' + p.rate + '% per year');
+    lines.push('Compounding: ' + ({ 1: 'yearly', 2: 'half-yearly', 4: 'quarterly', 12: 'monthly', 365: 'daily' }[p.freq] || 'yearly'));
+    lines.push('Time: ' + p.timeValue + ' ' + p.timeUnit);
+    lines.push('Regular addition: ' + (p.addFreq === 'none' ? 'none' : (formatMoney(toPaise(p.addAmount), symbol) + ' ' + p.addFreq)));
+  }
+  return lines;
+}
+function totalsLinesFor(mode, result, symbol) {
+  var lines = [];
+  if (mode === 'daily') {
+    var t = result.totals;
+    lines.push('Total invested: ' + formatMoney(t.investedPaise, symbol));
+    if (t.withdrawnPaise > 0) lines.push('Total withdrawn: ' + formatMoney(t.withdrawnPaise, symbol));
+    lines.push('Interest earned: ' + formatMoney(t.interestPaise, symbol));
+    lines.push('Final value: ' + formatMoney(t.finalPaise, symbol));
+    lines.push('Days counted: ' + t.workingDays + ' working days of ' + t.calendarDays + ' calendar days');
+    lines.push('Effective rate: ' + formatPct(t.effectiveAnnual) + ' per year' + (t.skippedDays > 0 ? (' (' + formatPct(t.countedAnnual) + ' over counted days)') : ''));
+  } else if (mode === 'fd') {
+    lines.push('Deposit: ' + formatMoney(result.principalPaise, symbol));
+    lines.push('Interest earned: ' + formatMoney(result.interestPaise, symbol));
+    lines.push('Maturity value: ' + formatMoney(result.maturityPaise, symbol));
+    lines.push('Effective yearly yield: ' + formatPct(result.effectiveYield));
+  } else if (mode === 'rd') {
+    lines.push('Total deposited: ' + formatMoney(result.depositedPaise, symbol));
+    lines.push('Interest earned: ' + formatMoney(result.interestPaise, symbol));
+    lines.push('Maturity value: ' + formatMoney(result.maturityPaise, symbol));
+  } else if (mode === 'ppf') {
+    lines.push('Total deposited: ' + formatMoney(result.depositedPaise, symbol));
+    lines.push('Interest earned: ' + formatMoney(result.interestPaise, symbol));
+    lines.push('Maturity value: ' + formatMoney(result.maturityPaise, symbol));
+  } else {
+    lines.push('Total invested: ' + formatMoney(result.investedPaise, symbol));
+    lines.push('Interest earned: ' + formatMoney(result.interestPaise, symbol));
+    lines.push('Final value: ' + formatMoney(result.finalPaise, symbol));
+  }
+  return lines;
+}
+
+/* --- UI --- */
+var STORE_KEY = 'kovai_savingscalc_v1';
+var PAGE_SIZE = 50;
+var FORM_IDS = { daily: 'formDaily', fd: 'formFd', rd: 'formRd', ppf: 'formPpf', compound: 'formCompound' };
+
+function $(id) { return document.getElementById(id); }
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function todayKey() { var d = new Date(); return keyFromParts(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+function parseNum(el) {
+  var v = parseFloat(String(el.value || '').replace(/,/g, ''));
+  return isFinite(v) ? v : 0;
+}
+
+var state = {
+  mode: 'daily',
+  view: 'calc',
+  gran: { daily: 'month', fd: 'year', rd: 'year', ppf: 'year', compound: 'year' },
+  showSkipped: false,
+  page: 1,
+  settings: { currency: 'INR', showSkipped: false },
+  lastParams: {},
+  scenarios: [],
+  current: null
+};
+var saveTimer = null;
+function persist() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        settings: state.settings, lastParams: state.lastParams, scenarios: state.scenarios,
+        mode: state.mode, gran: state.gran, showSkipped: state.showSkipped
+      }));
+    } catch (e) { /* storage unavailable: app still works for the session */ }
+  }, 150);
+}
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    var data = JSON.parse(raw);
+    if (data.settings) state.settings = data.settings;
+    if (data.lastParams) state.lastParams = data.lastParams;
+    if (Array.isArray(data.scenarios)) state.scenarios = data.scenarios;
+    if (data.mode && FORM_IDS[data.mode]) state.mode = data.mode;
+    if (data.gran) state.gran = data.gran;
+    state.showSkipped = !!data.showSkipped;
+  } catch (e) { /* start fresh */ }
+}
+function symbol() { return CURRENCIES[state.settings.currency] || '₹'; }
+
+var toastTimer = null;
+function showToast(msg) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2600);
+}
+
+/* --- Form fill and read --- */
+function setVal(id, v) { $(id).value = v; }
+function fillForm(mode, p) {
+  if (mode === 'daily') {
+    setVal('dInitial', p.initial); setVal('dStart', p.startKey);
+    setVal('dRate', p.rateValue); setVal('dRatePeriod', p.ratePeriod);
+    setVal('dDurValue', p.durValue); setVal('dDurUnit', p.durUnit);
+    $('dUseEnd').checked = p.useEnd; setVal('dEndDate', p.endKey);
+    setVal('dTopAmount', p.topAmount); setVal('dTopFreq', p.topFreq);
+    setVal('dTopN', p.topN); setVal('dTopOffset', p.topOffset);
+    setVal('dStepUp', p.stepUp); setVal('dTopEnd', p.topEndKey || '');
+    setVal('dTiming', p.timing);
+    $('dSkipToggle').checked = p.skipOn;
+    document.querySelectorAll('#dSkipDays .wd-chip').forEach(function (chip) {
+      var on = p.skipDays.indexOf(+chip.getAttribute('data-wd')) !== -1;
+      chip.classList.toggle('on', on);
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('dWdToggle').checked = p.wdOn;
+    setVal('dWdAmount', p.wdAmount); setVal('dWdFreq', p.wdFreq);
+    setVal('dWdN', p.wdN); setVal('dWdOffset', p.wdOffset);
+  } else if (mode === 'fd') {
+    setVal('fPrincipal', p.principal); setVal('fRate', p.rate);
+    setVal('fTenureValue', p.tenureValue); setVal('fTenureUnit', p.tenureUnit); setVal('fFreq', String(p.freq));
+  } else if (mode === 'rd') {
+    setVal('rMonthly', p.monthly); setVal('rRate', p.rate);
+    setVal('rTenureValue', p.tenureValue); setVal('rTenureUnit', p.tenureUnit);
+  } else if (mode === 'ppf') {
+    setVal('pDeposit', p.deposit); setVal('pFreq', p.freq); setVal('pRate', p.rate); setVal('pExt', String(p.extYears));
+  } else {
+    setVal('cPrincipal', p.principal); setVal('cRate', p.rate); setVal('cFreq', String(p.freq));
+    setVal('cTimeValue', p.timeValue); setVal('cTimeUnit', p.timeUnit);
+    setVal('cAddAmount', p.addAmount); setVal('cAddFreq', p.addFreq);
+  }
+  syncFormVisibility();
+  updateRateHint();
+}
+function readForm(mode) {
+  if (mode === 'daily') {
+    var skipDays = [];
+    document.querySelectorAll('#dSkipDays .wd-chip.on').forEach(function (chip) { skipDays.push(+chip.getAttribute('data-wd')); });
+    return {
+      initial: parseNum($('dInitial')), startKey: $('dStart').value,
+      rateValue: parseNum($('dRate')), ratePeriod: $('dRatePeriod').value,
+      durValue: parseNum($('dDurValue')), durUnit: $('dDurUnit').value,
+      useEnd: $('dUseEnd').checked, endKey: $('dEndDate').value,
+      topAmount: parseNum($('dTopAmount')), topFreq: $('dTopFreq').value,
+      topN: parseNum($('dTopN')), topOffset: parseNum($('dTopOffset')),
+      stepUp: parseNum($('dStepUp')), topEndKey: $('dTopEnd').value,
+      timing: $('dTiming').value,
+      skipOn: $('dSkipToggle').checked, skipDays: skipDays,
+      wdOn: $('dWdToggle').checked, wdAmount: parseNum($('dWdAmount')), wdFreq: $('dWdFreq').value,
+      wdN: parseNum($('dWdN')), wdOffset: parseNum($('dWdOffset'))
+    };
+  }
+  if (mode === 'fd') return { principal: parseNum($('fPrincipal')), rate: parseNum($('fRate')), tenureValue: parseNum($('fTenureValue')), tenureUnit: $('fTenureUnit').value, freq: +$('fFreq').value };
+  if (mode === 'rd') return { monthly: parseNum($('rMonthly')), rate: parseNum($('rRate')), tenureValue: parseNum($('rTenureValue')), tenureUnit: $('rTenureUnit').value };
+  if (mode === 'ppf') return { deposit: parseNum($('pDeposit')), freq: $('pFreq').value, rate: parseNum($('pRate')), extYears: +$('pExt').value };
+  return { principal: parseNum($('cPrincipal')), rate: parseNum($('cRate')), freq: +$('cFreq').value, timeValue: parseNum($('cTimeValue')), timeUnit: $('cTimeUnit').value, addAmount: parseNum($('cAddAmount')), addFreq: $('cAddFreq').value };
+}
+function syncFormVisibility() {
+  $('dEndWrap').classList.toggle('hidden', !$('dUseEnd').checked);
+  $('dDurWrap').classList.toggle('hidden', $('dUseEnd').checked);
+  $('dTopNWrap').classList.toggle('hidden', $('dTopFreq').value !== 'ndays');
+  $('dSkipWrap').classList.toggle('hidden', !$('dSkipToggle').checked);
+  $('dWdWrap').classList.toggle('hidden', !$('dWdToggle').checked);
+  $('dWdNWrap').classList.toggle('hidden', $('dWdFreq').value !== 'ndays');
+}
+function updateRateHint() {
+  var rate = parseNum($('dRate')), period = $('dRatePeriod').value;
+  var daily = dailyRateFrom(rate, period);
+  var eff = effectiveAnnualFromDaily(daily);
+  var txt;
+  if (period === 'day') txt = 'That is ' + formatPct(eff) + ' effective per year.';
+  else if (period === 'month') txt = 'That is ' + formatPct(daily, 4) + ' per day, ' + formatPct(eff) + ' effective per year.';
+  else txt = 'That is ' + formatPct(daily, 4) + ' per day.';
+  $('dRateHint').textContent = txt;
+}
+
+/* --- Results rendering --- */
+function tileHtml(label, value, sub, hero) {
+  return '<div class="tile' + (hero ? ' hero' : '') + '"><div class="t-label">' + escHtml(label) + '</div><div class="t-value">' + escHtml(value) + '</div>' + (sub ? '<div class="t-sub">' + escHtml(sub) + '</div>' : '') + '</div>';
+}
+function renderTiles(mode, result) {
+  var sym = symbol(), html = '';
+  if (mode === 'daily') {
+    var t = result.totals;
+    html += tileHtml('Final value', formatMoney(t.finalPaise, sym), 'on ' + fmtDateShort(result.endKey), true);
+    html += tileHtml('Total invested', formatMoney(t.investedPaise, sym), 'Initial ' + formatMoney(t.initialPaise, sym) + ' + top-ups ' + formatMoney(t.topupsPaise, sym));
+    html += tileHtml('Interest earned', formatMoney(t.interestPaise, sym), '');
+    if (t.withdrawnPaise > 0) html += tileHtml('Total withdrawn', formatMoney(t.withdrawnPaise, sym), '');
+    html += tileHtml('Days counted', String(t.workingDays), 'of ' + t.calendarDays + ' calendar days' + (t.skippedDays > 0 ? (', ' + t.skippedDays + ' skipped') : ''));
+    html += tileHtml('Effective yearly rate', formatPct(t.effectiveAnnual), t.skippedDays > 0 ? (formatPct(t.countedAnnual) + ' over counted days') : '');
+  } else if (mode === 'fd') {
+    html += tileHtml('Maturity value', formatMoney(result.maturityPaise, sym), 'after ' + result.tenureMonths + ' months', true);
+    html += tileHtml('Deposit', formatMoney(result.principalPaise, sym), '');
+    html += tileHtml('Interest earned', formatMoney(result.interestPaise, sym), '');
+    html += tileHtml('Effective yearly yield', formatPct(result.effectiveYield), '');
+  } else if (mode === 'rd') {
+    html += tileHtml('Maturity value', formatMoney(result.maturityPaise, sym), '', true);
+    html += tileHtml('Total deposited', formatMoney(result.depositedPaise, sym), '');
+    html += tileHtml('Interest earned', formatMoney(result.interestPaise, sym), '');
+  } else if (mode === 'ppf') {
+    html += tileHtml('Maturity value', formatMoney(result.maturityPaise, sym), 'after ' + result.years + ' years', true);
+    html += tileHtml('Total deposited', formatMoney(result.depositedPaise, sym), '');
+    html += tileHtml('Interest earned', formatMoney(result.interestPaise, sym), '');
+  } else {
+    html += tileHtml('Final value', formatMoney(result.finalPaise, sym), '', true);
+    html += tileHtml('Total invested', formatMoney(result.investedPaise, sym), '');
+    html += tileHtml('Interest earned', formatMoney(result.interestPaise, sym), '');
+  }
+  $('resTiles').innerHTML = html;
+}
+function renderGranSeg() {
+  var avail = availableViews(state.mode);
+  document.querySelectorAll('#granSeg .gran-btn').forEach(function (btn) {
+    var g = btn.getAttribute('data-gran');
+    btn.classList.toggle('hidden', avail.indexOf(g) === -1);
+    btn.classList.toggle('active', state.gran[state.mode] === g);
+  });
+  $('showSkippedWrap').classList.toggle('hidden', !(state.mode === 'daily' && state.gran.daily === 'day'));
+  $('showSkippedToggle').checked = state.showSkipped;
+}
+function renderTable() {
+  var cur = state.current;
+  if (!cur) return;
+  var viewData = cur.viewData;
+  var sym = symbol();
+  var head = '<tr>' + viewData.columns.map(function (c) {
+    return '<th' + (c.align === 'r' ? ' class="num"' : '') + '>' + escHtml(c.label) + '</th>';
+  }).join('') + '</tr>';
+  $('resHead').innerHTML = head;
+  var total = viewData.rows.length;
+  var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (state.page > pages) state.page = pages;
+  if (state.page < 1) state.page = 1;
+  var start = (state.page - 1) * PAGE_SIZE;
+  var slice = viewData.rows.slice(start, start + PAGE_SIZE);
+  var body = '';
+  if (!slice.length) {
+    body = '<tr><td colspan="' + viewData.columns.length + '">No rows to show.</td></tr>';
+  } else {
+    body = slice.map(function (row) {
+      var tds = viewData.columns.map(function (c) {
+        var txt = escHtml(c.text(row, sym));
+        if (c.badge) {
+          var b = c.badge(row);
+          if (b) txt += '<span class="row-badge ' + (c.badgeClass || '') + '">' + escHtml(b) + '</span>';
+        }
+        return '<td' + (c.align === 'r' ? ' class="num"' : '') + '>' + txt + '</td>';
+      }).join('');
+      return '<tr' + (row.skipped ? ' class="skipped-row"' : '') + '>' + tds + '</tr>';
+    }).join('');
+  }
+  $('resBody').innerHTML = body;
+  $('pageInfo').textContent = 'Page ' + state.page + ' of ' + pages + ' (' + total + ' rows)';
+  $('pagePrev').disabled = state.page <= 1;
+  $('pageNext').disabled = state.page >= pages;
+  $('pager').classList.toggle('hidden', pages <= 1);
+}
+function renderCharts() {
+  var cur = state.current;
+  if (!cur) return;
+  var sym = symbol();
+  $('growthChart').innerHTML = buildGrowthChart(growthPoints(state.mode, cur.result, cur.gran), sym);
+  $('barsChart').innerHTML = buildBarsChart(barsData(state.mode, cur.result, cur.gran), sym);
+  var note = '';
+  if (state.mode === 'daily') {
+    if (cur.gran === 'day') note = 'Bars are grouped by month in Day view.';
+    if (cur.result.totals.withdrawnPaise > 0) note += (note ? ' ' : '') + 'Money you put in is shown after withdrawals.';
+  }
+  $('barsNote').textContent = note;
+}
+function recompute() {
+  var mode = state.mode;
+  var raw = readForm(mode);
+  var p = sanitizeUiParams(mode, raw, todayKey());
+  state.lastParams[mode] = p;
+  var err = '';
+  if (mode === 'daily') {
+    if (p.useEnd && daysBetweenKeys(p.startKey, p.endKey) < 0) err = 'The end date is before the start date. Pick a later end date.';
+    else if (p.topEndKey && daysBetweenKeys(p.startKey, p.topEndKey) < 0) err = 'The top-ups end date is before the start date. Clear it or pick a later date.';
+  }
+  var errEl = $('calcError');
+  if (err) {
+    errEl.textContent = err;
+    errEl.classList.remove('hidden');
+    return;
+  }
+  errEl.classList.add('hidden');
+  var result = computeResult(mode, toCalcParams(mode, p));
+  var gran = state.gran[mode];
+  if (availableViews(mode).indexOf(gran) === -1) { gran = availableViews(mode)[0]; state.gran[mode] = gran; }
+  var viewData = modeView(mode, result, gran, state.showSkipped);
+  state.current = { result: result, viewData: viewData, uiParams: p, gran: gran };
+  $('resTitle').textContent = MODE_TITLES[mode] + ' result';
+  renderTiles(mode, result);
+  var note = '';
+  if (mode === 'daily' && result.truncated) note = 'The balance grew past the display limit, so the table stops early. Shorten the duration or lower the rate to see the full run.';
+  else if (mode === 'daily' && durationDaysFor(p) > 21960) note = 'The duration was limited to 60 years.';
+  var noteEl = $('resNote');
+  noteEl.textContent = note;
+  noteEl.classList.toggle('hidden', !note);
+  renderGranSeg();
+  renderCharts();
+  renderTable();
+  $('honestyNote').textContent = HONESTY[mode] + ' ' + ESTIMATE_NOTE;
+  persist();
+}
+var recomputeTimer = null;
+function queueRecompute() {
+  clearTimeout(recomputeTimer);
+  recomputeTimer = setTimeout(recompute, 120);
+}
+
+/* --- Export --- */
+function downloadBlob(blob, filename) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+}
+function currentSummary() {
+  var cur = state.current;
+  return buildSummaryText(MODE_TITLES[state.mode], inputLinesFor(state.mode, cur.uiParams, symbol()), totalsLinesFor(state.mode, cur.result, symbol()));
+}
+function exportCsv() {
+  var cur = state.current;
+  if (!cur) return;
+  var meta = ['SavingsCalc: ' + MODE_TITLES[state.mode] + ' (' + cur.gran + ' view)']
+    .concat(inputLinesFor(state.mode, cur.uiParams, symbol()))
+    .concat(totalsLinesFor(state.mode, cur.result, symbol()));
+  if (state.mode === 'daily' && cur.gran === 'day' && !state.showSkipped && cur.result.totals.skippedDays > 0) {
+    meta.push('Skipped days hidden in this export: ' + cur.result.totals.skippedDays);
+  }
+  meta.push(ESTIMATE_NOTE);
+  var csv = buildCsv(meta, cur.viewData.columns, cur.viewData.rows);
+  downloadBlob(new Blob([csv], { type: 'text/csv' }), 'savingscalc-' + state.mode + '-' + cur.gran + '.csv');
+  showToast('CSV downloaded.');
+}
+function exportPng() {
+  var svg = document.querySelector('#growthChart svg');
+  if (!svg) { showToast('No chart to download yet.'); return; }
+  try {
+    var clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', '1280');
+    clone.setAttribute('height', '600');
+    var bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bg.setAttribute('x', '0'); bg.setAttribute('y', '0');
+    bg.setAttribute('width', '640'); bg.setAttribute('height', '300');
+    bg.setAttribute('fill', '#FFF9F0');
+    clone.insertBefore(bg, clone.firstChild);
+    var svgText = new XMLSerializer().serializeToString(clone);
+    var url = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml' }));
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = 1280; canvas.height = 600;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFF9F0';
+      ctx.fillRect(0, 0, 1280, 600);
+      ctx.drawImage(img, 0, 0, 1280, 600);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function (blob) {
+        if (blob) { downloadBlob(blob, 'savingscalc-growth-chart.png'); showToast('Chart image downloaded.'); }
+        else showToast('Could not create the chart image.');
+      }, 'image/png');
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); showToast('Could not create the chart image.'); };
+    img.src = url;
+  } catch (e) {
+    showToast('Could not create the chart image.');
+  }
+}
+function copyText(text, doneMsg) {
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(doneMsg); }
+    catch (e) { showToast('Copy failed. Long-press the summary instead.'); }
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { showToast(doneMsg); }).catch(fallback);
+  } else fallback();
+}
+
+/* --- Saved scenarios --- */
+function renderSaved() {
+  var list = $('savedList');
+  $('savedEmpty').classList.toggle('hidden', state.scenarios.length > 0);
+  list.innerHTML = state.scenarios.map(function (sc) {
+    var t = scenarioTotals(sc.mode, sc.params, todayKey());
+    return '<article class="card saved-card">' +
+      '<div class="saved-top"><div><div class="saved-name">' + escHtml(sc.name) + '</div>' +
+      '<div class="saved-meta">' + escHtml(MODE_TITLES[sc.mode] || sc.mode) + ' · Saved ' + escHtml(fmtDateShort(sc.savedAt)) + '</div></div></div>' +
+      '<div class="saved-totals">' +
+      '<div class="st"><div class="t-label">Put in</div><div class="t-value">' + escHtml(formatMoney(t.investedPaise, symbol())) + '</div></div>' +
+      '<div class="st"><div class="t-label">Interest</div><div class="t-value">' + escHtml(formatMoney(t.interestPaise, symbol())) + '</div></div>' +
+      '<div class="st"><div class="t-label">Final value</div><div class="t-value">' + escHtml(formatMoney(t.finalPaise, symbol())) + '</div></div>' +
+      '</div>' +
+      '<div class="saved-actions">' +
+      '<button class="btn btn-primary btn-small" type="button" data-action="open" data-id="' + escHtml(sc.id) + '">Open</button>' +
+      '<button class="btn btn-ghost btn-small" type="button" data-action="rename" data-id="' + escHtml(sc.id) + '">Rename</button>' +
+      '<button class="btn btn-ghost btn-small" type="button" data-action="delete" data-id="' + escHtml(sc.id) + '">Delete</button>' +
+      '</div></article>';
+  }).join('');
+  renderCompareOptions();
+}
+function renderCompareOptions() {
+  var opts = state.scenarios.map(function (sc) {
+    return '<option value="' + escHtml(sc.id) + '">' + escHtml(sc.name) + '</option>';
+  }).join('');
+  var a = $('cmpA'), b = $('cmpB');
+  var av = a.value, bv = b.value;
+  a.innerHTML = opts; b.innerHTML = opts;
+  if (state.scenarios.length > 1) {
+    a.value = state.scenarios.some(function (s) { return s.id === av; }) ? av : state.scenarios[0].id;
+    b.value = state.scenarios.some(function (s) { return s.id === bv; }) ? bv : state.scenarios[1].id;
+  }
+  renderCompare();
+}
+function findScenario(id) {
+  for (var i = 0; i < state.scenarios.length; i++) if (state.scenarios[i].id === id) return state.scenarios[i];
+  return null;
+}
+function renderCompare() {
+  var box = $('cmpResult');
+  if (state.scenarios.length < 2) {
+    box.innerHTML = '<p class="hint" style="margin-top:12px">Save at least two scenarios to compare them here.</p>';
+    return;
+  }
+  var a = findScenario($('cmpA').value), b = findScenario($('cmpB').value);
+  if (!a || !b) { box.innerHTML = ''; return; }
+  if (a.id === b.id) {
+    box.innerHTML = '<p class="hint" style="margin-top:12px">Pick two different scenarios to compare.</p>';
+    return;
+  }
+  var ta = scenarioTotals(a.mode, a.params, todayKey());
+  var tb = scenarioTotals(b.mode, b.params, todayKey());
+  function row(label, va, vb) {
+    var diff = vb - va;
+    var cls = diff > 0 ? 'diff-pos' : (diff < 0 ? 'diff-neg' : '');
+    var diffTxt = (diff > 0 ? '+' : '') + formatMoney(diff, symbol());
+    return '<tr><td>' + escHtml(label) + '</td><td>' + escHtml(formatMoney(va, symbol())) + '</td><td>' + escHtml(formatMoney(vb, symbol())) + '</td><td class="' + cls + '">' + escHtml(diffTxt) + '</td></tr>';
+  }
+  box.innerHTML = '<table class="cmp-table"><thead><tr><th></th><th>' + escHtml(a.name) + '</th><th>' + escHtml(b.name) + '</th><th>Difference</th></tr></thead><tbody>' +
+    row('Money put in', ta.investedPaise, tb.investedPaise) +
+    row('Interest earned', ta.interestPaise, tb.interestPaise) +
+    row('Final value', ta.finalPaise, tb.finalPaise) +
+    '</tbody></table><p class="hint" style="margin-top:10px">Difference is the second scenario minus the first.</p>';
+}
+
+/* --- Dialogs --- */
+var confirmAction = null;
+function openConfirm(title, text, action) {
+  $('confirmTitle').textContent = title;
+  $('confirmText').textContent = text;
+  confirmAction = action;
+  $('confirmDialog').showModal();
+}
+var renameId = null;
+function openRename(id) {
+  var sc = findScenario(id);
+  if (!sc) return;
+  renameId = id;
+  $('renameInput').value = sc.name;
+  $('renameDialog').showModal();
+}
+
+/* --- View and mode switching --- */
+function setView(v) {
+  state.view = v;
+  $('viewCalc').classList.toggle('hidden', v !== 'calc');
+  $('viewSaved').classList.toggle('hidden', v !== 'saved');
+  $('viewSettings').classList.toggle('hidden', v !== 'settings');
+  document.querySelectorAll('.tab-btn, .desk-tab').forEach(function (btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-view') === v);
+  });
+  if (v === 'saved') renderSaved();
+  window.scrollTo(0, 0);
+}
+function setMode(mode, keepParams) {
+  if (!keepParams && state.current) {
+    state.lastParams[state.mode] = sanitizeUiParams(state.mode, readForm(state.mode), todayKey());
+  }
+  state.mode = mode;
+  document.querySelectorAll('.mode-btn').forEach(function (btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+  });
+  Object.keys(FORM_IDS).forEach(function (m) {
+    $(FORM_IDS[m]).classList.toggle('hidden', m !== mode);
+  });
+  var p = sanitizeUiParams(mode, state.lastParams[mode] || defaultUiParams(mode, todayKey()), todayKey());
+  state.lastParams[mode] = p;
+  fillForm(mode, p);
+  state.page = 1;
+  recompute();
+}
+
+/* --- Events --- */
+document.querySelectorAll('.mode-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () { setMode(btn.getAttribute('data-mode')); });
+});
+document.querySelectorAll('.tab-btn, .desk-tab').forEach(function (btn) {
+  btn.addEventListener('click', function () { setView(btn.getAttribute('data-view')); });
+});
+document.querySelectorAll('#granSeg .gran-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    state.gran[state.mode] = btn.getAttribute('data-gran');
+    state.page = 1;
+    recompute();
+  });
+});
+$('showSkippedToggle').addEventListener('change', function () {
+  state.showSkipped = $('showSkippedToggle').checked;
+  state.page = 1;
+  recompute();
+});
+$('viewCalc').addEventListener('input', function () { syncFormVisibility(); updateRateHint(); queueRecompute(); });
+$('viewCalc').addEventListener('change', function () { syncFormVisibility(); updateRateHint(); queueRecompute(); });
+document.querySelectorAll('#dSkipDays .wd-chip').forEach(function (chip) {
+  chip.addEventListener('click', function () {
+    var on = !chip.classList.contains('on');
+    chip.classList.toggle('on', on);
+    chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    queueRecompute();
+  });
+});
+$('pagePrev').addEventListener('click', function () { if (state.page > 1) { state.page--; renderTable(); } });
+$('pageNext').addEventListener('click', function () { state.page++; renderTable(); });
+$('exportCsvBtn').addEventListener('click', exportCsv);
+$('exportPngBtn').addEventListener('click', exportPng);
+$('copyBtn').addEventListener('click', function () { if (state.current) copyText(currentSummary(), 'Summary copied.'); });
+$('shareBtn').addEventListener('click', function () {
+  if (!state.current) return;
+  var text = currentSummary();
+  if (navigator.share) {
+    navigator.share({ title: 'SavingsCalc: ' + MODE_TITLES[state.mode], text: text }).catch(function () { /* user cancelled */ });
+  } else {
+    copyText(text, 'Sharing is not available here, summary copied instead.');
+  }
+});
+$('saveBtn').addEventListener('click', function () {
+  if (!state.current) return;
+  var name = $('saveName').value.trim();
+  if (!name) name = MODE_TITLES[state.mode] + ' ' + fmtDateShort(todayKey());
+  var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  state.scenarios.unshift({ id: id, name: name, mode: state.mode, params: state.current.uiParams, savedAt: todayKey() });
+  $('saveName').value = '';
+  persist();
+  showToast('Scenario saved.');
+});
+$('savedList').addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  var id = btn.getAttribute('data-id'), action = btn.getAttribute('data-action');
+  var sc = findScenario(id);
+  if (!sc) return;
+  if (action === 'open') {
+    state.lastParams[sc.mode] = sanitizeUiParams(sc.mode, sc.params, todayKey());
+    setMode(sc.mode, true);
+    setView('calc');
+    showToast('Scenario opened.');
+  } else if (action === 'rename') {
+    openRename(id);
+  } else if (action === 'delete') {
+    openConfirm('Delete this scenario?', '"' + sc.name + '" will be removed from this device. This cannot be undone.', function () {
+      state.scenarios = state.scenarios.filter(function (s) { return s.id !== id; });
+      persist(); renderSaved();
+      showToast('Scenario deleted.');
+    });
+  }
+});
+$('cmpA').addEventListener('change', renderCompare);
+$('cmpB').addEventListener('change', renderCompare);
+$('renameCancelBtn').addEventListener('click', function () { $('renameDialog').close(); });
+$('renameSaveBtn').addEventListener('click', function () {
+  var sc = findScenario(renameId);
+  var name = $('renameInput').value.trim();
+  if (!sc) { $('renameDialog').close(); return; }
+  if (!name) { showToast('Give the scenario a name first.'); return; }
+  sc.name = name;
+  persist(); renderSaved();
+  $('renameDialog').close();
+  showToast('Scenario renamed.');
+});
+$('confirmNoBtn').addEventListener('click', function () { $('confirmDialog').close(); });
+$('confirmYesBtn').addEventListener('click', function () {
+  var action = confirmAction;
+  confirmAction = null;
+  $('confirmDialog').close();
+  if (action) action();
+});
+document.querySelectorAll('dialog.sheet').forEach(function (d) {
+  d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+});
+$('setCurrency').addEventListener('change', function () {
+  state.settings.currency = $('setCurrency').value;
+  persist(); recompute(); renderSaved();
+  showToast('Currency updated.');
+});
+$('setShowSkipped').addEventListener('change', function () {
+  state.settings.showSkipped = $('setShowSkipped').checked;
+  state.showSkipped = state.settings.showSkipped;
+  state.page = 1;
+  persist(); recompute();
+});
+$('resetBtn').addEventListener('click', function () {
+  openConfirm('Delete all saved scenarios?', 'Every saved scenario on this device will be removed. Your calculator settings stay. This cannot be undone.', function () {
+    state.scenarios = [];
+    persist(); renderSaved();
+    showToast('All scenarios deleted.');
+  });
+});
+
+/* --- Install prompt and service worker --- */
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  $('installBtn').classList.remove('hidden');
+});
+$('installBtn').addEventListener('click', function () {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function () {
+    deferredPrompt = null;
+    $('installBtn').classList.add('hidden');
+  });
+});
+window.addEventListener('appinstalled', function () {
+  $('installedBadge').classList.add('show');
+  $('installBtn').classList.add('hidden');
+});
+if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+  $('installedBadge').classList.add('show');
+}
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+
+/* --- First render --- */
+loadState();
+state.showSkipped = state.settings.showSkipped ? true : state.showSkipped;
+$('setCurrency').value = state.settings.currency || 'INR';
+$('setShowSkipped').checked = !!state.settings.showSkipped;
+setMode(state.mode, true);
+renderSaved();
+</script>
+</body>
+</html>
