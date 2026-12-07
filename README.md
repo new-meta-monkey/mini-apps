@@ -22,6 +22,7 @@ https://new-meta-monkey.github.io/mini-apps/
 | FocusPop | `focuspop/` | Focus timer: work in rounds with short and long breaks, presets 25/5, 50/10 and 15/3, streaks, week view, private local storage |
 | InvoiceMaker | `invoicemaker/` | Invoice maker for small businesses: GST invoices with CGST/SGST and IGST splits, amount in words, print-ready documents, outstanding and overdue tracking, CSV export, private local storage |
 | SavingsCalc | `savingscalc/` | Savings calculators: daily compound simulator with top-ups, step-ups, withdrawals and weekend skip, FD, RD, PPF and compound interest, day/month/year views, charts, CSV export, saved scenarios, private local storage |
+| SIPCalc | `sipcalc/` | SIP growth calculator: monthly SIP, expected return and duration to invested amount, estimated gains and maturity value, step-up SIP, goal planner, lumpsum comparison, year-by-year table, saved plans, private local storage |
 
 Each app is its own installable PWA (own `manifest.json` + `sw.js`, scoped to its
 folder), so it installs separately on a phone with its own icon and works offline.

@@ -51,6 +51,7 @@
         { "@type": "MobileApplication", "name": "FocusPop", "applicationCategory": "ProductivityApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/focuspop/" },
         { "@type": "MobileApplication", "name": "InvoiceMaker", "applicationCategory": "BusinessApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/invoicemaker/" },
         { "@type": "MobileApplication", "name": "SavingsCalc", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/savingscalc/" },
+        { "@type": "MobileApplication", "name": "SIPCalc", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/sipcalc/" },
         { "@type": "MobileApplication", "name": "ShopPulse", "applicationCategory": "BusinessApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/shop-pulse/" },
         { "@type": "MobileApplication", "name": "ChitManager", "applicationCategory": "FinanceApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/chit-manager/" },
         { "@type": "MobileApplication", "name": "Family Doc Vault", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Android, iOS", "offers": { "@type": "Offer", "price": "0" }, "url": "https://myapps.kovai.fyi/family-doc-vault/" },
@@ -542,6 +543,7 @@
       <p><strong>FocusPop</strong> - Focus &amp; Everyday. Focus timer for working in rounds: 25 minutes on, 5 minutes rest, with streaks and a week view. <a href="./focuspop/">Open FocusPop</a></p>
       <p><strong>InvoiceMaker</strong> - Money. Invoice maker for small businesses and freelancers. Create clean printable invoices with GST tax splits, amount in words and payment tracking. <a href="./invoicemaker/">Open InvoiceMaker</a></p>
       <p><strong>SavingsCalc</strong> - Money. Savings calculators in one place: daily compound simulator with top-ups and weekend skip, FD, RD, PPF and compound interest, with day, month and year views, charts and CSV export. <a href="./savingscalc/">Open SavingsCalc</a></p>
+      <p><strong>SIPCalc</strong> - Money. SIP growth calculator: enter a monthly SIP, expected return and duration to see invested amount, estimated gains and maturity value, with step-up SIP, a goal planner and lumpsum comparison. <a href="./sipcalc/">Open SIPCalc</a></p>
       <p><strong>ChitManager</strong> — Money. Run chit groups end to end — members, monthly draws, payments and ledger. <a href="./chit-manager/">Open ChitManager</a></p>
       <p><strong>Family Doc Vault</strong> — Focus &amp; Everyday. Encrypted family document wallet — Aadhaar, PAN, passport and more, safe on your phone. <a href="./family-doc-vault/">Open Family Doc Vault</a></p>
       <p><strong>PolyPrism 3D</strong> — Fun. Colorful geometric physics game — launch rainbow marbles, bounce off trampolines, split through crystal prisms, and pop all the blocks. <a href="./polyprism-3d/">Open PolyPrism 3D</a></p>
@@ -698,6 +700,18 @@ var APPS = [
     features: ['Daily simulator with top-ups and weekend skip', 'FD, RD, PPF and compound calculators', 'Day, month and year views with CSV export'],
     folder: './savingscalc/',
     zip: './downloads/savingscalc.zip'
+  },
+  {
+    id: 'sipcalc',
+    name: 'SIPCalc',
+    cat: 'money',
+    accent: '#15803D',
+    icon: './sipcalc/icon-192.png',
+    tagline: 'SIP growth calculator. See what a monthly SIP could grow to, with step-up SIP and a goal planner.',
+    desc: 'SIPCalc works out what a monthly SIP could grow to. Enter the monthly amount, the return you expect and how long you will invest, and see the amount you invest, the estimated gains and the maturity value, with a year-by-year table. Turn on step-up to raise the SIP every year, compare with a one-time lumpsum, or view the result in today\'s money after inflation. The goal planner runs the maths backwards: give it a target like one crore and it finds the monthly SIP needed. Save plans like Retirement or Kids education and reload them any time. Every figure is an estimate based on your return. No account, no cloud, everything stays on your phone.',
+    features: ['Step-up SIP and lumpsum comparison', 'Goal planner finds the SIP you need', 'Year-by-year table and saved plans'],
+    folder: './sipcalc/',
+    zip: './downloads/sipcalc.zip'
   },
   {
     id: 'shop-pulse',
@@ -1103,7 +1117,8 @@ var BACKUP_SPEC = {
   'billbuddy': ['kovai_billbuddy_v1'],
   'focuspop': ['kovai_focuspop_v1'],
   'invoicemaker': ['kovai_invoicemaker_v1'],
-  'savingscalc': ['kovai_savingscalc_v1']
+  'savingscalc': ['kovai_savingscalc_v1'],
+  'sipcalc': ['kovai_sipcalc_v1']
 };
 
 function collectAppData(appId) {
